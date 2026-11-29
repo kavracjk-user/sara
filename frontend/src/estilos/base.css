@@ -64,3 +64,17 @@ button, input, select { font: inherit; color: inherit; }
 }
 .aviso--error { border: 2px solid var(--tinta); }
 .aviso p { margin: 6px 0 0; font-family: var(--fuente-texto); font-size: 15px; color: var(--secundario); }
+
+/* Página */
+.pagina {
+  padding: 36px 40px 56px; max-width: 1200px; width: 100%; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 28px;
+}
+@media (max-width: 720px) { .pagina { padding: 24px 16px 40px; } }
+
+/* Banner del modo demostración: fijo arriba, en tinta (el rojo es solo para el sello). */
+.banner-demo {
+  position: sticky; top: 0; z-index: 10; background: var(--tinta); color: var(--hoja);
+  padding: 8px 16px; text-align: center; font-family: var(--fuente-dato); font-size: 13px;
+  letter-spacing: 0.12em; font-weight: 500;
+}
