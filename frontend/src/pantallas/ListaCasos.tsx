@@ -87,7 +87,7 @@ export function ListaCasos() {
   const hayFiltros = prioridad !== null || estado !== "todos" || busqueda.trim() !== "";
 
   return (
-    <main className="pagina">
+    <main className="pagina" id="contenido" tabIndex={-1}>
       <div>
         <div className="etiqueta">Archivo de casos</div>
         <h1 className="lista__titulo">Casos investigados</h1>
@@ -188,7 +188,7 @@ function Resumen({ lista, filtrado }: { lista: Lista; filtrado: boolean }) {
 
 function Tabla({ casos, motivos }: { casos: ResumenCaso[]; motivos: Record<string, string> }) {
   return (
-    <table className="lista__tabla">
+    <table className="lista__tabla apilable">
       <thead>
         <tr>
           <th scope="col">Caso</th>
@@ -202,24 +202,24 @@ function Tabla({ casos, motivos }: { casos: ResumenCaso[]; motivos: Record<strin
       <tbody>
         {casos.map((c) => (
           <tr key={c.id}>
-            <td>
+            <td data-etiqueta="Caso">
               <Link className="mono lista__numero" to={"/casos/" + encodeURIComponent(c.id)}>
                 {c.numero_caso ?? c.id}
               </Link>
             </td>
-            <td className="mono">{fechaUtc(c.t0)}</td>
-            <td>
+            <td data-etiqueta="Fecha (t0)" className="mono">{fechaUtc(c.t0)}</td>
+            <td data-etiqueta="Agente / activo">
               {c.agente_nombre ?? <span className="no-disponible">Dato no disponible</span>}
               <br /><span className="mono secundario lista__menor">agente {c.agente_id ?? "—"}</span>
             </td>
-            <td>
+            <td data-etiqueta="Regla">
               <span className="mono">{c.regla_id ?? "—"}</span>
               <br /><span className="secundario lista__menor">
                 {ETIQUETA_TIPO[c.tipo_alerta] ?? c.tipo_alerta} · nivel{" "}
                 <span className="mono">{c.regla_nivel ?? "—"}</span>
               </span>
             </td>
-            <td>
+            <td data-etiqueta="Prioridad sugerida">
               <SelloPrioridad nivel={c.prioridad_sugerida} />
               {c.prioridad_sugerida === "Información insuficiente" && (
                 <span className="lista__motivo">
@@ -227,7 +227,7 @@ function Tabla({ casos, motivos }: { casos: ResumenCaso[]; motivos: Record<strin
                 </span>
               )}
             </td>
-            <td>
+            <td data-etiqueta="Estado de revisión">
               {c.decision ? (
                 <span className="lista__decidido">Decidido: {ETIQUETA_DECISION[c.decision] ?? c.decision}</span>
               ) : (

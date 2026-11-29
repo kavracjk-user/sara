@@ -33,12 +33,14 @@ button, input, select { font: inherit; color: inherit; }
   text-transform: uppercase;
 }
 .boton:disabled { opacity: 0.55; cursor: progress; }
-.boton--secundario { background: transparent; color: var(--tinta); border: 1px solid var(--linea-borde); }
+.boton--secundario { background: transparent; color: var(--tinta); border: 1px solid var(--secundario); }
 .campo { display: flex; flex-direction: column; gap: 6px; }
 .campo input, .campo select {
   min-height: var(--control-min); padding: 0 12px; background: var(--formulario);
-  border: 1px solid var(--linea-borde); border-radius: 0;
+  /* Borde en tono secundario: las líneas claras no llegan a 3:1 en controles (WCAG 1.4.11). */
+  border: 1px solid var(--secundario); border-radius: 0; max-width: 100%; width: 100%;
 }
+::placeholder { color: var(--secundario); opacity: 1; }
 .campo input:focus-visible, .campo select:focus-visible { border-color: var(--tinta); }
 
 /* Sellos de prioridad (la prioridad nunca depende solo del color: siempre lleva texto) */
@@ -77,4 +79,29 @@ button, input, select { font: inherit; color: inherit; }
   position: sticky; top: 0; z-index: 10; background: var(--tinta); color: var(--hoja);
   padding: 8px 16px; text-align: center; font-family: var(--fuente-dato); font-size: 13px;
   letter-spacing: 0.12em; font-weight: 500;
+}
+
+/* Enlace para saltar la cabecera con el teclado: visible solo al recibir foco. */
+.saltar {
+  position: absolute; left: 16px; top: -100px; z-index: 20; padding: 12px 16px;
+  background: var(--tinta); color: var(--hoja);
+}
+.saltar:focus { top: 8px; }
+main:focus { outline: none; }
+
+.no-encontrada { background: var(--hoja); border: 2px dashed var(--secundario); padding: 36px 28px; display: flex; flex-direction: column; gap: 12px; }
+.no-encontrada p { margin: 0; overflow-wrap: anywhere; }
+.no-encontrada a { display: inline-flex; align-items: center; min-height: var(--control-min); }
+
+/* En teléfono, las tablas .apilable pasan a ser una lista de fichas. */
+@media (max-width: 720px) {
+  table.apilable, .apilable tbody, .apilable tr, .apilable td { display: block; width: 100%; min-width: 0; }
+  .apilable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .apilable tr { padding: 10px 0; border-bottom: 2px solid var(--linea-borde); }
+  /* La etiqueta va encima: así el texto suelto de la celda no se descoloca. */
+  table.apilable td { padding: 5px 0; border: 0; white-space: normal; overflow-wrap: anywhere; }
+  .apilable td::before {
+    content: attr(data-etiqueta); display: block; font-family: var(--fuente-dato);
+    font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--secundario);
+  }
 }

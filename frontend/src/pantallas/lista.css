@@ -46,3 +46,14 @@
 .investigar__acciones { display: flex; gap: 12px; }
 /* Números de caso y fechas no se parten en dos líneas. */
 .lista__numero, .lista__tabla td.mono { white-space: nowrap; }
+@media (max-width: 720px) {
+  .lista__titulo { font-size: 32px; }
+  .lista__resumen { font-size: 18px; }
+  .lista__hoja { overflow-x: visible; }
+  .lista__tabla { min-width: 0; }
+  .lista__tabla tr { padding-left: 14px; padding-right: 14px; }
+  .lista__tabla td { padding: 5px 0; border: 0; }
+  .lista__motivo { max-width: none; }
+  .lista__pestanas { padding-left: 0; }
+  .lista__herramientas .campo, .lista__herramientas .boton { flex: 1 1 100%; }
+}
