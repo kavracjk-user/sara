@@ -30,7 +30,7 @@ interface Semilla {
   id: string;
   numero: number;
   t0: string;
-  tipo: "autenticacion" | "cambio_archivos" | "actividad_red";
+  tipo: "autenticacion" | "cambio_archivos" | "actividad_red" | "desconocido";
   regla: string;
   descripcion: string;
   nivel: number | null;
@@ -126,7 +126,7 @@ const SEMILLAS: Semilla[] = [
     estados: ["con_resultado", "con_resultado", "no_aplicable", "con_resultado", "sin_resultado"],
   },
   {
-    id: "demo-0008", numero: 8, t0: "2026-11-24T16:20:00+00:00", tipo: "actividad_red",
+    id: "demo-0008", numero: 8, t0: "2026-11-24T16:20:00+00:00", tipo: "desconocido",
     regla: "99999", descripcion: "Regla no catalogada (ficticia).", nivel: 4, agenteId: "003",
     agente: "pc-analista", ip: null, prioridad: "Información insuficiente", nivelAlerta: null,
     importancia: "Media",

@@ -106,7 +106,7 @@ export function PanelDecision({ caso, alActualizar }: {
               </label>
             ))}
           </fieldset>
-          {errores.decision && <p id="e-decision" className="decision__error">{errores.decision}</p>}
+          {errores.decision && <p id="e-decision" role="alert" className="decision__error">{errores.decision}</p>}
 
           <div className="campo">
             <label htmlFor="d-prioridad" className="etiqueta">Prioridad considerada por ti</label>
@@ -117,7 +117,7 @@ export function PanelDecision({ caso, alActualizar }: {
               <option value="">Elige una prioridad…</option>
               {PRIORIDADES.map((p) => <option key={p} value={p}>{p}</option>)}
             </select>
-            {errores.prioridad && <p id="e-prioridad" className="decision__error">{errores.prioridad}</p>}
+            {errores.prioridad && <p id="e-prioridad" role="alert" className="decision__error">{errores.prioridad}</p>}
           </div>
 
           <div className="campo">
@@ -129,7 +129,7 @@ export function PanelDecision({ caso, alActualizar }: {
             <span id="a-just" className="decision__ayuda mono">
               {texto.length} / {MAX_JUSTIFICACION} · mínimo {MIN_JUSTIFICACION}
             </span>
-            {errores.justificacion && <p id="e-just" className="decision__error">{errores.justificacion}</p>}
+            {errores.justificacion && <p id="e-just" role="alert" className="decision__error">{errores.justificacion}</p>}
           </div>
 
           <p className="decision__ayuda">
@@ -141,8 +141,6 @@ export function PanelDecision({ caso, alActualizar }: {
               Revisar y registrar
             </button>
           )}
-          {/* Los errores de validación se anuncian juntos a lectores de pantalla. */}
-          <p role="alert" className="visualmente-oculto">{Object.values(errores).join(" ")}</p>
         </form>
 
         {confirmando && decision && prioridad && (
