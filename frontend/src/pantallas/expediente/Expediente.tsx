@@ -5,6 +5,7 @@ import type { ExpedienteSalida } from "../../api/tipos";
 import { SelloPrioridad } from "../../componentes/SelloPrioridad";
 import { useSesionActiva } from "../../sesion/sesion";
 import { ETIQUETA_TIPO, fechaUtcSegundos } from "../formato";
+import { PanelDecision } from "./Decision";
 import { AlertaOriginal, Evidencias, Relacionadas } from "./Evidencias";
 import { Pasos } from "./Pasos";
 import { SugerenciaPrioridad } from "./SugerenciaPrioridad";
@@ -61,12 +62,17 @@ function Expediente({ id }: { id: string }) {
           <button className="boton boton--secundario" type="button" onClick={reintentar}>Reintentar</button>
         </div>
       )}
-      {carga.estado === "listo" && <Hoja caso={carga.caso} />}
+      {carga.estado === "listo" && (
+        <Hoja caso={carga.caso} alActualizar={(caso) => setCarga({ estado: "listo", caso })} />
+      )}
     </main>
   );
 }
 
-function Hoja({ caso }: { caso: ExpedienteSalida }) {
+function Hoja({ caso, alActualizar }: {
+  caso: ExpedienteSalida;
+  alActualizar: (caso: ExpedienteSalida) => void;
+}) {
   const a = caso.alerta;
   const numero = caso.numero_caso ?? caso.id;
   return (
@@ -116,6 +122,7 @@ function Hoja({ caso }: { caso: ExpedienteSalida }) {
           </div>
           <div className="expediente__lateral">
             <Relacionadas caso={caso} />
+            <PanelDecision caso={caso} alActualizar={alActualizar} />
           </div>
         </div>
       </div>

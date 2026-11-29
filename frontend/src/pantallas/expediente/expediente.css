@@ -111,3 +111,35 @@
   .expediente__sello { width: 100%; }
   .expediente__principal, .expediente__lateral { flex-basis: 100%; }
 }
+
+/* Formulario de decisión: papel de formulario; el botón va en tinta (el rojo es del sello). */
+.decision { border: 2px solid var(--tinta); padding: 22px; background: var(--formulario); }
+.decision form { display: flex; flex-direction: column; gap: 14px; }
+.decision fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.decision legend { padding: 0; margin-bottom: 6px; }
+.decision__opcion { display: flex; align-items: center; gap: 12px; min-height: var(--control-min); cursor: pointer; }
+.decision__opcion input { width: 20px; height: 20px; accent-color: var(--tinta); flex: 0 0 auto; }
+.decision textarea {
+  width: 100%; padding: 6px 8px; line-height: 28px; font-size: 15px; resize: vertical;
+  background: var(--formulario); border: 1px solid var(--secundario); border-bottom: 2px solid var(--tinta);
+}
+.decision__ayuda { margin: 0; font-size: 13px; color: var(--secundario); }
+.decision__error { margin: 0; font-size: 13px; font-weight: 600; }
+.decision__error::before { content: "Falta: "; text-transform: uppercase; font-family: var(--fuente-dato); font-size: 11px; }
+.decision__boton { width: 100%; }
+.decision__confirmar { margin-top: 14px; border-top: 2px solid var(--tinta); padding-top: 14px; font-size: 14px; }
+.decision__confirmar dt { font-size: 11px; color: var(--secundario); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 8px; }
+.decision__confirmar dd { margin: 0; font-weight: 500; }
+.decision__cita { white-space: pre-wrap; overflow-wrap: anywhere; }
+.decision__acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.decision__fallo { border: 2px solid var(--tinta); padding: 10px 12px; font-weight: 600; font-size: 14px; }
+.decision__registrado { margin-top: 18px; text-align: center; }
+.decision__sello {
+  display: inline-block; transform: rotate(3deg); border: 3px solid var(--tinta); padding: 6px 16px;
+  font-family: var(--fuente-titulo); font-weight: 700; font-size: 22px; letter-spacing: 0.1em;
+  text-transform: uppercase; margin-bottom: 8px;
+}
+.historial { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.historial li { padding: 12px 0; border-bottom: 1px solid var(--linea-fina); }
+.historial__fecha { font-size: 12px; color: var(--secundario); }
+.historial p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
