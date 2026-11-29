@@ -85,8 +85,8 @@ Mismo estilo y mismos tokens. Todo lo nuevo va en tinta.
 
 - **Un sello rojo en el expediente:** está junto al título. El resumen del panel muestra
   la sugerencia en tinta, no un segundo sello. En la lista, cada caso Alta conserva su
-  sello (con los datos de demo son dos); **[PENDIENTE — autor]:** decidir si «un sello
-  por pantalla» debe aplicarse también a la lista.
+  sello (con los datos de demo son dos). **Decidido por el autor (2026-11-29):** se
+  mantienen; «un sello por pantalla» no limita la lista.
 - **Expediente a dos columnas desde 1024 px:** documento a la izquierda; a la derecha,
   panel fijo con resumen, decisión e historial. «Volver» e «Imprimir» comparten fila
   con la pestaña manila para que el formulario quede a la vista. Por debajo, se apila y
