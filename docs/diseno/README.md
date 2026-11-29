@@ -80,3 +80,25 @@ Los tokens no cambian. Diferencias con el boceto y precisiones:
   la evaluación necesita un formato fijo, conviene normalizar a UTC con microsegundos en
   el backend. No se cambió, y no se comprobó con un archivo exportado por la API real.
 
+## Claridad para la defensa (2026-11-29)
+Mismo estilo y mismos tokens. Todo lo nuevo va en tinta.
+
+- **Un sello rojo en el expediente:** está junto al título. El resumen del panel muestra
+  la sugerencia en tinta, no un segundo sello. En la lista, cada caso Alta conserva su
+  sello (con los datos de demo son dos); **[PENDIENTE — autor]:** decidir si «un sello
+  por pantalla» debe aplicarse también a la lista.
+- **Expediente a dos columnas desde 1024 px:** documento a la izquierda; a la derecha,
+  panel fijo con resumen, decisión e historial. «Volver» e «Imprimir» comparten fila
+  con la pestaña manila para que el formulario quede a la vista. Por debajo, se apila y
+  hay un enlace «Ir al resumen y la decisión». Las alertas relacionadas pasan a la
+  columna del documento.
+- **Franja «Cómo funciona», contadores y ruta del caso:** bloques de papel con borde;
+  números en Plex Mono.
+- **Ruta del caso:** los estados de las diligencias usan las mismas marcas que las fichas
+  (rellena, círculo, borde grueso, discontinua) y texto.
+- **Recorrido:** resaltado con contorno de tinta y ficha fija abajo a la izquierda, sin
+  oscurecer la pantalla. En teléfono tapa parte de las secciones altas.
+- **Movimiento:** solo el sello y la entrada de las diligencias, y solo sin «reducir
+  movimiento».
+- **Papel:** una columna, fondo blanco, sin controles; los estados conservan su forma.
+

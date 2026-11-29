@@ -64,9 +64,21 @@ Solo de compilación y **sin secretos** (ver `.env.ejemplo`; para cambiarlas cre
 
 ## Modo demostración
 
+Para la defensa, desde la **raíz del repositorio**:
+
 ```
-VITE_MODO_DEMO=true npm run dev        # PowerShell: $env:VITE_MODO_DEMO="true"; npm run dev
+VITE_MODO_DEMO=true npm --prefix frontend run dev     # http://localhost:5173
 ```
+
+En PowerShell:
+
+```
+$env:VITE_MODO_DEMO="true"; npm --prefix frontend run dev
+```
+
+(La variable queda puesta en esa consola; para volver al modo real:
+`Remove-Item Env:VITE_MODO_DEMO`. El puerto 5173 es fijo: si ya hay un servidor
+abierto, ciérralo antes.)
 
 - Banner fijo «DATOS FICTICIOS DE DEMOSTRACIÓN»; cualquier clave entra.
 - 8 casos **ficticios** (IPs de documentación o del laboratorio sintético) que cubren:
@@ -77,6 +89,36 @@ VITE_MODO_DEMO=true npm run dev        # PowerShell: $env:VITE_MODO_DEMO="true";
 - «Investigar alerta» en demo: `DEMO-NUEVA-1` y `DEMO-NUEVA-2` crean un caso; el id de
   un caso existente (p. ej. `demo-0003`) da 409 y abre ese caso; `DEMO-LENTA` da 504;
   cualquier otro id, 404.
+
+## Para entender SARA de un vistazo
+
+- **Franja «Cómo funciona»** en la lista: 4 pasos; plegable, abierta en modo demo.
+- **Contadores** (pendientes, Alta pendientes, con decisión), calculados con los casos
+  **cargados** (hasta 100 por página, con los filtros puestos); la nota dice cuántos.
+- **Orden por defecto:** pendientes primero; Alta, Media, Baja, Información
+  insuficiente; luego los más recientes. Se puede cambiar; ordena los casos cargados.
+- **«En palabras simples»** bajo el título, solo para las 8 reglas catalogadas
+  (`src/pantallas/expediente/reglas.ts`; una prueba compara los ids con
+  `REGLAS_CATALOGADAS`). Si el backend cataloga otra regla, la prueba falla hasta que
+  se escriba y verifique su texto.
+- **Ruta del caso:** alerta → 5 diligencias con su estado → prioridad sugerida →
+  decisión. Las 5 son las que registra el backend (P1, P2, P3 y dos P4); P5 es la
+  sugerencia. Si hubo un paso extra de validación y falló, se avisa en la misma franja.
+- **«Investigar alerta»:** en demo repasa las diligencias una cada 600 ms, rotulado
+  «Simulación de demostración» (el caso ficticio ya está creado cuando empieza). En modo
+  real muestra las 5 como pendientes, un reloj y el aviso de hasta 90 s: **no hay avance
+  simulado**, porque la API no informa el progreso.
+- **Recorrido de 2 minutos** (solo demo): 7 paradas; flechas para avanzar y volver,
+  `Esc` para salir. Propio, sin librerías. El nombre indica la duración prevista para
+  explicarlo; no está cronometrado.
+- **Restablecer datos de demostración** (solo demo): vuelve las decisiones **y los casos
+  creados con «Investigar»** al estado inicial. Recargar la página hace lo mismo, pero
+  además pide entrar de nuevo.
+- **Animación:** el sello se estampa y las diligencias aparecen en secuencia; con
+  «reducir movimiento» del sistema no hay ninguna.
+- **Imprimir expediente:** sin cabecera, navegación, banner ni formulario; conserva el
+  historial; pie con número de caso y fecha. En demo, el papel lleva el rótulo de datos
+  ficticios (arriba y en el pie).
 
 ## Expediente y decisión
 
@@ -108,14 +150,14 @@ VITE_MODO_DEMO=true npm run dev        # PowerShell: $env:VITE_MODO_DEMO="true";
 ## Build de demostración (el único publicable)
 
 ```
-VITE_MODO_DEMO=true npm run build      # genera frontend/dist
-npm run preview                        # revisar en http://localhost:5173
+VITE_MODO_DEMO=true npm --prefix frontend run build   # genera frontend/dist
+npm --prefix frontend run preview                     # revisar en http://localhost:5173
 ```
 
 En PowerShell:
 
 ```
-$env:VITE_MODO_DEMO="true"; npm run build; Remove-Item Env:VITE_MODO_DEMO
+$env:VITE_MODO_DEMO="true"; npm --prefix frontend run build; Remove-Item Env:VITE_MODO_DEMO
 ```
 
 - **SOLO este build, con datos ficticios y el banner «DATOS FICTICIOS DE
@@ -141,20 +183,24 @@ $env:VITE_MODO_DEMO="true"; npm run build; Remove-Item Env:VITE_MODO_DEMO
 
 ## Qué está probado y qué no
 
-- **Probado (Vitest, 60 pruebas, sin backend):** entrada; cliente de la API con `fetch`
-  simulado y tipos iguales a `openapi.json`; lista; expediente (4 estados de paso,
-  motivos, información insuficiente, catálogo y relacionadas fallidos, matriz igual a la
-  de `priority.py`); decisión (validaciones, confirmación, 409, red, historial);
-  exportación (blob, nombre, demo, cliente HTTP con la clave en la cabecera);
-  navegación, 404, teclado básico y contraste de los pares de color.
-- **Revisado a ojo en modo demo** a 390 y 1280 px (sin desplazamiento horizontal a 390
-  px en lista, expediente y exportación). El build de demo se abrió con `npm run
-  preview`: se registró una decisión y no hubo peticiones al puerto 8000.
-- **No probado contra la API real:** entrada, CORS, lista, «Investigar alerta»,
-  expediente con casos reales, registro de decisiones y exportación.
-- **No probado:** descarga real del archivo en un navegador (en las pruebas el clic está
-  simulado), lectores de pantalla, auditoría automática de accesibilidad (axe,
-  Lighthouse), otros navegadores y teléfonos físicos.
+- **Probado (Vitest, 90 pruebas, sin backend):** entrada; cliente de la API; lista
+  (filtros, contadores, orden); expediente (estados de paso, motivos, información
+  insuficiente, ruta del caso, panel, reglas en palabras simples); decisión;
+  «Investigar» (simulación paso a paso, y modo real sin avance falso, 409 y 504);
+  recorrido (7 paradas, teclado, foco) y restablecer; impresión (el formulario se oculta
+  y el historial no) y animaciones condicionadas a «sin movimiento reducido» (estas dos,
+  comprobadas sobre las hojas de estilo); exportación (formato de fechas); navegación.
+- **Revisado en el navegador, solo en modo demo:** a 390 y 1280 px, lista, expedientes,
+  exportación y recorrido sin desplazamiento horizontal (incluido el primer fotograma de
+  la animación en los 8 expedientes a 390 px) y sin otro rojo que el sello Alta. A
+  1280×800, en los 5 expedientes medidos «Revisar y registrar» se ve sin desplazarse.
+- **Impresión:** dos expedientes de demo (C-0001 y C-0006) impresos a PDF con Microsoft
+  Edge sin ventana, a partir del HTML generado en pruebas y el CSS compilado: sin hoja
+  en blanco y sin fichas cortadas. **No** se probó con el botón en un navegador abierto
+  ni con una impresora, ni en otros navegadores.
+- **No probado contra la API real:** nada de lo anterior.
+- **No probado:** lectores de pantalla, auditoría automática de accesibilidad,
+  teléfonos físicos, ni un ensayo cronometrado de la defensa.
 - **Sin capturas:** Playwright no está instalado en este equipo y no se instaló.
 
 ## Límites conocidos
