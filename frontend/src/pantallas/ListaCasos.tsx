@@ -8,6 +8,7 @@ import { useSesionActiva } from "../sesion/sesion";
 import { ETIQUETA_DECISION, ETIQUETA_TIPO, fechaUtc, motivoInsuficiencia } from "./formato";
 import { estadoDe, PASO_CATALOGO } from "./expediente/modelo";
 import { InvestigarAlerta } from "./InvestigarAlerta";
+import { contar, ordenar, ORDENES, type Orden } from "./orden";
 import "./lista.css";
 
 const TAMANO = 100;
@@ -33,6 +34,7 @@ export function ListaCasos() {
   const [prioridad, setPrioridad] = useState<Prioridad | null>(null);
   const [estado, setEstado] = useState<FiltroEstado>("todos");
   const [busqueda, setBusqueda] = useState("");
+  const [orden, setOrden] = useState<Orden>("revision");
   const [pagina, setPagina] = useState(1);
   const [respuesta, setRespuesta] = useState<Respuesta | null>(null);
   const [investigando, setInvestigando] = useState(false);
@@ -82,11 +84,11 @@ export function ListaCasos() {
   const visibles = useMemo(() => {
     if (carga.estado !== "listo") return [];
     const texto = busqueda.trim().toLowerCase();
-    return carga.lista.casos
+    return ordenar(carga.lista.casos, orden)
       .filter((c) => estado === "todos" || estado === "pendiente" || c.decision === estado)
       .filter((c) => !texto || [c.numero_caso, c.agente_nombre, c.agente_id]
         .some((v) => (v ?? "").toLowerCase().includes(texto)));
-  }, [carga, estado, busqueda]);
+  }, [carga, estado, busqueda, orden]);
 
   const reintentar = useCallback(() => setIntento((i) => i + 1), []);
   const hayFiltros = prioridad !== null || estado !== "todos" || busqueda.trim() !== "";
@@ -104,6 +106,10 @@ export function ListaCasos() {
 
       <ComoFunciona abiertaAlInicio={modoDemo} />
 
+      {carga.estado === "listo" && (
+        <Contadores lista={carga.lista} filtrado={hayFiltros} />
+      )}
+
       <div className="lista__herramientas">
         <div className="campo lista__busqueda">
           <label htmlFor="busqueda">Buscar por número de caso o agente</label>
@@ -117,6 +123,12 @@ export function ListaCasos() {
             setPagina(1);
           }}>
             {ESTADOS.map((s) => <option key={s.valor} value={s.valor}>{s.texto}</option>)}
+          </select>
+        </div>
+        <div className="campo">
+          <label htmlFor="orden">Ordenar por</label>
+          <select id="orden" value={orden} onChange={(e) => setOrden(e.target.value as Orden)}>
+            {ORDENES.map((o) => <option key={o.valor} value={o.valor}>{o.texto}</option>)}
           </select>
         </div>
         <button className="boton" type="button" onClick={() => setInvestigando(true)}
@@ -181,15 +193,31 @@ export function ListaCasos() {
 }
 
 function Resumen({ lista, filtrado }: { lista: Lista; filtrado: boolean }) {
-  const pendientes = lista.casos.filter((c) => !c.tiene_decision).length;
-  const decididos = lista.casos.length - pendientes;
   return (
     <p className="lista__resumen">
       <strong>{lista.total} {lista.total === 1 ? "caso" : "casos"}</strong>
-      {filtrado ? " con estos filtros" : " en el archivo"}: <strong>{pendientes}</strong> esperan
-      la decisión del analista y <strong>{decididos}</strong> ya tienen decisión
-      {lista.total > lista.casos.length ? " (en esta página)" : ""}.
+      {filtrado ? " con estos filtros." : " en el archivo."}
     </p>
+  );
+}
+
+/** Solo cuentan los casos cargados en esta página (hasta 100) con los filtros puestos. */
+function Contadores({ lista, filtrado }: { lista: Lista; filtrado: boolean }) {
+  const n = contar(lista.casos);
+  const parcial = lista.total > lista.casos.length;
+  return (
+    <section className="contadores" aria-label="Contadores de casos" data-recorrido="contadores">
+      <dl>
+        <div><dt>Pendientes de decisión</dt><dd className="mono">{n.pendientes}</dd></div>
+        <div><dt>Alta pendientes</dt><dd className="mono">{n.altaPendientes}</dd></div>
+        <div><dt>Con decisión</dt><dd className="mono">{n.conDecision}</dd></div>
+      </dl>
+      <p>
+        Calculados con {lista.casos.length} casos cargados
+        {filtrado ? ", con los filtros puestos" : ""}
+        {parcial ? ` (de ${lista.total}; faltan los de otras páginas)` : ""}.
+      </p>
+    </section>
   );
 }
 
@@ -208,7 +236,7 @@ function Tabla({ casos, motivos }: { casos: ResumenCaso[]; motivos: Record<strin
       </thead>
       <tbody>
         {casos.map((c) => (
-          <tr key={c.id}>
+          <tr key={c.id} data-prioridad={c.prioridad_sugerida ?? ""}>
             <td data-etiqueta="Caso">
               <Link className="mono lista__numero" to={"/casos/" + encodeURIComponent(c.id)}>
                 {c.numero_caso ?? c.id}

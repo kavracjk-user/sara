@@ -26,10 +26,10 @@ test("muestra el registro con número, fecha, agente, regla, prioridad y estado"
   await entrarCon(() => new ClienteDemo(sinEspera));
   expect(await screen.findByRole("table")).toBeInTheDocument();
   expect(filas()).toHaveLength(8);
-  expect(screen.getByText(/8 casos/)).toBeInTheDocument();
+  expect(screen.getByText("8 casos", { selector: "strong" })).toBeInTheDocument();
   const primera = filas()[0]!;
-  expect(within(primera).getByRole("link", { name: "C-0008" })).toHaveClass("mono");
-  expect(within(primera).getByText(/2026-11-24 16:20 UTC/)).toBeInTheDocument();
+  expect(within(primera).getByRole("link", { name: "C-0001" })).toHaveClass("mono");
+  expect(within(primera).getByText(/2026-11-20 09:12 UTC/)).toBeInTheDocument();
   expect(screen.getByText(/La prioridad es una sugerencia de SARA/)).toBeInTheDocument();
 });
 
@@ -169,5 +169,51 @@ test("catálogo fallido: la lista no afirma que el activo no esté catalogado", 
   expect(await within(del099).findByText("No se pudo consultar el catálogo de activos."))
     .toBeInTheDocument();
   expect(within(del099).queryByText(/no figura/)).not.toBeInTheDocument();
+});
+
+const numeros = () => filas().map((f) => within(f).getByRole("link").textContent);
+const contador = (nombre: string) =>
+  within(screen.getByRole("region", { name: "Contadores de casos" }))
+    .getByText(nombre, { selector: "dt" }).nextElementSibling!.textContent;
+
+test("orden por defecto: pendientes primero (Alta, Media, Baja, insuficiente) y por fecha", async () => {
+  await entrarCon(() => new ClienteDemo(sinEspera));
+  await screen.findByRole("table");
+  expect(numeros()).toEqual(["C-0001", "C-0007", "C-0003", "C-0008", "C-0005",
+    "C-0002", "C-0006", "C-0004"]);
+});
+
+test("el analista puede cambiar el orden", async () => {
+  const u = await entrarCon(() => new ClienteDemo(sinEspera));
+  await screen.findByRole("table");
+  const elegir = (v: string) => u.selectOptions(screen.getByLabelText("Ordenar por"), v);
+  await elegir("recientes");
+  expect(numeros()[0]).toBe("C-0008");
+  await elegir("antiguos");
+  expect(numeros()[0]).toBe("C-0001");
+  expect(numeros()[7]).toBe("C-0008");
+  await elegir("numero");
+  expect(numeros()).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map((i) => "C-000" + i));
+  await elegir("revision");
+  expect(numeros()[1]).toBe("C-0007");
+});
+
+test("contadores calculados de los casos cargados", async () => {
+  const u = await entrarCon(() => new ClienteDemo(sinEspera));
+  await screen.findByRole("table");
+  expect(contador("Pendientes de decisión")).toBe("5");
+  expect(contador("Alta pendientes")).toBe("1");
+  expect(contador("Con decisión")).toBe("3");
+  expect(screen.getByText(/Calculados con 8 casos cargados/)).toBeInTheDocument();
+  await u.click(screen.getByRole("button", { name: "Alta" }));
+  await waitFor(() => expect(filas()).toHaveLength(2));
+  expect(contador("Pendientes de decisión")).toBe("1");
+  expect(screen.getByText(/con los filtros puestos/)).toBeInTheDocument();
+});
+
+test("en la lista se muestra la franja «Cómo funciona», cerrada fuera de la demo", async () => {
+  await entrarCon(() => new ClienteDemo(sinEspera));
+  expect(screen.getByRole("button", { name: /Cómo funciona/ }))
+    .toHaveAttribute("aria-expanded", "false");
 });
 
