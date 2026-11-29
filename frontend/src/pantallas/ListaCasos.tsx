@@ -5,6 +5,7 @@ import { PRIORIDADES, type ListaCasos as Lista, type Prioridad, type ResumenCaso
 import { SelloPrioridad } from "../componentes/SelloPrioridad";
 import { useSesionActiva } from "../sesion/sesion";
 import { ETIQUETA_DECISION, ETIQUETA_TIPO, fechaUtc, motivoInsuficiencia } from "./formato";
+import { estadoDe, PASO_CATALOGO } from "./expediente/modelo";
 import { InvestigarAlerta } from "./InvestigarAlerta";
 import "./lista.css";
 
@@ -68,7 +69,10 @@ export function ListaCasos() {
     for (const c of faltan) {
       pedidos.current.add(c.id);
       cliente.obtenerCaso(c.id)
-        .then((e) => motivoInsuficiencia(e.prioridad?.motivos ?? []))
+        // Si el catálogo falló, la API igual dice «no figura»: se corrige la lectura.
+        .then((e) => estadoDe(e.pasos, PASO_CATALOGO) === "fallido"
+          ? "No se pudo consultar el catálogo de activos."
+          : motivoInsuficiencia(e.prioridad?.motivos ?? []))
         .catch(() => null)
         .then((m) => setMotivos((prev) => ({ ...prev, [c.id]: m ?? "Motivo no disponible." })));
     }

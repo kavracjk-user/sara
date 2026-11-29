@@ -154,3 +154,20 @@ test("no se usan palabras de veredicto: la decisión es del analista", async () 
     expect(texto).not.toContain(palabra);
   }
 });
+
+test("catálogo fallido: la lista no afirma que el activo no esté catalogado", async () => {
+  const demo = new ClienteDemo(sinEspera);
+  const original = demo.obtenerCaso.bind(demo);
+  demo.obtenerCaso = async (id) => {
+    const e = await original(id);
+    e.pasos = e.pasos.map((p) => p.paso === "P4_catalogo_activos" ? { ...p, estado: "fallido" } : p);
+    return e;
+  };
+  await entrarCon(() => demo);
+  await screen.findByRole("table");
+  const del099 = filas().find((f) => within(f).queryByText("agente 099"))!;
+  expect(await within(del099).findByText("No se pudo consultar el catálogo de activos."))
+    .toBeInTheDocument();
+  expect(within(del099).queryByText(/no figura/)).not.toBeInTheDocument();
+});
+
