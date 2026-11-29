@@ -1,0 +1,16 @@
+.como { background: var(--hoja); border: 1px solid var(--linea-borde); }
+.como__boton {
+  width: 100%; min-height: var(--control-min); display: flex; justify-content: space-between;
+  align-items: center; gap: 12px; padding: 0 16px; background: var(--manila); border: 0; cursor: pointer;
+  font-family: var(--fuente-dato); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.como__accion { text-decoration: underline; text-underline-offset: 3px; text-transform: none; letter-spacing: 0; }
+.como__pasos { list-style: none; margin: 0; padding: 14px 16px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.como__pasos[hidden] { display: none; }
+.como__pasos li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.35; }
+.como__numero {
+  flex: 0 0 auto; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--tinta); color: var(--hoja); font-size: 13px; font-weight: 500;
+}
+@media screen and (max-width: 900px) { .como__pasos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media screen and (max-width: 520px) { .como__pasos { grid-template-columns: minmax(0, 1fr); gap: 10px; } }

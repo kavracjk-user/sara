@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { esErrorApi } from "../api/errores";
 import { PRIORIDADES, type ListaCasos as Lista, type Prioridad, type ResumenCaso } from "../api/tipos";
+import { ComoFunciona } from "../componentes/ComoFunciona";
 import { SelloPrioridad } from "../componentes/SelloPrioridad";
 import { useSesionActiva } from "../sesion/sesion";
 import { ETIQUETA_DECISION, ETIQUETA_TIPO, fechaUtc, motivoInsuficiencia } from "./formato";
@@ -28,7 +29,7 @@ type Carga =
 type Respuesta = { consulta: string } & ({ lista: Lista } | { error: string });
 
 export function ListaCasos() {
-  const { cliente } = useSesionActiva();
+  const { cliente, modoDemo } = useSesionActiva();
   const [prioridad, setPrioridad] = useState<Prioridad | null>(null);
   const [estado, setEstado] = useState<FiltroEstado>("todos");
   const [busqueda, setBusqueda] = useState("");
@@ -100,6 +101,8 @@ export function ListaCasos() {
           La prioridad es una sugerencia de SARA con sus motivos. La decisión es siempre del analista.
         </p>
       </div>
+
+      <ComoFunciona abiertaAlInicio={modoDemo} />
 
       <div className="lista__herramientas">
         <div className="campo lista__busqueda">
