@@ -143,8 +143,9 @@ test("Investigar alerta: 504 con mensaje claro; 404; y éxito abre el caso nuevo
   await u.clear(campo);
   await u.type(campo, "DEMO-NUEVA-1");
   await u.click(screen.getByRole("button", { name: "Investigar" }));
-  await waitFor(() => expect(window.location.pathname).toBe("/casos/DEMO-NUEVA-1"));
-});
+  await waitFor(() => expect(window.location.pathname).toBe("/casos/DEMO-NUEVA-1"),
+    { timeout: 6000 });
+}, 15000);
 
 test("no se usan palabras de veredicto: la decisión es del analista", async () => {
   await entrarCon(() => new ClienteDemo(sinEspera));

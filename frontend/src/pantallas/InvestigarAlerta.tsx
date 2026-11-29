@@ -1,16 +1,31 @@
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { PATRON_ID } from "../api/cliente";
 import { esErrorApi } from "../api/errores";
+import type { ExpedienteSalida } from "../api/tipos";
 import { useSesionActiva } from "../sesion/sesion";
+import { EsperaReal, SimulacionDemo } from "./ProgresoInvestigacion";
 
 /** Abre una investigación para una alerta del índice (POST /investigaciones). */
 export function InvestigarAlerta({ alCerrar }: { alCerrar: () => void }) {
-  const { cliente } = useSesionActiva();
+  const { cliente, modoDemo } = useSesionActiva();
   const navegar = useNavigate();
   const [id, setId] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [enCurso, setEnCurso] = useState(false);
+  const [simulado, setSimulado] = useState<ExpedienteSalida | null>(null);
+  // Si el analista sale de la lista mientras se investiga, no se le cambia de pantalla.
+  const montado = useRef(true);
+  useEffect(() => {
+    montado.current = true;
+    return () => {
+      montado.current = false;
+    };
+  }, []);
+
+  const abrirSimulado = useCallback(() => {
+    if (simulado) navegar("/casos/" + encodeURIComponent(simulado.id));
+  }, [simulado, navegar]);
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
@@ -23,8 +38,14 @@ export function InvestigarAlerta({ alCerrar }: { alCerrar: () => void }) {
     setEnCurso(true);
     try {
       const caso = await cliente.investigar(idAlerta);
+      if (!montado.current) return;
+      if (modoDemo) {
+        setSimulado(caso);
+        return;
+      }
       navegar("/casos/" + encodeURIComponent(caso.id));
     } catch (err) {
+      if (!montado.current) return;
       if (esErrorApi(err) && err.tipo === "caso_existente") {
         // El caso ya existe: su id es el de la alerta. Se lleva al analista a él.
         navegar("/casos/" + encodeURIComponent(idAlerta), {
@@ -44,18 +65,15 @@ export function InvestigarAlerta({ alCerrar }: { alCerrar: () => void }) {
       <div className="campo">
         <label htmlFor="id-alerta">Id de la alerta en el índice de Wazuh (_id)</label>
         <input id="id-alerta" className="mono" value={id} autoComplete="off" spellCheck={false}
-               onChange={(e) => setId(e.target.value)} disabled={enCurso} />
+               onChange={(e) => setId(e.target.value)} disabled={enCurso || simulado !== null} />
       </div>
-      {enCurso && (
-        <p role="status" className="investigar__estado">
-          Investigando la alerta… puede tardar hasta 90 segundos.
-        </p>
-      )}
+      {enCurso && !modoDemo && <EsperaReal />}
+      {simulado && <SimulacionDemo caso={simulado} alTerminar={abrirSimulado} />}
       {error && <p role="alert" className="investigar__error">{error}</p>}
       <div className="investigar__acciones">
-        <button className="boton" type="submit" disabled={enCurso}>Investigar</button>
+        <button className="boton" type="submit" disabled={enCurso || simulado !== null}>Investigar</button>
         <button className="boton boton--secundario" type="button" onClick={alCerrar}
-                disabled={enCurso}>Cancelar</button>
+                disabled={enCurso && !simulado}>Cancelar</button>
       </div>
     </form>
   );

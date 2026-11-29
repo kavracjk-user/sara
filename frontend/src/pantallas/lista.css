@@ -64,3 +64,16 @@
   .lista__herramientas .campo, .lista__herramientas .boton { flex: 1 1 100%; }
 }
 @media screen and (max-width: 520px) { .contadores { padding: 10px 12px; } .contadores dd { font-size: 24px; } .contadores dl { gap: 8px; } }
+
+/* Progreso de una investigación. En tinta. */
+.progreso { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.progreso p { margin: 0; }
+.progreso__rotulo { align-self: flex-start; border: 2px dashed var(--secundario); padding: 4px 10px; font-family: var(--fuente-dato); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+.progreso__reloj { font-size: 15px; }
+.progreso__lista { list-style: none; margin: 0; padding: 0; }
+.progreso__lista li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--linea-fina); }
+.progreso__marca { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border: 2px dashed var(--secundario); font-family: var(--fuente-dato); font-weight: 700; font-size: 13px; }
+.progreso__lista li[data-marcada="si"] .progreso__marca { border: 2px solid var(--tinta); background: var(--tinta); color: var(--hoja); }
+.progreso__estado { font-family: var(--fuente-dato); font-size: 11px; text-transform: uppercase; color: var(--secundario); }
+.progreso__lista li[data-marcada="si"] .progreso__estado { color: var(--tinta); font-weight: 500; }
+
