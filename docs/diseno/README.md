@@ -67,3 +67,16 @@ Los tokens no cambian. Diferencias con el boceto y precisiones:
 - **Teléfono (hasta 720 px):** las tablas pasan a fichas apiladas con la etiqueta encima
   de cada valor.
 
+## Fechas de la exportación (2026-11-29)
+- **Demo (corregido):** `t0` salía como `…+00:00` y `t1` como `….000Z`. Ahora ambos usan
+  `AAAA-MM-DDTHH:MM:SS.ffffff+00:00`, en CSV y JSON.
+- **API real (revisado leyendo el código, sin ejecutarlo):** `t0` y `t1` pasan por la
+  misma función, `_iso` en `backend/sara/aplicacion/casos.py` (`datetime.isoformat()`), y
+  se leen de columnas `TIMESTAMPTZ` en la misma consulta: no se ve un origen de formatos
+  distintos entre ambas.
+- **[PENDIENTE — backend]:** `isoformat()` omite la fracción de segundo cuando los
+  microsegundos son exactamente 0, así que una fila podría salir sin `.ffffff` (caso muy
+  raro); y el desfase escrito depende de la zona horaria de la sesión de PostgreSQL. Si
+  la evaluación necesita un formato fijo, conviene normalizar a UTC con microsegundos en
+  el backend. No se cambió, y no se comprobó con un archivo exportado por la API real.
+

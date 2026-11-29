@@ -69,3 +69,23 @@ test("investigar en demo: crea, 409 con caso existente, 504 y 404", async () => 
   expect((await errorDe(demo.investigar("DEMO-LENTA"))).tipo).toBe("tiempo_agotado");
   expect((await errorDe(demo.investigar("otraCualquiera"))).tipo).toBe("no_encontrado");
 });
+
+test("exportación de demo: t0 y t1 con el mismo formato que la API, en CSV y JSON", async () => {
+  const demo = new ClienteDemo(sinEspera);
+  await demo.decidir("demo-0001", { decision: "escalar", prioridad_considerada: "Alta",
+    justificacion: "Decisión ficticia con hora real.", analista: "analista-demo" });
+  await demo.investigar("DEMO-NUEVA-1");
+  const formato = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}\+00:00$/;
+  const json = JSON.parse(await (await demo.exportar("json")).blob.text()) as {
+    casos: { t0: string; t1: string | null }[] };
+  const fechas = json.casos.flatMap((c) => [c.t0, ...(c.t1 ? [c.t1] : [])]);
+  expect(fechas.length).toBeGreaterThan(9);
+  for (const f of fechas) expect(f).toMatch(formato);
+  const lineas = (await (await demo.exportar("csv")).blob.text()).trim().split("\n");
+  for (const l of lineas.slice(1)) {
+    const [, , , , t0, t1] = l.split(",");
+    expect(t0).toMatch(formato);
+    if (t1) expect(t1).toMatch(formato);
+  }
+});
+

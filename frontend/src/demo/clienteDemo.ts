@@ -24,6 +24,14 @@ const COLUMNAS = ["id", "numero_caso", "tipo_alerta", "procedimiento", "t0", "t1
   "minutos_hasta_decision", "prioridad_sugerida", "decision", "prioridad_considerada",
   "completitud"] as const;
 
+/**
+ * Un solo formato para t0 y t1 en la exportación de demo, igual al de la API
+ * (datetime.isoformat() en UTC): AAAA-MM-DDTHH:MM:SS.ffffff+00:00.
+ */
+export function fechaExportacion(iso: string | null): string | null {
+  return iso === null ? null : new Date(iso).toISOString().replace("Z", "000+00:00");
+}
+
 const MOTIVO_INSUFICIENTE = "Resultado: información insuficiente (no equivale a riesgo bajo).";
 
 interface Semilla {
@@ -305,7 +313,8 @@ export class ClienteDemo implements ClienteSara {
         const primera = e.decisiones[0];
         return {
           id: e.id, numero_caso: e.numero_caso, tipo_alerta: e.alerta.tipo_alerta,
-          procedimiento: PROCEDIMIENTO_DEMO, t0: e.t0, t1: e.t1,
+          procedimiento: PROCEDIMIENTO_DEMO,
+          t0: fechaExportacion(e.t0) as string, t1: fechaExportacion(e.t1),
           minutos_hasta_decision: e.t1 ? (Date.parse(e.t1) - Date.parse(e.t0)) / 60_000 : null,
           prioridad_sugerida: e.prioridad?.nivel ?? null,
           decision: primera?.decision ?? null,
