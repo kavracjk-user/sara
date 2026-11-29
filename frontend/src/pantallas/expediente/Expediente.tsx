@@ -8,6 +8,7 @@ import { ETIQUETA_TIPO, fechaUtcSegundos } from "../formato";
 import { PanelDecision } from "./Decision";
 import { AlertaOriginal, Evidencias, Relacionadas } from "./Evidencias";
 import { Pasos } from "./Pasos";
+import { enPalabrasSimples } from "./reglas";
 import { SugerenciaPrioridad } from "./SugerenciaPrioridad";
 import "./expediente.css";
 
@@ -88,6 +89,11 @@ function Hoja({ caso, alActualizar }: {
               {ETIQUETA_TIPO[a.tipo_alerta] ?? a.tipo_alerta}
             </div>
             <h1>{a.regla_descripcion ?? "Alerta sin descripción"}</h1>
+            {enPalabrasSimples(a.regla_id) && (
+              <p className="expediente__simple">
+                <strong>En palabras simples:</strong> {enPalabrasSimples(a.regla_id)}
+              </p>
+            )}
             <dl className="expediente__resumen">
               <div>
                 <dt>Regla de Wazuh</dt>

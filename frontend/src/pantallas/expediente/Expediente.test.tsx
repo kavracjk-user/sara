@@ -244,3 +244,15 @@ test("el expediente no usa palabras de veredicto", async () => {
   const texto = document.body.textContent?.toLowerCase() ?? "";
   for (const palabra of ["veredicto", "resultado final", "dictamen"]) expect(texto).not.toContain(palabra);
 });
+
+test("«En palabras simples» bajo el título solo en reglas catalogadas", async () => {
+  await abrir("C-0001");
+  expect(screen.getByText("En palabras simples:").parentElement).toHaveTextContent(
+    "Muchos intentos fallidos de entrar por SSH");
+});
+
+test("regla no catalogada: sin explicación inventada", async () => {
+  await abrir("C-0008");
+  expect(screen.queryByText("En palabras simples:")).not.toBeInTheDocument();
+});
+
