@@ -256,3 +256,35 @@ test("regla no catalogada: sin explicación inventada", async () => {
   expect(screen.queryByText("En palabras simples:")).not.toBeInTheDocument();
 });
 
+test("panel lateral con resumen y decisión, enlace de salto y un solo sello rojo", async () => {
+  const u = await abrir("C-0001");
+  const panel = screen.getByRole("complementary", { name: "Resumen y decisión" });
+  expect(panel).toHaveTextContent("Sugerencia de SARA");
+  expect(panel).toHaveTextContent("Pendiente de decisión");
+  expect(within(panel).getByRole("button", { name: "Revisar y registrar" })).toBeInTheDocument();
+  expect(within(panel).getByRole("heading", { name: "Historial de decisiones" })).toBeInTheDocument();
+  expect(document.querySelectorAll(".sello--alta")).toHaveLength(1);
+  await u.click(screen.getByRole("link", { name: "Ir al resumen y la decisión" }));
+  expect(panel).toHaveFocus();
+  expect(window.location.pathname).toBe("/casos/demo-0001");
+});
+
+test("ruta del caso: alerta, 5 diligencias con su estado, prioridad y decisión", async () => {
+  await abrir("C-0007");
+  const ruta = screen.getByRole("navigation", { name: "Ruta del caso" });
+  const d = [...ruta.querySelectorAll(".ruta__d")];
+  expect(d).toHaveLength(5);
+  expect(d.map((x) => x.className.split("--")[1])).toEqual(
+    ["con_resultado", "con_resultado", "no_aplicable", "con_resultado", "sin_resultado"]);
+  expect(ruta).toHaveTextContent("la validación de campos: fallido");
+  expect(ruta).toHaveTextContent("regla 553");
+  expect(ruta).toHaveTextContent("Prioridad sugeridaMedia");
+  expect(ruta).toHaveTextContent("Decisión del analistaPendiente");
+});
+
+test("la ruta del caso marca la decisión hecha", async () => {
+  await abrir("C-0002");
+  expect(screen.getByRole("navigation", { name: "Ruta del caso" }))
+    .toHaveTextContent("Hecha: Escalar");
+});
+

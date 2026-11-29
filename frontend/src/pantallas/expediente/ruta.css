@@ -1,0 +1,33 @@
+/* Ruta del caso: en tinta; las flechas son texto decorativo. */
+.ruta { background: var(--hoja); border: 1px solid var(--linea-borde); padding: 10px 14px; }
+.ruta > ol { list-style: none; margin: 0; padding: 0; display: flex; align-items: stretch; gap: 16px; }
+.ruta__etapa { display: flex; flex-direction: column; gap: 4px; font-size: 14px; min-width: 0; }
+.ruta__etapa + .ruta__etapa::before { content: none; }
+.ruta > ol > li + li { border-left: 2px solid var(--linea-borde); padding-left: 12px; position: relative; }
+.ruta > ol > li + li::after {
+  content: "\2192"; position: absolute; left: -9px; top: 50%; transform: translateY(-50%);
+  background: var(--hoja); font-size: 14px; line-height: 1; padding: 2px 0;
+}
+.ruta__etapa--diligencias { flex: 1; }
+.ruta__etapa--pendiente strong { border-bottom: 2px dashed var(--secundario); align-self: flex-start; }
+.ruta__titulo { font-family: var(--fuente-dato); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--secundario); }
+.ruta__diligencias { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.ruta__d { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; font-size: 11px; line-height: 1.2; }
+.ruta__marca { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--tinta); font-family: var(--fuente-dato); font-weight: 700; font-size: 13px; }
+.ruta__d--con_resultado .ruta__marca { background: var(--tinta); color: var(--hoja); }
+.ruta__d--sin_resultado .ruta__marca { border-radius: 50%; }
+.ruta__d--fallido .ruta__marca { border-width: 4px; }
+.ruta__d--no_aplicable .ruta__marca, .ruta__d--no_ejecutada .ruta__marca { border: 2px dashed var(--secundario); color: var(--secundario); }
+.ruta__estado { font-family: var(--fuente-dato); font-size: 10px; text-transform: uppercase; }
+.ruta__d--fallido .ruta__estado { background: var(--tinta); color: var(--hoja); padding: 0 4px; }
+.ruta__aviso { font-size: 12px; font-weight: 600; }
+
+@media screen and (max-width: 860px) {
+  .ruta > ol { flex-direction: column; }
+  .ruta > ol > li + li { border-left: 0; border-top: 2px solid var(--linea-borde); padding: 8px 0 0; }
+  .ruta > ol > li + li::after { content: none; }
+}
+@media screen and (max-width: 520px) {
+  .ruta__diligencias { grid-template-columns: minmax(0, 1fr); }
+  .ruta__d { flex-direction: row; text-align: left; align-items: center; gap: 8px; font-size: 13px; }
+}

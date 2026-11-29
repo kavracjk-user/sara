@@ -26,9 +26,51 @@
 .expediente__sello .sello--alta { border-width: 4px; outline-width: 2px; outline-offset: 3px; transform: rotate(-5deg); }
 .expediente__sello .sello--insuficiente { font-size: 22px; max-width: 300px; }
 
-.expediente__columnas { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; margin-top: 32px; }
-.expediente__principal { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 36px; }
-.expediente__lateral { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 36px; }
+.expediente__secciones { display: flex; flex-direction: column; gap: 36px; margin-top: 32px; }
+
+/* Una columna por defecto; dos, con el panel fijo, desde 1024 px. */
+.pagina--expediente { padding-top: 12px; gap: 12px; }
+.expediente { display: flex; flex-direction: column; gap: 14px; }
+.expediente__rejilla { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+.expediente__documento { min-width: 0; }
+.expediente__panel { display: flex; flex-direction: column; gap: 20px; min-width: 0; scroll-margin-top: 48px; }
+.expediente__saltar { margin: 0; }
+.expediente__saltar a { display: inline-flex; align-items: center; min-height: var(--control-min); font-weight: 600; }
+
+.resumen { background: var(--manila); border: 1px solid var(--linea-borde); padding: 10px 14px; flex: 0 0 auto; }
+.resumen__caso { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+.resumen dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px; }
+.resumen dt { font-size: 10px; color: var(--secundario); text-transform: uppercase; letter-spacing: 0.08em; }
+.resumen dd { margin: 2px 0 0; font-size: 14px; font-weight: 600; }
+.resumen__nivel { display: inline-block; border: 2px solid var(--tinta); padding: 1px 8px; font-family: var(--fuente-titulo); text-transform: uppercase; letter-spacing: 0.06em; font-size: 13px; }
+.resumen__nivel--insuficiente { border-style: dashed; }
+
+@media screen and (min-width: 1024px) {
+  .expediente__rejilla { grid-template-columns: minmax(0, 1fr) 372px; }
+  .expediente__saltar { display: none; }
+  .expediente__panel {
+    position: sticky; top: 44px; max-height: calc(100vh - 52px); overflow-y: auto;
+    padding-right: 4px; gap: 14px;
+  }
+  .expediente__panel > section { flex: 0 0 auto; }
+  .expediente__panel .decision { padding: 12px 16px; }
+  .expediente__panel .decision form { gap: 8px; }
+  .expediente__panel .decision .expediente__ayuda { margin-bottom: 6px; font-size: 12px; }
+  .expediente__panel h2 { font-size: 20px; margin: 0 0 4px; }
+  /* Compacto: el botón de registrar se ve sin desplazarse a 1280×800. */
+  .resumen { padding: 6px 12px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; }
+  .resumen__caso { margin: 0; }
+  .expediente__panel .decision fieldset { flex-direction: row; flex-wrap: wrap; column-gap: 24px; row-gap: 0; }
+  .expediente__panel .decision legend { margin-bottom: 0; width: 100%; }
+  .expediente__panel .decision .campo { gap: 3px; }
+  .expediente__panel .decision textarea { height: 68px; line-height: 24px; }
+  .expediente__panel .decision__analista { order: 2; }
+  .expediente__panel .decision form > button { order: 1; }
+  .expediente__hoja { padding: 28px 28px 36px; }
+  .expediente__titulo { flex-basis: 360px; }
+  .expediente__titulo h1 { font-size: 30px; }
+}
+
 .expediente__hoja h2 { font-size: 24px; margin-bottom: 10px; }
 .expediente__hoja h3 { font-size: 16px; }
 .expediente__ayuda { margin: 0 0 12px; font-size: 14px; }
@@ -104,12 +146,11 @@
 .relacionadas li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--linea-fina); }
 .relacionadas__texto { display: block; font-size: 12px; overflow-wrap: anywhere; }
 
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
   .expediente__hoja { padding: 20px 14px 28px; }
   .expediente__titulo h1 { font-size: 26px; }
   .expediente__titulo { flex-basis: 100%; }
   .expediente__sello { width: 100%; }
-  .expediente__principal, .expediente__lateral { flex-basis: 100%; }
 }
 
 /* Formulario de decisión: papel de formulario; el botón va en tinta (el rojo es del sello). */

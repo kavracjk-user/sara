@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { esErrorApi } from "../../api/errores";
 import type { ExpedienteSalida } from "../../api/tipos";
@@ -9,8 +9,10 @@ import { PanelDecision } from "./Decision";
 import { AlertaOriginal, Evidencias, Relacionadas } from "./Evidencias";
 import { Pasos } from "./Pasos";
 import { enPalabrasSimples } from "./reglas";
+import { RutaCaso } from "./RutaCaso";
 import { SugerenciaPrioridad } from "./SugerenciaPrioridad";
 import "./expediente.css";
+import "./ruta.css";
 
 export function RutaExpediente() {
   const { id = "" } = useParams();
@@ -46,7 +48,7 @@ function Expediente({ id }: { id: string }) {
   }, []);
 
   return (
-    <main className="pagina" id="contenido" tabIndex={-1}>
+    <main className="pagina pagina--expediente" id="contenido" tabIndex={-1}>
       <p className="expediente__volver"><Link to="/casos">← Volver a la lista de casos</Link></p>
       {aviso && <p role="status" className="expediente__aviso">{aviso}</p>}
       {carga.estado === "cargando" && <div className="aviso" role="status">Abriendo el expediente…</div>}
@@ -76,64 +78,104 @@ function Hoja({ caso, alActualizar }: {
 }) {
   const a = caso.alerta;
   const numero = caso.numero_caso ?? caso.id;
+  const estadoRevision = caso.decisiones.length ? "con decisión" : "pendiente de decisión";
   return (
-    <article aria-label={`Expediente ${numero}`}>
-      <div className="expediente__pestana">
-        Caso {numero} · {caso.decisiones.length ? "con decisión" : "pendiente de decisión"}
-      </div>
-      <div className="expediente__hoja">
-        <header className="expediente__encabezado">
-          <div className="expediente__titulo">
-            <div className="etiqueta">
-              Expediente N.º <span className="mono">{numero}</span> ·{" "}
-              {ETIQUETA_TIPO[a.tipo_alerta] ?? a.tipo_alerta}
-            </div>
-            <h1>{a.regla_descripcion ?? "Alerta sin descripción"}</h1>
-            {enPalabrasSimples(a.regla_id) && (
-              <p className="expediente__simple">
-                <strong>En palabras simples:</strong> {enPalabrasSimples(a.regla_id)}
-              </p>
-            )}
-            <dl className="expediente__resumen">
-              <div>
-                <dt>Regla de Wazuh</dt>
-                <dd className="mono">{a.regla_id ?? "—"} · nivel {a.regla_nivel ?? "no disponible"}</dd>
-              </div>
-              <div>
-                <dt>Activo</dt>
-                <dd>{a.agente_nombre ?? "Dato no disponible"}</dd>
-              </div>
-              <div>
-                <dt>Criticidad del activo</dt>
-                <dd>{caso.prioridad?.importancia ?? "No disponible"}</dd>
-              </div>
-              <div>
-                <dt>Inicio del caso (t0)</dt>
-                <dd className="mono">{fechaUtcSegundos(caso.t0)}</dd>
-              </div>
-            </dl>
+    <article aria-label={`Expediente ${numero}`} className="expediente">
+      <RutaCaso caso={caso} />
+      <p className="expediente__saltar">
+        <a href="#panel-decision" onClick={irAlPanel}>Ir al resumen y la decisión</a>
+      </p>
+      <div className="expediente__rejilla">
+        <div className="expediente__documento">
+          <div className="expediente__pestana">
+            Caso {numero} · {estadoRevision}
           </div>
-          <div className="expediente__sello">
-            <SelloPrioridad nivel={caso.prioridad?.nivel ?? null} />
-            <div className="etiqueta">Prioridad sugerida por SARA</div>
-          </div>
-        </header>
+          <div className="expediente__hoja">
+            <header className="expediente__encabezado">
+              <div className="expediente__titulo">
+                <div className="etiqueta">
+                  Expediente N.º <span className="mono">{numero}</span> ·{" "}
+                  {ETIQUETA_TIPO[a.tipo_alerta] ?? a.tipo_alerta}
+                </div>
+                <h1>{a.regla_descripcion ?? "Alerta sin descripción"}</h1>
+                {enPalabrasSimples(a.regla_id) && (
+                  <p className="expediente__simple">
+                    <strong>En palabras simples:</strong> {enPalabrasSimples(a.regla_id)}
+                  </p>
+                )}
+                <dl className="expediente__resumen">
+                  <div>
+                    <dt>Regla de Wazuh</dt>
+                    <dd className="mono">{a.regla_id ?? "—"} · nivel {a.regla_nivel ?? "no disponible"}</dd>
+                  </div>
+                  <div>
+                    <dt>Activo</dt>
+                    <dd>{a.agente_nombre ?? "Dato no disponible"}</dd>
+                  </div>
+                  <div>
+                    <dt>Criticidad del activo</dt>
+                    <dd>{caso.prioridad?.importancia ?? "No disponible"}</dd>
+                  </div>
+                  <div>
+                    <dt>Inicio del caso (t0)</dt>
+                    <dd className="mono">{fechaUtcSegundos(caso.t0)}</dd>
+                  </div>
+                </dl>
+              </div>
+              <div className="expediente__sello">
+                <SelloPrioridad nivel={caso.prioridad?.nivel ?? null} />
+                <div className="etiqueta">Prioridad sugerida por SARA</div>
+              </div>
+            </header>
 
-        <div className="expediente__columnas">
-          <div className="expediente__principal">
-            <SugerenciaPrioridad caso={caso} />
-            <AlertaOriginal caso={caso} />
-            <Evidencias caso={caso} />
-            <Pasos caso={caso} />
-          </div>
-          <div className="expediente__lateral">
-            <Relacionadas caso={caso} />
-            <PanelDecision caso={caso} alActualizar={alActualizar} />
+            <div className="expediente__secciones">
+              <SugerenciaPrioridad caso={caso} />
+              <AlertaOriginal caso={caso} />
+              <Evidencias caso={caso} />
+              <Pasos caso={caso} />
+              <Relacionadas caso={caso} />
+            </div>
           </div>
         </div>
+
+        <aside className="expediente__panel" id="panel-decision" tabIndex={-1}
+               aria-label="Resumen y decisión" data-recorrido="panel-decision">
+          <Resumen caso={caso} estado={estadoRevision} />
+          <PanelDecision caso={caso} alActualizar={alActualizar} />
+        </aside>
       </div>
     </article>
   );
+}
+
+/** Resumen del panel. En tinta a propósito: el sello rojo está una sola vez, en el título. */
+function Resumen({ caso, estado }: { caso: ExpedienteSalida; estado: string }) {
+  const nivel = caso.prioridad?.nivel ?? null;
+  const clase = nivel === "Información insuficiente"
+    ? "resumen__nivel resumen__nivel--insuficiente" : "resumen__nivel";
+  return (
+    <section className="resumen" aria-labelledby="s-resumen">
+      <h2 id="s-resumen" className="visualmente-oculto">Resumen del caso</h2>
+      <div className="mono resumen__caso">{caso.numero_caso ?? caso.id}</div>
+      <dl>
+        <div>
+          <dt>Sugerencia de SARA</dt>
+          <dd><span className={clase}>{nivel ?? "Sin sugerencia"}</span></dd>
+        </div>
+        <div>
+          <dt>Estado</dt>
+          <dd>{estado.charAt(0).toUpperCase() + estado.slice(1)}</dd>
+        </div>
+      </dl>
+    </section>
+  );
+}
+
+function irAlPanel(e: MouseEvent) {
+  e.preventDefault();
+  const panel = document.getElementById("panel-decision");
+  panel?.scrollIntoView?.({ block: "start" });
+  panel?.focus();
 }
 
 function cargaDeError(err: unknown): Carga {

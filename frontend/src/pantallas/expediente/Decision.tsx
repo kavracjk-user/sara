@@ -122,7 +122,7 @@ export function PanelDecision({ caso, alActualizar }: {
 
           <div className="campo">
             <label htmlFor="d-just" className="etiqueta">Justificación (obligatoria)</label>
-            <textarea id="d-just" rows={5} maxLength={MAX_JUSTIFICACION} value={justificacion}
+            <textarea id="d-just" rows={3} maxLength={MAX_JUSTIFICACION} value={justificacion}
                       disabled={enviando} aria-invalid={Boolean(errores.justificacion)}
                       aria-describedby={errores.justificacion ? "a-just e-just" : "a-just"}
                       onChange={(e) => cambiar(() => setJustificacion(e.target.value))} />
@@ -132,7 +132,7 @@ export function PanelDecision({ caso, alActualizar }: {
             {errores.justificacion && <p id="e-just" role="alert" className="decision__error">{errores.justificacion}</p>}
           </div>
 
-          <p className="decision__ayuda">
+          <p className="decision__ayuda decision__analista">
             Se registrará como analista: <strong className="mono">{analista}</strong>
           </p>
 

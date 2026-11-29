@@ -72,7 +72,7 @@ button, input, select { font: inherit; color: inherit; }
   padding: 36px 40px 56px; max-width: 1200px; width: 100%; margin: 0 auto;
   display: flex; flex-direction: column; gap: 28px;
 }
-@media (max-width: 720px) { .pagina { padding: 24px 16px 40px; } }
+@media screen and (max-width: 720px) { .pagina { padding: 24px 16px 40px; } }
 
 /* Banner del modo demostración: fijo arriba, en tinta (el rojo es solo para el sello). */
 .banner-demo {
@@ -94,7 +94,7 @@ main:focus { outline: none; }
 .no-encontrada a { display: inline-flex; align-items: center; min-height: var(--control-min); }
 
 /* En teléfono, las tablas .apilable pasan a ser una lista de fichas. */
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
   table.apilable, .apilable tbody, .apilable tr, .apilable td { display: block; width: 100%; min-width: 0; }
   .apilable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .apilable tr { padding: 10px 0; border-bottom: 2px solid var(--linea-borde); }
