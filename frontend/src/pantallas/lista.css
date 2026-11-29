@@ -1,0 +1,48 @@
+.lista__titulo { margin: 8px 0 12px; font-size: 44px; line-height: 1.05; }
+.lista__resumen { margin: 0; font-family: var(--fuente-titulo); font-size: 21px; line-height: 1.4; max-width: 760px; }
+.lista__nota { margin: 10px 0 0; font-size: 14px; color: var(--secundario); }
+
+.lista__herramientas { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+.lista__busqueda { flex: 1 1 280px; }
+
+.lista__pestanas { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-end; padding-left: 8px; }
+.lista__pestana {
+  cursor: pointer; min-height: var(--control-min); padding: 0 18px;
+  border: 1px solid var(--linea-borde); border-bottom: 0; border-radius: 10px 10px 0 0;
+  background: var(--manila); color: var(--secundario);
+  font-family: var(--fuente-dato); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.lista__pestana--activa {
+  background: var(--hoja); color: var(--tinta); font-weight: 500;
+  margin-bottom: -1px; position: relative;
+}
+
+.lista__hoja { background: var(--hoja); border: 1px solid var(--linea-borde); overflow-x: auto; }
+.lista__aviso { border: 0; }
+
+.lista__tabla { width: 100%; min-width: 960px; border-collapse: collapse; }
+.lista__tabla th {
+  text-align: left; padding: 12px 20px; border-bottom: 2px solid var(--linea-gruesa);
+  font-family: var(--fuente-dato); font-size: 11px; font-weight: 400; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--secundario);
+}
+.lista__tabla td { padding: 16px 20px; border-bottom: 1px solid var(--linea-fina); vertical-align: middle; }
+.lista__tabla tbody tr:hover { background: var(--fondo); }
+.lista__numero { font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.lista__menor { font-size: 12px; }
+.lista__motivo { display: block; margin-top: 6px; font-size: 12px; color: var(--secundario); max-width: 220px; }
+.lista__decidido { font-weight: 600; font-size: 14px; }
+
+.lista__paginacion { display: flex; gap: 16px; align-items: center; justify-content: flex-end; padding-top: 12px; }
+
+.investigar {
+  background: var(--formulario); border: 1px solid var(--linea-borde);
+  border-top: 3px solid var(--linea-gruesa); padding: 24px; display: flex; flex-direction: column; gap: 14px;
+  max-width: 640px;
+}
+.investigar__titulo { font-size: 24px; }
+.investigar__estado { margin: 0; font-style: italic; color: var(--secundario); }
+.investigar__error { margin: 0; padding: 10px 12px; border: 2px solid var(--tinta); font-weight: 600; }
+.investigar__acciones { display: flex; gap: 12px; }
+/* Números de caso y fechas no se parten en dos líneas. */
+.lista__numero, .lista__tabla td.mono { white-space: nowrap; }
