@@ -40,7 +40,7 @@ export function ProveedorSesion({ crearCliente, modoDemo, children }: {
     if (nombre.length > MAX_ANALISTA) {
       throw new ErrorApi("datos_invalidos", "El seudónimo es demasiado largo (máximo 100).");
     }
-    if (!clave) throw new ErrorApi("no_autorizado", MENSAJES.no_autorizado);
+    if (!clave && !modoDemo) throw new ErrorApi("no_autorizado", MENSAJES.no_autorizado);
     const cliente = crearCliente(clave);
     const salud = await cliente.salud();              // la API responde y acepta la clave
     await cliente.listarCasos({ tamano: 1 });          // y un endpoint protegido también

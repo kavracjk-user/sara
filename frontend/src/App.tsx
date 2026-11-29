@@ -2,14 +2,17 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { ClienteHttp } from "./api/cliente";
 import { Cabecera } from "./componentes/Cabecera";
 import { API_URL, MODO_DEMO } from "./configuracion";
+import { ClienteDemo } from "./demo/clienteDemo";
 import { Entrada } from "./pantallas/Entrada";
 import { ListaCasos } from "./pantallas/ListaCasos";
 import { ExpedientePendiente } from "./pantallas/ExpedientePendiente";
 import { ProveedorSesion, useSesion, type CrearCliente } from "./sesion/sesion";
 
 const clienteReal: CrearCliente = (clave) => new ClienteHttp(API_URL, clave);
+/** En demo la clave no se usa: cualquier clave entra y los datos son ficticios. */
+const clienteDemo: CrearCliente = () => new ClienteDemo();
 
-export function App({ crearCliente = clienteReal, modoDemo = MODO_DEMO }: {
+export function App({ modoDemo = MODO_DEMO, crearCliente = modoDemo ? clienteDemo : clienteReal }: {
   crearCliente?: CrearCliente;
   modoDemo?: boolean;
 }) {
