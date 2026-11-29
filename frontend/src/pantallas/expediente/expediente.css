@@ -186,3 +186,8 @@
 .historial p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .expediente__hoja h3.etiqueta { font-family: var(--fuente-dato); font-size: 12px; font-weight: 500; }
 .expediente__simple { margin: -4px 0 16px; font-size: 17px; line-height: 1.45; max-width: 62ch; }
+.expediente__barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
+/* El nombre del campo de origen no se parte a mitad de palabra. */
+@media print, screen and (min-width: 721px) {
+  .evidencias td[data-etiqueta="Origen"] { overflow-wrap: normal; word-break: normal; }
+}

@@ -1,0 +1,42 @@
+/* Elementos que solo existen en el papel. */
+.solo-impresion { display: none; }
+
+@media print {
+  @page { margin: 14mm 12mm 16mm; }
+
+  html, body { background: #fff; }
+  body { font-size: 11pt; }
+
+  /* Fuera lo que es de la pantalla: cabecera, navegación, banner, ayudas y formulario. */
+  .cabecera, .cabecera__nav, .saltar, .banner-demo, .herramientas-demo, .recorrido,
+  .expediente__volver, .expediente__saltar, .expediente__aviso, .ruta, .resumen,
+  .decision, .no-imprimir {
+    display: none !important;
+  }
+  .solo-impresion { display: block; }
+
+  /* Una sola columna, sin alturas mínimas ni márgenes que creen una hoja en blanco. */
+  .pagina, .pagina--expediente { padding: 0; max-width: none; margin: 0; gap: 0; min-height: 0; }
+  .expediente, .expediente__rejilla, .expediente__documento, .expediente__panel,
+  .expediente__secciones { display: block; }
+  .expediente__panel { position: static; max-height: none; overflow: visible; padding: 0; margin-top: 18px; }
+  .expediente__pestana { display: none; }
+  .expediente__hoja { border: 0; background: #fff; padding: 0; }
+  .expediente__secciones > section { margin-top: 18px; }
+  .expediente__matriz-caja { overflow: visible; }
+
+  h1, h2, h3 { break-after: avoid; }
+  .ficha, .evidencias tr, .historial li, .relacionadas li, .expediente__falta,
+  .expediente__matriz, .expediente__encabezado, .expediente__campos > div, .expediente__motivos li {
+    break-inside: avoid;
+  }
+  .evidencias thead { display: table-header-group; }
+  .historial { margin-bottom: 0; }
+
+  /* Los fondos que distinguen estados deben imprimirse. */
+  .ficha__marca, .ficha__estado, .sello { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .expediente__sello .sello { animation: none; }
+
+  .impresion__aviso { border: 2px solid #000; padding: 4px 10px; margin: 0 0 12px; text-align: center; font-family: var(--fuente-dato); letter-spacing: 0.1em; }
+  .impresion__pie { margin: 18px 0 0; padding-top: 6px; border-top: 1px solid #000; font-family: var(--fuente-dato); font-size: 9pt; break-inside: avoid; }
+}

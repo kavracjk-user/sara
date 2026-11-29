@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
+import { flushSync } from "react-dom";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { esErrorApi } from "../../api/errores";
 import type { ExpedienteSalida } from "../../api/tipos";
@@ -14,6 +15,7 @@ import { SugerenciaPrioridad } from "./SugerenciaPrioridad";
 import "./expediente.css";
 import "./animacion.css";
 import "./ruta.css";
+import "./impresion.css";
 
 export function RutaExpediente() {
   const { id = "" } = useParams();
@@ -28,7 +30,7 @@ type Carga =
   | { estado: "listo"; caso: ExpedienteSalida };
 
 function Expediente({ id }: { id: string }) {
-  const { cliente } = useSesionActiva();
+  const { cliente, modoDemo } = useSesionActiva();
   const aviso = (useLocation().state as { aviso?: string } | null)?.aviso;
   const [carga, setCarga] = useState<Carga>({ estado: "cargando" });
   const [intento, setIntento] = useState(0);
@@ -50,7 +52,15 @@ function Expediente({ id }: { id: string }) {
 
   return (
     <main className="pagina pagina--expediente" id="contenido" tabIndex={-1}>
-      <p className="expediente__volver"><Link to="/casos">← Volver a la lista de casos</Link></p>
+      <div className="expediente__barra">
+        <p className="expediente__volver"><Link to="/casos">← Volver a la lista de casos</Link></p>
+        {carga.estado === "listo" && (
+          <button type="button" className="boton boton--secundario no-imprimir"
+                  onClick={() => window.print()}>
+            Imprimir expediente
+          </button>
+        )}
+      </div>
       {aviso && <p role="status" className="expediente__aviso">{aviso}</p>}
       {carga.estado === "cargando" && <div className="aviso" role="status">Abriendo el expediente…</div>}
       {carga.estado === "no_encontrado" && (
@@ -67,7 +77,13 @@ function Expediente({ id }: { id: string }) {
         </div>
       )}
       {carga.estado === "listo" && (
-        <Hoja caso={carga.caso} alActualizar={(caso) => setCarga({ estado: "listo", caso })} />
+        <>
+          {modoDemo && (
+            <p className="solo-impresion impresion__aviso">DATOS FICTICIOS DE DEMOSTRACIÓN</p>
+          )}
+          <Hoja caso={carga.caso} alActualizar={(caso) => setCarga({ estado: "listo", caso })} />
+          <PieImpresion caso={carga.caso} modoDemo={modoDemo} />
+        </>
       )}
     </main>
   );
@@ -177,6 +193,23 @@ function irAlPanel(e: MouseEvent) {
   const panel = document.getElementById("panel-decision");
   panel?.scrollIntoView?.({ block: "start" });
   panel?.focus();
+}
+
+/** Pie del papel: número de caso y fecha de impresión. */
+function PieImpresion({ caso, modoDemo }: { caso: ExpedienteSalida; modoDemo: boolean }) {
+  const [fecha, setFecha] = useState(() => new Date().toISOString());
+  // La fecha es la del momento de imprimir, no la de apertura de la pantalla.
+  useEffect(() => {
+    const actualizar = () => flushSync(() => setFecha(new Date().toISOString()));
+    window.addEventListener("beforeprint", actualizar);
+    return () => window.removeEventListener("beforeprint", actualizar);
+  }, []);
+  return (
+    <footer className="solo-impresion impresion__pie">
+      SARA · Caso {caso.numero_caso ?? caso.id} · impreso el {fechaUtcSegundos(fecha)}
+      {modoDemo && " · datos ficticios de demostración"}
+    </footer>
+  );
 }
 
 function cargaDeError(err: unknown): Carga {

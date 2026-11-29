@@ -32,3 +32,24 @@ test("ningún otro estilo declara animaciones ni transiciones", () => {
     expect(leer(n), n).not.toMatch(/(animation|transition)\s*:/);
   }
 });
+
+test("al imprimir se ocultan cabecera, navegación, banner y formulario; no el historial", () => {
+  const { dentro } = sinBloque(leer("impresion.css"), "@media print");
+  const regla = /([^{}]+)\{\s*display: none !important;\s*\}/.exec(dentro)![1]!;
+  const ocultos = regla.split(",").map((s) => s.trim());
+  for (const s of [".cabecera", ".cabecera__nav", ".banner-demo", ".decision", ".herramientas-demo"]) {
+    expect(ocultos).toContain(s);
+  }
+  expect(ocultos.some((s) => s.includes("historial"))).toBe(false);
+  expect(ocultos).not.toContain(".expediente__panel");
+  expect(dentro).toMatch(/\.ficha,[^{]*\{\s*break-inside: avoid;/);
+  expect(dentro).toContain("@page");
+});
+
+test("las reglas de teléfono no se aplican al papel", () => {
+  for (const n of ["expediente.css", "ruta.css", "../lista.css", "../../estilos/base.css",
+    "../exportacion/exportacion.css", "../../componentes/cabecera.css"]) {
+    expect(leer(n), n).not.toMatch(/@media \(max-width/);
+  }
+});
+

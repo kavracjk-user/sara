@@ -288,3 +288,26 @@ test("la ruta del caso marca la decisión hecha", async () => {
     .toHaveTextContent("Hecha: Escalar");
 });
 
+test("Imprimir expediente: llama a window.print y prepara aviso y pie de papel", async () => {
+  const imprimir = vi.spyOn(window, "print").mockImplementation(() => undefined);
+  window.history.pushState({}, "", "/casos");
+  render(<App modoDemo crearCliente={() => new ClienteDemo(sinEspera)} />);
+  const u = userEvent.setup();
+  await u.type(screen.getByLabelText("Seudónimo de analista"), "analista-01");
+  await u.click(screen.getByRole("button", { name: "Entrar" }));
+  await u.click(await screen.findByRole("link", { name: "C-0002" }));
+  await screen.findByRole("article");
+  await u.click(screen.getByRole("button", { name: "Imprimir expediente" }));
+  expect(imprimir).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole("button", { name: "Imprimir expediente" })).toHaveClass("no-imprimir");
+  const pie = document.querySelector(".impresion__pie")!;
+  expect(pie).toHaveClass("solo-impresion");
+  expect(pie).toHaveTextContent(/Caso C-0002 · impreso el \d{4}-\d{2}-\d{2} .*datos ficticios/);
+  expect(document.querySelector(".impresion__aviso")).toHaveTextContent("DATOS FICTICIOS");
+  // El formulario queda dentro de .decision (oculto al imprimir); el historial, fuera.
+  const formulario = screen.getByRole("button", { name: "Revisar y registrar" });
+  expect(formulario.closest(".decision")).not.toBeNull();
+  expect(seccion(/Historial/).closest(".decision")).toBeNull();
+  imprimir.mockRestore();
+});
+
