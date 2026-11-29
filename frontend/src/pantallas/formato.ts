@@ -20,6 +20,14 @@ export function fechaUtc(iso: string | null): string {
   return d.toISOString().slice(0, 16).replace("T", " ") + " UTC";
 }
 
+/** Como fechaUtc, con segundos (cadena de custodia). */
+export function fechaUtcSegundos(iso: string | null): string {
+  if (!iso) return "Dato no disponible";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "Dato no disponible";
+  return d.toISOString().slice(0, 19).replace("T", " ") + " UTC";
+}
+
 /** El motivo que explica la «Información insuficiente» (sin la línea final genérica). */
 export function motivoInsuficiencia(motivos: string[]): string | null {
   const propios = motivos.filter((m) => !m.startsWith("Resultado:"));

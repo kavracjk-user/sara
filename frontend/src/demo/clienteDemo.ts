@@ -41,6 +41,7 @@ interface Semilla {
   estados: [EstadoPaso, EstadoPaso, EstadoPaso, EstadoPaso, EstadoPaso];
   errorP4?: string;
   decisiones?: Omit<DecisionSalida, "registrada_en">[];
+  ausentes?: string[];
 }
 
 const SEMILLAS: Semilla[] = [
@@ -113,8 +114,10 @@ const SEMILLAS: Semilla[] = [
     regla: "553", descripcion: "File deleted.", nivel: 7, agenteId: "003", agente: "pc-analista",
     ip: null, prioridad: "Media", nivelAlerta: "Medio", importancia: "Media",
     motivos: ["Nivel de regla 7 => alerta de nivel Medio.", "Importancia del activo: Media.",
-      "Matriz de prioridad: Media."],
-    // Sin hash útil: el paso de indicadores queda «no aplicable».
+      "Matriz de prioridad: Media.",
+      "Atención: hubo pasos fallidos (P2_validacion); la ausencia de contexto no implica riesgo bajo."],
+    ausentes: ["archivo_hash"],
+    // Sin hash: falla la validación y el paso de indicadores queda «no aplicable».
     estados: ["con_resultado", "con_resultado", "no_aplicable", "con_resultado", "sin_resultado"],
   },
   {
@@ -148,6 +151,23 @@ function expediente(s: Semilla): ExpedienteSalida {
     procedencia: paso.startsWith("P1") ? "consulta de solo lectura" : null,
     error: s.estados[i] === "fallido" ? (s.errorP4 ?? "error simulado") : null,
   }));
+  if (s.ausentes?.length) {
+    pasos.splice(2, 0, {
+      paso: "P2_validacion", estado: "fallido", inicio: mas(s.t0, 2), fin: mas(s.t0, 2),
+      reintentos: 0, fuente: "wazuh_indexer", procedencia: null,
+      error: "Campos obligatorios ausentes: " + s.ausentes.join(", "),
+    });
+  }
+  const dato = (nombre: string, valor: string | null, origen: string) => ({
+    dato: nombre, valor: valor ?? "dato no disponible", procedencia: valor ? origen : null,
+    obtenida_en: lectura,
+  });
+  const usuario = s.tipo === "autenticacion" ? "operador" : null;
+  const ruta = s.tipo === "cambio_archivos" ? "/etc/demo.conf" : null;
+  const evento = s.tipo === "cambio_archivos" ? "modified" : null;
+  const registro = s.tipo === "autenticacion"
+    ? `demo sshd: Failed password for operador from ${s.ip} (registro ficticio)`
+    : s.tipo === "cambio_archivos" ? "File '/etc/demo.conf' modified (registro ficticio)" : null;
   const decisiones: DecisionSalida[] = (s.decisiones ?? []).map((d, i) => ({
     ...d, registrada_en: mas(s.t0, 600 + i * 60),
   }));
@@ -165,16 +185,18 @@ function expediente(s: Semilla): ExpedienteSalida {
       tipo_alerta: s.tipo, marca_tiempo: mas(s.t0, -5), regla_id: s.regla,
       regla_nivel: s.nivel, regla_descripcion: s.descripcion, agente_id: s.agenteId,
       agente_nombre: s.agente, ip_origen: s.ip, ip_destino: null,
-      usuario: s.tipo === "autenticacion" ? "operador" : null, dominio: null,
-      archivo_ruta: s.tipo === "cambio_archivos" ? "/etc/demo.conf" : null,
-      archivo_hash: null, evento: s.tipo === "cambio_archivos" ? "modified" : null,
-      campos_ausentes: [],
+      usuario, dominio: null, archivo_ruta: ruta, archivo_hash: null, evento,
+      campos_ausentes: s.ausentes ?? [],
     },
     evidencia: [
-      { dato: "regla_id", valor: s.regla, procedencia: "rule.id", obtenida_en: lectura },
-      { dato: "agente_nombre", valor: s.agente, procedencia: "agent.name", obtenida_en: lectura },
-      { dato: "ip_origen", valor: s.ip ?? "dato no disponible", procedencia: s.ip ? "data.srcip" : null,
-        obtenida_en: lectura },
+      dato("regla_id", s.regla, "rule.id"),
+      dato("agente_nombre", s.agente, "agent.name"),
+      ...(s.tipo === "cambio_archivos"
+        ? [dato("archivo_ruta", ruta, "syscheck.path"), dato("evento", evento, "syscheck.event"),
+          dato("archivo_hash", null, "syscheck.sha256_after")]
+        : [dato("ip_origen", s.ip, "data.srcip")]),
+      ...(s.tipo === "autenticacion" ? [dato("usuario", usuario, "data.dstuser")] : []),
+      dato("full_log", registro, "full_log"),
     ],
     indicadores: s.ip ? [{ tipo: "ip", valor: s.ip, origen_campo: "ip_origen" }] : [],
     pasos,

@@ -5,7 +5,7 @@ import { API_URL, MODO_DEMO } from "./configuracion";
 import { ClienteDemo } from "./demo/clienteDemo";
 import { Entrada } from "./pantallas/Entrada";
 import { ListaCasos } from "./pantallas/ListaCasos";
-import { ExpedientePendiente } from "./pantallas/ExpedientePendiente";
+import { RutaExpediente } from "./pantallas/expediente/Expediente";
 import { ProveedorSesion, useSesion, type CrearCliente } from "./sesion/sesion";
 
 const clienteReal: CrearCliente = (clave) => new ClienteHttp(API_URL, clave);
@@ -39,7 +39,7 @@ function Contenido({ modoDemo }: { modoDemo: boolean }) {
           <Cabecera />
           <Routes>
             <Route path="/" element={<ListaCasos />} />
-            <Route path="/casos/:id" element={<ExpedientePendiente />} />
+            <Route path="/casos/:id" element={<RutaExpediente />} />
             <Route path="*" element={<ListaCasos />} />
           </Routes>
         </>

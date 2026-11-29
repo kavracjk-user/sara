@@ -1,0 +1,113 @@
+.expediente__volver { margin: 0; font-size: 14px; }
+.expediente__volver a { display: inline-flex; align-items: center; min-height: var(--control-min); }
+.expediente__aviso { margin: 0; padding: 12px 16px; border: 1px dashed var(--linea-borde); background: var(--hoja); }
+
+.expediente__pestana {
+  display: inline-block; padding: 8px 20px; background: var(--manila);
+  border: 1px solid var(--linea-borde); border-bottom: 0; border-radius: 10px 10px 0 0;
+  font-family: var(--fuente-dato); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.expediente__hoja { background: var(--hoja); border: 1px solid var(--linea-borde); padding: 36px 44px 44px; }
+.expediente__encabezado {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; align-items: flex-start;
+  padding-bottom: 24px; border-bottom: 2px solid var(--linea-gruesa);
+}
+.expediente__titulo { flex: 1 1 520px; min-width: 0; }
+.expediente__titulo h1 { margin: 10px 0 14px; font-size: 36px; line-height: 1.15; overflow-wrap: anywhere; }
+.expediente__resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin: 0; font-size: 14px; }
+.expediente__resumen dt, .expediente__campos dt {
+  font-size: 11px; color: var(--secundario); text-transform: uppercase; letter-spacing: 0.08em;
+}
+.expediente__resumen dd, .expediente__campos dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+
+/* El sello grande de la cabecera: el único sello de la pantalla. */
+.expediente__sello { flex: 0 0 auto; text-align: center; padding: 8px 12px 0; display: flex; flex-direction: column; gap: 18px; align-items: center; max-width: 100%; }
+.expediente__sello .sello { font-size: 40px; padding: 8px 26px; line-height: 1.05; }
+.expediente__sello .sello--alta { border-width: 4px; outline-width: 2px; outline-offset: 3px; transform: rotate(-5deg); }
+.expediente__sello .sello--insuficiente { font-size: 22px; max-width: 300px; }
+
+.expediente__columnas { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; margin-top: 32px; }
+.expediente__principal { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 36px; }
+.expediente__lateral { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 36px; }
+.expediente__hoja h2 { font-size: 24px; margin-bottom: 10px; }
+.expediente__hoja h3 { font-size: 16px; }
+.expediente__ayuda { margin: 0 0 12px; font-size: 14px; }
+.expediente__motivos { margin: 0 0 18px; padding-left: 22px; font-size: 15px; line-height: 1.65; }
+.expediente__motivos li { margin-bottom: 6px; }
+.expediente__falta { border: 2px dashed var(--secundario); padding: 16px 18px; margin-bottom: 16px; }
+.expediente__falta ul { margin: 8px 0; padding-left: 20px; }
+.expediente__falta p { margin: 0; font-weight: 600; }
+.expediente__subida { border-left: 4px solid var(--tinta); padding: 6px 12px; margin: 0 0 14px; }
+.expediente__advertencia { border: 2px solid var(--tinta); padding: 10px 12px; margin: 0 0 14px; }
+
+.expediente__matriz-caja { overflow-x: auto; }
+.expediente__matriz { border-collapse: collapse; width: 100%; max-width: 520px; font-size: 13px; }
+.expediente__matriz caption { caption-side: bottom; text-align: left; font-size: 12px; color: var(--secundario); padding-top: 8px; }
+.expediente__matriz th {
+  font-family: var(--fuente-dato); font-size: 11px; font-weight: 500; text-transform: uppercase;
+  color: var(--secundario); padding: 8px 4px;
+}
+.expediente__matriz thead th { border-bottom: 2px solid var(--linea-gruesa); }
+.expediente__matriz tbody th { text-align: left; }
+.expediente__matriz td { padding: 12px 4px; text-align: center; color: var(--secundario); }
+.expediente__matriz tbody tr > * { border-bottom: 1px solid var(--linea-fina); }
+/* La celda del caso va en tinta (el rojo ya está en el sello). */
+.expediente__celda--caso { display: inline-block; padding: 4px 10px; border: 3px solid var(--tinta); border-radius: 999px; color: var(--tinta); font-weight: 700; }
+
+.expediente__descripcion { margin: 0 0 12px; font-family: var(--fuente-titulo); font-size: 18px; }
+.expediente__campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 0 0 14px; font-size: 14px; }
+.expediente__valor { overflow-wrap: anywhere; }
+.expediente__registro {
+  margin: 4px 0 12px; padding: 12px 14px; background: var(--fondo); border: 1px solid var(--linea-fina);
+  font-family: var(--fuente-dato); font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+
+/* Fichas de pasos: cada estado se distingue por forma y texto, no solo por color. */
+.pasos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.ficha { display: flex; gap: 14px; padding: 14px 16px; background: var(--formulario); border: 1px solid var(--linea-borde); }
+.ficha__marca {
+  flex: 0 0 auto; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+  border: 2px solid var(--tinta); font-family: var(--fuente-dato); font-weight: 700; font-size: 14px;
+}
+.ficha__cuerpo { flex: 1; min-width: 0; font-size: 14px; }
+.ficha__cuerpo p { margin: 6px 0 0; }
+.ficha__cabeza { display: flex; flex-wrap: wrap; gap: 8px 12px; justify-content: space-between; align-items: center; }
+.ficha__estado {
+  padding: 3px 10px; font-family: var(--fuente-dato); font-size: 11px; letter-spacing: 0.06em;
+  text-transform: uppercase; white-space: nowrap;
+}
+.ficha__lista { margin: 6px 0 0; padding-left: 18px; overflow-wrap: anywhere; }
+.ficha__pie { font-size: 12px; color: var(--secundario); overflow-wrap: anywhere; }
+.ficha__error { overflow-wrap: anywhere; }
+.ficha--con_resultado .ficha__marca { background: var(--tinta); color: var(--hoja); }
+.ficha--con_resultado .ficha__estado { border: 1px solid var(--tinta); }
+.ficha--sin_resultado { border: 2px solid var(--secundario); }
+.ficha--sin_resultado .ficha__marca { border-radius: 50%; }
+.ficha--sin_resultado .ficha__estado { border: 2px solid var(--secundario); }
+.ficha--fallido { border: 3px solid var(--tinta); border-left-width: 10px; }
+.ficha--fallido .ficha__estado { background: var(--tinta); color: var(--hoja); font-weight: 500; }
+.ficha--fallido .ficha__explicacion { font-weight: 600; }
+.ficha--no_aplicable { border: 1px dashed var(--secundario); background: transparent; }
+.ficha--no_aplicable .ficha__marca { border: 2px dashed var(--secundario); color: var(--secundario); }
+.ficha--no_aplicable .ficha__estado { border: 1px dashed var(--secundario); color: var(--secundario); }
+
+.evidencias { width: 100%; border-collapse: collapse; font-size: 14px; }
+.evidencias th {
+  text-align: left; padding: 8px 8px 8px 0; border-bottom: 2px solid var(--linea-gruesa);
+  font-family: var(--fuente-dato); font-size: 11px; font-weight: 400; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--secundario);
+}
+.evidencias td { padding: 10px 8px 10px 0; border-bottom: 1px solid var(--linea-fina); vertical-align: top; overflow-wrap: anywhere; }
+.evidencias td:first-child { white-space: nowrap; }
+
+.relacionadas { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.relacionadas li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--linea-fina); }
+.relacionadas__texto { display: block; font-size: 12px; overflow-wrap: anywhere; }
+
+@media (max-width: 720px) {
+  .expediente__hoja { padding: 20px 14px 28px; }
+  .expediente__titulo h1 { font-size: 26px; }
+  .expediente__titulo { flex-basis: 100%; }
+  .expediente__sello { width: 100%; }
+  .expediente__principal, .expediente__lateral { flex-basis: 100%; }
+}
