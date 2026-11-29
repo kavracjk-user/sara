@@ -12,6 +12,7 @@ import { enPalabrasSimples } from "./reglas";
 import { RutaCaso } from "./RutaCaso";
 import { SugerenciaPrioridad } from "./SugerenciaPrioridad";
 import "./expediente.css";
+import "./animacion.css";
 import "./ruta.css";
 
 export function RutaExpediente() {

@@ -1,0 +1,27 @@
+/*
+ * Animación sobria al abrir un expediente. Todo vive dentro de «no-preference»: con
+ * prefers-reduced-motion no hay ninguna animación. Solo en pantalla.
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* El sello «se estampa»: entra grande y se asienta. «scale» no pisa el giro. */
+  .expediente__sello .sello {
+    animation: estampar 380ms cubic-bezier(0.2, 0.9, 0.3, 1.2) 150ms backwards;
+  }
+  /* Las diligencias aparecen en secuencia corta (--orden lo pone cada elemento). */
+  .ficha,
+  .ruta__d {
+    animation: aparecer 220ms ease-out backwards;
+    animation-delay: calc(var(--orden, 0) * 90ms);
+  }
+}
+
+@keyframes estampar {
+  from { opacity: 0; scale: 1.7; }
+  60% { opacity: 1; scale: 0.96; }
+  to { opacity: 1; scale: 1; }
+}
+
+@keyframes aparecer {
+  from { opacity: 0; translate: 0 6px; }
+  to { opacity: 1; translate: 0 0; }
+}

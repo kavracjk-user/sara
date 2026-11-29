@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { ExpedienteSalida, PasoSalida } from "../../api/tipos";
 import { ETIQUETA_TIPO, fechaUtcSegundos } from "../formato";
 import {
@@ -11,17 +12,22 @@ export function Pasos({ caso }: { caso: ExpedienteSalida }) {
       <h2 id="s-pasos">Diligencias realizadas</h2>
       <ol className="pasos">
         {caso.pasos.map((paso, i) => (
-          <Ficha key={`${paso.paso}-${i}`} paso={paso} caso={caso} />
+          <Ficha key={`${paso.paso}-${i}`} orden={i} paso={paso} caso={caso} />
         ))}
       </ol>
     </section>
   );
 }
 
-function Ficha({ paso, caso }: { paso: PasoSalida; caso: ExpedienteSalida }) {
+function Ficha({ orden, paso, caso }: {
+  orden: number;
+  paso: PasoSalida;
+  caso: ExpedienteSalida;
+}) {
   const estado = ESTADO_PASO[paso.estado];
   return (
-    <li className={`ficha ficha--${paso.estado}`} data-estado={paso.estado}>
+    <li className={`ficha ficha--${paso.estado}`} data-estado={paso.estado}
+        style={{ "--orden": orden } as CSSProperties}>
       <span className="ficha__marca" aria-hidden="true">{estado.marca}</span>
       <div className="ficha__cuerpo">
         <div className="ficha__cabeza">
