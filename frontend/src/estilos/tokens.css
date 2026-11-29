@@ -1,0 +1,21 @@
+/* Tokens del estilo «expediente forense» (docs/diseno/README.md). No inventar valores. */
+:root {
+  --fondo: #f2ecdf;          /* papel de mesa */
+  --hoja: #fbf8f1;           /* hoja del documento */
+  --formulario: #fffdf8;     /* hoja del formulario */
+  --manila: #e4d9bc;         /* pestaña / carpeta manila */
+  --tinta: #1c1a17;
+  --secundario: #5e574b;
+  --linea-fina: #cfc6b2;
+  --linea-borde: #b9ae96;
+  --linea-gruesa: #1c1a17;
+  /* Único acento. Se usa SOLO como sello: prioridad Alta (o la acción principal cuando no
+     hay sello Alta). Nunca como decoración. */
+  --sello: #b3261e;
+
+  --fuente-titulo: "Fraunces", Georgia, serif;
+  --fuente-texto: "IBM Plex Sans", system-ui, sans-serif;
+  --fuente-dato: "IBM Plex Mono", ui-monospace, monospace;
+
+  --control-min: 44px;       /* objetivo táctil mínimo */
+}
