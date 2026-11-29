@@ -105,3 +105,8 @@ main:focus { outline: none; }
     font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--secundario);
   }
 }
+
+.herramientas-demo { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 8px 40px; border-bottom: 1px dashed var(--linea-borde); }
+.herramientas-demo__aviso { font-size: 13px; color: var(--secundario); }
+@media screen and (max-width: 720px) { .herramientas-demo { padding: 8px 16px; } }
+

@@ -19,7 +19,7 @@ export function SugerenciaPrioridad({ caso }: { caso: ExpedienteSalida }) {
   const catalogoFallido = estadoDe(caso.pasos, PASO_CATALOGO) === "fallido";
 
   return (
-    <section aria-labelledby="s-prioridad">
+    <section aria-labelledby="s-prioridad" data-recorrido="porque">
       <h2 id="s-prioridad">Prioridad sugerida: por qué</h2>
       <p className="secundario expediente__ayuda">
         Sugerencia de SARA: <strong>{p.nivel}</strong>. La decisión es del analista.

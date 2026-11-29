@@ -43,7 +43,7 @@ export function AlertaOriginal({ caso }: { caso: ExpedienteSalida }) {
 
 export function Evidencias({ caso }: { caso: ExpedienteSalida }) {
   return (
-    <section aria-labelledby="s-evidencias">
+    <section aria-labelledby="s-evidencias" data-recorrido="evidencias">
       <h2 id="s-evidencias">Evidencias y cadena de custodia</h2>
       <p className="secundario expediente__ayuda">Cada dato indica de qué campo salió y cuándo se obtuvo.</p>
       {caso.evidencia.length === 0 ? (

@@ -214,7 +214,7 @@ test("contadores calculados de los casos cargados", async () => {
 
 test("en la lista se muestra la franja «Cómo funciona», cerrada fuera de la demo", async () => {
   await entrarCon(() => new ClienteDemo(sinEspera));
-  expect(screen.getByRole("button", { name: /Cómo funciona/ }))
+  expect(await screen.findByRole("button", { name: /Cómo funciona/ }))
     .toHaveAttribute("aria-expanded", "false");
 });
 

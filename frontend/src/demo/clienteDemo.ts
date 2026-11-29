@@ -228,6 +228,12 @@ export class ClienteDemo implements ClienteSara {
   private siguiente = SEMILLAS.length + 1;
   private readonly espera: (ms: number) => Promise<void>;
 
+  /** Vuelve al estado inicial: decisiones y casos creados durante la demostración. */
+  restablecer(): void {
+    this.casos = SEMILLAS.map(expediente);
+    this.siguiente = SEMILLAS.length + 1;
+  }
+
   constructor(espera: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))) {
     this.espera = espera;
   }

@@ -79,7 +79,7 @@ export function Exportacion() {
         correspondan al piloto. No contiene resultados ni conclusiones de la evaluación.
       </p>
 
-      <div className="exportacion__hoja">
+      <div className="exportacion__hoja" data-recorrido="exportacion">
         {carga.estado === "listo" && (
           <dl className="exportacion__cuentas">
             <div><dt>Casos en el archivo</dt><dd className="mono">{filas.length}</dd></div>

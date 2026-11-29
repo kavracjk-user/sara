@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { ClienteHttp } from "./api/cliente";
 import { Cabecera } from "./componentes/Cabecera";
 import { API_URL, MODO_DEMO } from "./configuracion";
 import { ClienteDemo } from "./demo/clienteDemo";
+import { HerramientasDemo } from "./demo/HerramientasDemo";
 import { Entrada } from "./pantallas/Entrada";
 import { Exportacion } from "./pantallas/exportacion/Exportacion";
 import { ListaCasos } from "./pantallas/ListaCasos";
@@ -29,6 +31,8 @@ export function App({ modoDemo = MODO_DEMO, crearCliente = modoDemo ? clienteDem
 
 function Contenido({ modoDemo }: { modoDemo: boolean }) {
   const { sesion } = useSesion();
+  // Al restablecer la demo se vuelven a montar las pantallas para releer los datos.
+  const [version, setVersion] = useState(0);
   return (
     <>
       {modoDemo && (
@@ -40,7 +44,10 @@ function Contenido({ modoDemo }: { modoDemo: boolean }) {
         <>
           <a className="saltar" href="#contenido">Saltar al contenido</a>
           <Cabecera />
-          <Routes>
+          {modoDemo && (
+            <HerramientasDemo cliente={sesion.cliente} alRestablecer={() => setVersion((v) => v + 1)} />
+          )}
+          <Routes key={version}>
             <Route path="/" element={<Navigate to="/casos" replace />} />
             <Route path="/casos" element={<ListaCasos />} />
             <Route path="/casos/:id" element={<RutaExpediente />} />

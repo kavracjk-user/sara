@@ -1,0 +1,19 @@
+/* Resaltado en tinta: el rojo queda para el sello. */
+.recorrido-foco { outline: 4px solid var(--tinta) !important; outline-offset: 3px; }
+
+/* Ficha fija abajo a la izquierda, para no tapar el panel de decisión. */
+.recorrido {
+  position: fixed; left: 16px; bottom: 16px; z-index: 30; width: min(380px, calc(100vw - 32px));
+  max-height: 60vh; overflow-y: auto; background: var(--formulario); border: 3px solid var(--tinta);
+  padding: 14px 16px;
+}
+.recorrido h2 { font-size: 20px; margin: 4px 0 6px; }
+.recorrido p { margin: 0 0 10px; font-size: 15px; line-height: 1.45; }
+.recorrido__ausente { font-weight: 600; }
+.recorrido__acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.recorrido__acciones .boton { padding: 0 12px; }
+
+@media screen and (max-width: 720px) {
+  .recorrido { left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 45vh; }
+}
+@media print { .recorrido { display: none; } .recorrido-foco { outline: 0 !important; } }
