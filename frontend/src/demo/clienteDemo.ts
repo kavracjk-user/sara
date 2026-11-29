@@ -13,11 +13,16 @@ import type { ClienteSara } from "../api/cliente";
 import { PATRON_ID } from "../api/cliente";
 import { ErrorApi, MENSAJES } from "../api/errores";
 import type {
-  ArchivoExportado, DecisionSalida, EstadoPaso, ExpedienteSalida, FiltrosCasos,
+  ArchivoExportado, DecisionSalida, EstadoPaso, ExpedienteSalida, FilaExportacion, FiltrosCasos,
   FormatoExportacion, ListaCasos, PasoSalida, Prioridad, ResumenCaso, Salud, SolicitudDecision,
 } from "../api/tipos";
 
 export const ETIQUETA_DEMO = "DATOS FICTICIOS DE DEMOSTRACIÓN";
+
+export const PROCEDIMIENTO_DEMO = "DEMO-FICTICIO";
+const COLUMNAS = ["id", "numero_caso", "tipo_alerta", "procedimiento", "t0", "t1",
+  "minutos_hasta_decision", "prioridad_sugerida", "decision", "prioridad_considerada",
+  "completitud"] as const;
 
 const MOTIVO_INSUFICIENTE = "Resultado: información insuficiente (no equivale a riesgo bajo).";
 
@@ -286,14 +291,29 @@ export class ClienteDemo implements ClienteSara {
     return structuredClone(e);
   }
 
+  /** Mismas columnas que GET /exportacion; «procedimiento» rotula cada fila como ficticia. */
   async exportar(formato: FormatoExportacion): Promise<ArchivoExportado> {
-    const filas = this.casos.map((e) => ({ id: e.id, numero_caso: e.numero_caso,
-      prioridad_sugerida: e.prioridad?.nivel ?? null, decision: e.decisiones[0]?.decision ?? null }));
-    const contenido = formato === "json" ? JSON.stringify({ aviso: ETIQUETA_DEMO, casos: filas })
-      : ["# " + ETIQUETA_DEMO, "id,numero_caso,prioridad_sugerida,decision",
-        ...filas.map((f) => [f.id, f.numero_caso, f.prioridad_sugerida, f.decision ?? ""].join(","))]
-        .join("\n");
-    return { blob: new Blob([contenido], { type: formato === "json" ? "application/json" : "text/csv" }),
-      nombre: `sara_demo.${formato}` };
+    const filas: FilaExportacion[] = [...this.casos]
+      .sort((a, b) => a.t0.localeCompare(b.t0))
+      .map((e) => {
+        const primera = e.decisiones[0];
+        return {
+          id: e.id, numero_caso: e.numero_caso, tipo_alerta: e.alerta.tipo_alerta,
+          procedimiento: PROCEDIMIENTO_DEMO, t0: e.t0, t1: e.t1,
+          minutos_hasta_decision: e.t1 ? (Date.parse(e.t1) - Date.parse(e.t0)) / 60_000 : null,
+          prioridad_sugerida: e.prioridad?.nivel ?? null,
+          decision: primera?.decision ?? null,
+          prioridad_considerada: primera?.prioridad_considerada ?? null,
+          completitud: e.alerta.campos_ausentes.length ? 85.7 : 100,
+        };
+      });
+    const contenido = formato === "json"
+      ? JSON.stringify({ aviso: ETIQUETA_DEMO, casos: filas })
+      : [COLUMNAS.join(","), ...filas.map((f) => COLUMNAS.map((c) => f[c] ?? "").join(","))]
+        .join("\n") + "\n";
+    return {
+      blob: new Blob([contenido], { type: formato === "json" ? "application/json" : "text/csv" }),
+      nombre: `sara_DEMO-FICTICIO.${formato}`,
+    };
   }
 }

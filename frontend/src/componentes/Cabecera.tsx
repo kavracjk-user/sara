@@ -16,7 +16,8 @@ export function Cabecera() {
         <span className="etiqueta">Expedientes de investigación inicial</span>
       </div>
       <nav className="cabecera__nav" aria-label="Secciones">
-        <NavLink to="/" end>Casos</NavLink>
+        <NavLink to="/casos">Casos</NavLink>
+        <NavLink to="/exportacion">Exportación</NavLink>
       </nav>
       <span className="cabecera__estado mono">
         Wazuh: solo lectura · Analista: {sesion.analista}

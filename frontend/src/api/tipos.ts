@@ -137,6 +137,20 @@ export interface FiltrosCasos {
 
 export type FormatoExportacion = "csv" | "json";
 
+export interface FilaExportacion {
+  id: string;
+  numero_caso: string | null;
+  tipo_alerta: string;
+  procedimiento: string | null;
+  t0: string;
+  t1: string | null;
+  minutos_hasta_decision: number | null;
+  prioridad_sugerida: string | null;
+  decision: string | null;
+  prioridad_considerada: string | null;
+  completitud: number;
+}
+
 export interface ArchivoExportado {
   blob: Blob;
   nombre: string;
@@ -185,4 +199,9 @@ export const CAMPOS = {
     decision: true, justificacion: true, prioridad_considerada: true, analista: true,
   } satisfies Campos<SolicitudDecision>,
   Salud: { estado: true, dependencias: true } satisfies Campos<Salud>,
+  FilaExportacion: {
+    id: true, numero_caso: true, tipo_alerta: true, procedimiento: true, t0: true, t1: true,
+    minutos_hasta_decision: true, prioridad_sugerida: true, decision: true,
+    prioridad_considerada: true, completitud: true,
+  } satisfies Campos<FilaExportacion>,
 } as const;

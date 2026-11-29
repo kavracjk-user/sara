@@ -1,0 +1,32 @@
+.exportacion__titulo { margin: 8px 0 12px; font-size: 44px; line-height: 1.05; }
+.exportacion__lema { margin: 0; font-family: var(--fuente-titulo); font-size: 20px; line-height: 1.4; max-width: 760px; }
+.exportacion__insumo { margin: 0; padding: 12px 16px; border: 2px solid var(--tinta); background: var(--hoja); font-size: 15px; }
+.exportacion__hoja { background: var(--hoja); border: 1px solid var(--linea-borde); padding: 28px 32px; display: flex; flex-direction: column; gap: 24px; }
+.exportacion__cuentas { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin: 0; }
+.exportacion__cuentas dt { font-size: 11px; color: var(--secundario); text-transform: uppercase; letter-spacing: 0.08em; }
+.exportacion__cuentas dd { margin: 0; font-size: 28px; font-weight: 500; }
+.exportacion__acciones { display: flex; flex-wrap: wrap; gap: 20px 32px; align-items: flex-end; justify-content: space-between; }
+.exportacion__acciones fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 20px; }
+.exportacion__acciones legend { padding: 0; margin-bottom: 8px; }
+.exportacion__formato { display: flex; align-items: center; gap: 10px; min-height: var(--control-min); cursor: pointer; }
+.exportacion__formato input { width: 20px; height: 20px; accent-color: var(--tinta); }
+.exportacion__aviso { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.exportacion__fallo { margin: 0; padding: 10px 12px; border: 2px solid var(--tinta); font-weight: 600; }
+.exportacion__tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
+.exportacion__tabla th {
+  text-align: left; padding: 8px 8px 8px 0; border-bottom: 2px solid var(--linea-gruesa);
+  font-family: var(--fuente-dato); font-size: 11px; font-weight: 400; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--secundario); vertical-align: bottom;
+}
+.exportacion__tabla td { padding: 10px 8px 10px 0; border-bottom: 1px solid var(--linea-fina); vertical-align: top; }
+.exportacion__tabla td.mono { font-size: 13px; }
+.exportacion__vista {
+  margin: 8px 0 0; padding: 16px 20px; background: var(--fondo); border: 1px solid var(--linea-fina);
+  font-family: var(--fuente-dato); font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.exportacion__nota { margin: 0; font-size: 13px; }
+@media (max-width: 720px) {
+  .exportacion__hoja { padding: 18px 14px; }
+  .exportacion__titulo { font-size: 32px; }
+  .exportacion__acciones .boton { width: 100%; }
+}

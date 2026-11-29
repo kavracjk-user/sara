@@ -4,6 +4,7 @@ import { Cabecera } from "./componentes/Cabecera";
 import { API_URL, MODO_DEMO } from "./configuracion";
 import { ClienteDemo } from "./demo/clienteDemo";
 import { Entrada } from "./pantallas/Entrada";
+import { Exportacion } from "./pantallas/exportacion/Exportacion";
 import { ListaCasos } from "./pantallas/ListaCasos";
 import { RutaExpediente } from "./pantallas/expediente/Expediente";
 import { ProveedorSesion, useSesion, type CrearCliente } from "./sesion/sesion";
@@ -40,6 +41,7 @@ function Contenido({ modoDemo }: { modoDemo: boolean }) {
           <Routes>
             <Route path="/" element={<ListaCasos />} />
             <Route path="/casos/:id" element={<RutaExpediente />} />
+            <Route path="/exportacion" element={<Exportacion />} />
             <Route path="*" element={<ListaCasos />} />
           </Routes>
         </>
