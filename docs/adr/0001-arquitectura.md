@@ -1,6 +1,7 @@
 # ADR 0001 — Arquitectura: puertos y adaptadores con Docker Compose
 
-Estado: **propuesta, pendiente de aprobación del Product Owner**. Fecha: 2026-11-16.
+Estado: **aceptada**. Propuesta el 2026-11-16; el autor confirmó el 2026-11-29 que el
+Product Owner aprobó el cambio a React (fecha exacta de la aprobación: la registra el autor).
 
 ## Contexto
 SARA integra Wazuh, PostgreSQL, Prefect y una interfaz web, y puede sumar FortiSIEM y

@@ -11,8 +11,9 @@ Responde en español, claro y directo.
   (p. ej. «Tabla 3.5», «RNF-01»).
 - Si lo que pido contradice el perfil, avísame y propón cómo registrar el cambio de
   alcance; no lo apliques en silencio.
-- Pendiente de aprobación del Product Owner: cambio de interfaz a React (el perfil dice
-  FastAPI + plantillas). No empieces `frontend/` sin que yo confirme que fue aprobado.
+- Cambio de interfaz a React (el perfil dice FastAPI + plantillas): **aprobado** por el
+  Product Owner; el autor lo confirmó el 2026-11-29. Registrar el cambio de alcance en el
+  perfil (sección 4.1.2) si aún no está. Ver `docs/adr/0001-arquitectura.md`.
 
 ## Reglas no negociables
 - SARA solo apoya la investigación inicial. NUNCA implementes bloqueos, aislamiento,
