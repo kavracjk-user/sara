@@ -52,7 +52,9 @@ export function Recorrido({ alCerrar, pasos = PASOS_RECORRIDO }: {
         elemento?.classList.remove(MARCA);
         elemento = encontrado;
         elemento.classList.add(MARCA);
-        elemento.scrollIntoView?.({ block: "center" });
+        // Lo alto se alinea arriba, para que la ficha (abajo) tape lo menos posible.
+        const alto = elemento.getBoundingClientRect().height > window.innerHeight * 0.4;
+        elemento.scrollIntoView?.({ block: alto ? "start" : "center" });
         setAusente(null);
       } else if (!encontrado && ++intentos === INTENTOS) {
         setAusente(indice);

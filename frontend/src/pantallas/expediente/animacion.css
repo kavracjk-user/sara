@@ -16,7 +16,7 @@
 }
 
 @keyframes estampar {
-  from { opacity: 0; scale: 1.7; }
+  from { opacity: 0; scale: 1.5; }
   60% { opacity: 1; scale: 0.96; }
   to { opacity: 1; scale: 1; }
 }
@@ -25,3 +25,5 @@
   from { opacity: 0; translate: 0 6px; }
   to { opacity: 1; translate: 0 0; }
 }
+/* El sello entra agrandado: se recorta dentro de la hoja para no ensanchar la página. */
+@media screen { .expediente__hoja { overflow-x: clip; } }

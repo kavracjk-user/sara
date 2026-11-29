@@ -52,15 +52,7 @@ function Expediente({ id }: { id: string }) {
 
   return (
     <main className="pagina pagina--expediente" id="contenido" tabIndex={-1}>
-      <div className="expediente__barra">
-        <p className="expediente__volver"><Link to="/casos">← Volver a la lista de casos</Link></p>
-        {carga.estado === "listo" && (
-          <button type="button" className="boton boton--secundario no-imprimir"
-                  onClick={() => window.print()}>
-            Imprimir expediente
-          </button>
-        )}
-      </div>
+      {carga.estado !== "listo" && <Volver />}
       {aviso && <p role="status" className="expediente__aviso">{aviso}</p>}
       {carga.estado === "cargando" && <div className="aviso" role="status">Abriendo el expediente…</div>}
       {carga.estado === "no_encontrado" && (
@@ -104,8 +96,16 @@ function Hoja({ caso, alActualizar }: {
       </p>
       <div className="expediente__rejilla">
         <div className="expediente__documento">
-          <div className="expediente__pestana">
-            Caso {numero} · {estadoRevision}
+          {/* Pestaña y acciones en una sola fila: así el panel de decisión empieza más arriba. */}
+          <div className="expediente__barra">
+            <div className="expediente__pestana">
+              Caso {numero} · {estadoRevision}
+            </div>
+            <Volver />
+            <button type="button" className="boton boton--secundario no-imprimir"
+                    onClick={() => window.print()}>
+              Imprimir expediente
+            </button>
           </div>
           <div className="expediente__hoja">
             <header className="expediente__encabezado">
@@ -193,6 +193,10 @@ function irAlPanel(e: MouseEvent) {
   const panel = document.getElementById("panel-decision");
   panel?.scrollIntoView?.({ block: "start" });
   panel?.focus();
+}
+
+function Volver() {
+  return <p className="expediente__volver"><Link to="/casos">← Volver a la lista de casos</Link></p>;
 }
 
 /** Pie del papel: número de caso y fecha de impresión. */

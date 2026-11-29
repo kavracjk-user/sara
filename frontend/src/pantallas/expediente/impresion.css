@@ -20,7 +20,7 @@
   .expediente, .expediente__rejilla, .expediente__documento, .expediente__panel,
   .expediente__secciones { display: block; }
   .expediente__panel { position: static; max-height: none; overflow: visible; padding: 0; margin-top: 18px; }
-  .expediente__pestana { display: none; }
+  .expediente__pestana, .expediente__barra { display: none; }
   .expediente__hoja { border: 0; background: #fff; padding: 0; }
   .expediente__secciones > section { margin-top: 18px; }
   .expediente__matriz-caja { overflow: visible; }

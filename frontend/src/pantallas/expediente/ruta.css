@@ -31,3 +31,13 @@
   .ruta__diligencias { grid-template-columns: minmax(0, 1fr); }
   .ruta__d { flex-direction: row; text-align: left; align-items: center; gap: 8px; font-size: 13px; }
 }
+
+/* En pantalla ancha, el estado va junto a la marca para que la franja no crezca. */
+@media screen and (min-width: 861px) {
+  .ruta__etapa--diligencias { flex-direction: row; flex-wrap: wrap; align-content: flex-start; column-gap: 10px; }
+  .ruta__diligencias { flex-basis: 100%; }
+  .ruta__aviso { margin-left: auto; line-height: 1.1; }
+  .ruta__d { flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: flex-start; align-items: center; column-gap: 4px; }
+  .ruta__nombre { order: 3; flex-basis: 100%; }
+  .ruta__estado { order: 2; font-size: 9px; line-height: 1.05; max-width: 62px; text-align: left; }
+}
