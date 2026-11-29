@@ -42,3 +42,28 @@ SARA sugiere; el analista decide (RNF-06). SARA no ejecuta acciones sobre equipo
 - Matriz de criterios (Tabla 3.5): filas = nivel de la alerta (Alto, Medio, Bajo); columnas = importancia del activo
   (Alta, Media, Baja, No catalogado); la celda del caso va rodeada en rojo. Los umbrales de nivel están pendientes del tutor.
 - Contraste mínimo 4.5:1 en texto; controles de al menos 44 px; etiquetas reales en cada campo.
+
+## Decisiones de implementación (frontend, 2026-11-29)
+Los tokens no cambian. Diferencias con el boceto y precisiones:
+
+- **Un solo rojo:** el sello de prioridad Alta (y el anillo de foco). Van en tinta los
+  números de caso, la numeración y títulos de sección, la navegación activa, la celda de
+  la matriz, los botones, los radios y los errores. En la lista, cada caso Alta lleva su
+  sello: es el mismo sello repetido.
+- **Sin sombras** en las hojas; **sin numeración romana** en las secciones.
+- **Palabras:** «decisión» en lugar de «dictamen»; el botón es «Revisar y registrar» y
+  luego «Confirmar y registrar» (confirmación previa, no estaba en el boceto).
+- **Expediente:** se agregan «Alerta original», la prioridad considerada por el analista
+  y el historial. Orden: prioridad, alerta, evidencias, pasos; en el lateral,
+  relacionadas, decisión e historial. El título es la descripción de la regla de Wazuh
+  (la API no entrega una descripción redactada) y la pestaña dice «pendiente de
+  decisión» o «con decisión» (no hay estado abierto/cerrado).
+- **Pasos:** fichas con forma propia por estado: con resultado (marca rellena),
+  sin resultado (borde medio, marca redonda), fallido (borde grueso y etiqueta
+  invertida), no aplicable (borde discontinuo). Nombres e ids son los reales del backend.
+- **Exportación:** se agregan las cuentas y el aviso del insumo de la evaluación.
+- **Controles:** los bordes de campos usan el tono secundario para llegar a 3:1; las
+  líneas finas quedan para separadores.
+- **Teléfono (hasta 720 px):** las tablas pasan a fichas apiladas con la etiqueta encima
+  de cada valor.
+
