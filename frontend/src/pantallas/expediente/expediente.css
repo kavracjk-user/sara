@@ -143,3 +143,4 @@
 .historial li { padding: 12px 0; border-bottom: 1px solid var(--linea-fina); }
 .historial__fecha { font-size: 12px; color: var(--secundario); }
 .historial p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.expediente__hoja h3.etiqueta { font-family: var(--fuente-dato); font-size: 12px; font-weight: 500; }

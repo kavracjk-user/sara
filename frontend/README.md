@@ -5,9 +5,17 @@ React 19 + Vite 8 + TypeScript 6 (estricto). Cliente delgado de la API de SARA
 (`docs/diseno/README.md`). Cambio a React aprobado por el Product Owner (ver
 `docs/adr/0001-arquitectura.md`).
 
-> **Estado (2026-11-29):** entrada del analista, cliente de la API, modo demostración y
-> la pantalla «Lista de casos». El expediente, el registro de decisión y la exportación
-> son las siguientes pantallas (la ruta `/casos/:id` muestra hoy un aviso).
+> **Estado (2026-11-29):** las tres pantallas de la Tabla 4.18 (lista de casos,
+> expediente con registro de decisión y exportación), entrada del analista y modo
+> demostración. **Todo está probado solo con Vitest y en modo demo; nada contra la API
+> real.**
+
+| Ruta | Pantalla |
+|---|---|
+| `/casos` (`/` redirige aquí) | Lista de casos e «Investigar alerta» |
+| `/casos/:id` | Expediente, decisión e historial |
+| `/exportacion` | Exportación CSV/JSON (RF-14) |
+| cualquier otra | 404 |
 
 ## Instalar y correr
 
@@ -70,6 +78,55 @@ VITE_MODO_DEMO=true npm run dev        # PowerShell: $env:VITE_MODO_DEMO="true";
   un caso existente (p. ej. `demo-0003`) da 409 y abre ese caso; `DEMO-LENTA` da 504;
   cualquier otro id, 404.
 
+## Expediente y decisión
+
+- Pasos como fichas con los cuatro estados distinguidos por forma, marca y texto.
+  **La API no devuelve el resultado de cada paso**, solo su estado: la ficha muestra la
+  parte del expediente que ese paso produce (evidencias, indicadores, importancia del
+  activo, relacionadas).
+- Decisión: nada preseleccionado (tampoco la prioridad de SARA); justificación de 20 a
+  2000 caracteres (el mínimo de 20 es de la interfaz: la API solo exige que no esté
+  vacía); analista de la sesión; confirmación previa; 409 con mensaje claro; ante un
+  error de red avisa que no se sabe si quedó registrada.
+- **Limitación del backend:** si la consulta al catálogo falla, el motivo que escribe la
+  API dice «El activo no figura en el catálogo local». La interfaz lo detecta por el
+  estado del paso: en el expediente aclara que debe leerse como «no se pudo consultar»
+  y en la lista muestra «No se pudo consultar el catálogo de activos». El texto de la API
+  no se cambió.
+
+## Exportación
+
+- Vista previa con `GET /exportacion`: filas, texto del archivo y cuentas de casos, de
+  decisiones incluidas (la **primera** de cada caso, no todo el historial) y de casos
+  sin decisión.
+- Descarga con `fetch` y `X-API-Key`; nombre fechado en UTC
+  (`sara_exportacion_AAAAMMDDTHHMMZ.csv`; en demo `sara_DEMO-FICTICIO_exportacion_…`).
+  En demo, además, la columna `procedimiento` vale `DEMO-FICTICIO`.
+- Es el insumo de la evaluación comparativa (12 pares), pero incluye **todos** los casos
+  guardados: hay que comprobar que correspondan al piloto.
+
+## Build de demostración (el único publicable)
+
+```
+VITE_MODO_DEMO=true npm run build      # genera frontend/dist
+npm run preview                        # revisar en http://localhost:5173
+```
+
+En PowerShell:
+
+```
+$env:VITE_MODO_DEMO="true"; npm run build; Remove-Item Env:VITE_MODO_DEMO
+```
+
+- **SOLO este build, con datos ficticios y el banner «DATOS FICTICIOS DE
+  DEMOSTRACIÓN», puede publicarse.** El build de uso real (`npm run build` sin la
+  variable, con backend) **no se publica**: es para el equipo del laboratorio.
+- Antes de publicar, abre `npm run preview` y comprueba que aparece el banner:
+  `dist/` guarda solo el último build, sea cual sea.
+- Si el alojamiento es estático, necesita devolver `index.html` para cualquier ruta (si
+  no, abrir directamente `/exportacion` da 404 del servidor). No se configuró ningún
+  servicio de alojamiento ni se hizo ningún despliegue.
+
 ## Reglas de contenido y diseño que se cumplen
 
 - La prioridad es una **sugerencia** de SARA con sus motivos; la decisión es del analista.
@@ -84,15 +141,21 @@ VITE_MODO_DEMO=true npm run dev        # PowerShell: $env:VITE_MODO_DEMO="true";
 
 ## Qué está probado y qué no
 
-- **Probado (Vitest, sin backend):** entrada (éxito, 401, sin red, seudónimo vacío,
-  Salir, la clave no queda en storage, cookies, URL ni documento); cliente de la API
-  con `fetch` simulado (401, 404, 409 de investigar y de decidir, 504, red, error no
-  JSON, id inválido, exportación como blob, tipos iguales a `openapi.json`); lista
-  (registro, filtros, búsqueda, carga, vacío, error con reintento, investigar con 409,
-  504, 404 y éxito, sin palabras de veredicto); demo (banner y cobertura de datos).
-- **Revisado a ojo** en el navegador solo en **modo demo**.
-- **No probado contra la API real** en esta etapa: la entrada, la lista y «Investigar
-  alerta» con el backend levantado (CORS real, tiempos de una investigación real).
+- **Probado (Vitest, 60 pruebas, sin backend):** entrada; cliente de la API con `fetch`
+  simulado y tipos iguales a `openapi.json`; lista; expediente (4 estados de paso,
+  motivos, información insuficiente, catálogo y relacionadas fallidos, matriz igual a la
+  de `priority.py`); decisión (validaciones, confirmación, 409, red, historial);
+  exportación (blob, nombre, demo, cliente HTTP con la clave en la cabecera);
+  navegación, 404, teclado básico y contraste de los pares de color.
+- **Revisado a ojo en modo demo** a 390 y 1280 px (sin desplazamiento horizontal a 390
+  px en lista, expediente y exportación). El build de demo se abrió con `npm run
+  preview`: se registró una decisión y no hubo peticiones al puerto 8000.
+- **No probado contra la API real:** entrada, CORS, lista, «Investigar alerta»,
+  expediente con casos reales, registro de decisiones y exportación.
+- **No probado:** descarga real del archivo en un navegador (en las pruebas el clic está
+  simulado), lectores de pantalla, auditoría automática de accesibilidad (axe,
+  Lighthouse), otros navegadores y teléfonos físicos.
+- **Sin capturas:** Playwright no está instalado en este equipo y no se instaló.
 
 ## Límites conocidos
 
@@ -100,3 +163,4 @@ VITE_MODO_DEMO=true npm run dev        # PowerShell: $env:VITE_MODO_DEMO="true";
   filtran en la API; el tipo de decisión y la búsqueda, sobre la página cargada.
 - El listado de la API no trae el motivo ni la importancia del activo: para «Información
   insuficiente» se pide el expediente de esos casos para mostrar su motivo.
+- La vista previa de exportación pide el archivo en JSON y en CSV al abrir la pantalla.
