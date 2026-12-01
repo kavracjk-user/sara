@@ -15,6 +15,9 @@ import "./estilos/base.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { iniciarTema } from "./tema/tema";
+
+iniciarTema(); // antes de dibujar: sin destello del otro tema
 
 const raiz = document.getElementById("raiz");
 if (!raiz) throw new Error("Falta el elemento #raiz");

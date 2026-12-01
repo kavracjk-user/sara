@@ -40,7 +40,7 @@
   position: sticky; top: 0; z-index: 12; display: flex; align-items: center; gap: 0.75rem; padding: 0.25rem 0.75rem;
   background: var(--fondo); border-bottom: 1px solid var(--linea-fina);
 }
-.shell__velo { position: fixed; inset: 0; z-index: 14; background: rgb(0 0 0 / 0.55); }
+.shell__velo { position: fixed; inset: 0; z-index: 14; background: var(--velo); }
 .menu--cajon { position: fixed; top: 0; left: 0; align-self: stretch; width: min(18rem, 85vw); height: 100vh; height: 100dvh; }
 
 @media screen and (pointer: coarse), screen and (max-width: 767px) {

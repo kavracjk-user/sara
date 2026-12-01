@@ -9,6 +9,7 @@ import { Recorrido } from "../../demo/recorrido/Recorrido";
 import type { ClienteSara } from "../../api/cliente";
 import { useVistas } from "../../datos/vistas";
 import { useSesion, useSesionActiva } from "../../sesion/sesion";
+import { SelectorTema } from "../../tema/SelectorTema";
 import { IconoMenu } from "./iconos";
 import { guardarPreferencia, leerPreferencia, type EstadoMenu } from "./preferenciaMenu";
 import { useMenuAmplio } from "./useAnchura";
@@ -160,6 +161,7 @@ function Pie({ modoDemo, aviso, recorrer, restablecer }: {
           <span role="status" className="menu__aviso">{aviso}</span>
         </div>
       )}
+      <SelectorTema />
       <button type="button" className="menu__texto" onClick={salir}>Salir</button>
     </div>
   );

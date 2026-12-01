@@ -1,0 +1,17 @@
+/* Selector de tema del pie del menú: texto, sin iconos ni cajas. */
+.tema { display: flex; flex-wrap: wrap; align-items: center; margin: 0.25rem 0; line-height: 1.7; }
+.tema__rotulo { margin-right: 0.375rem; }
+.tema__opcion { display: inline-flex; align-items: center; }
+.tema__sep { margin: 0 0.25rem; color: var(--secundario); }
+.tema__boton {
+  padding: 0 0.125rem; border: 0; background: transparent; cursor: pointer; font-size: 0.75rem;
+  color: var(--secundario); min-height: 1.75rem; text-decoration: underline;
+  text-underline-offset: 0.2em; text-decoration-color: var(--linea-gruesa);
+}
+.tema__boton:hover { color: var(--tinta); }
+/* La elección actual se marca con el texto (negrita y tinta), no solo con el color. */
+.tema__boton[aria-pressed="true"] { color: var(--tinta); font-weight: 700; text-decoration: none; }
+@media (pointer: coarse), (max-width: 767px) {
+  .tema__boton { min-height: max(2.75rem, 44px); min-width: 2.75rem; }
+}
+@media print { .tema { display: none !important; } }
