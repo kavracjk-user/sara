@@ -4,13 +4,38 @@ import { enPalabrasSimples, PALABRAS_SIMPLES } from "./reglas";
 
 const RAIZ = join(__dirname, "..", "..", "..", "..");
 
-test("el mapa cubre exactamente REGLAS_CATALOGADAS del backend", () => {
-  const py = readFileSync(
-    join(RAIZ, "backend", "sara", "adaptadores", "wazuh", "normalizer.py"), "utf-8");
-  const bloque = py.slice(py.indexOf("REGLAS_CATALOGADAS: dict"), py.indexOf("GRUPOS_CAMBIO_ARCHIVOS ="));
-  const ids = [...bloque.matchAll(/^\s*"(\d+)": TipoAlerta/gm)].map((m) => m[1]!);
-  expect(ids).toHaveLength(8);
-  expect(Object.keys(PALABRAS_SIMPLES).sort()).toEqual(ids.sort());
+function idsDe(archivo: string[], desde: string, hasta: string | null, patron: RegExp): string[] {
+  const py = readFileSync(join(RAIZ, ...archivo), "utf-8");
+  const ini = py.indexOf(desde);
+  const fin = hasta === null ? py.length : py.indexOf(hasta);
+  expect(ini, `no se encontró «${desde}»`).toBeGreaterThan(-1);
+  return [...py.slice(ini, fin).matchAll(patron)].map((m) => m[1]!);
+}
+
+test("el mapa cubre exactamente las reglas catalogadas del backend (evaluación y demo)", () => {
+  const catalogadas = idsDe(["backend", "sara", "adaptadores", "wazuh", "normalizer.py"],
+    "REGLAS_CATALOGADAS: dict", "GRUPOS_CAMBIO_ARCHIVOS =", /^\s*"(\d+)": TipoAlerta/gm);
+  const demo = idsDe(["backend", "sara", "adaptadores", "wazuh", "catalogo_demo.py"],
+    "REGLAS_DEMO: dict", "def activo", /^\s*"(\d+)": TipoAlerta/gm);
+  expect(catalogadas).toHaveLength(8);
+  expect(demo).toEqual(["100101"]);
+  expect(Object.keys(PALABRAS_SIMPLES).sort()).toEqual([...catalogadas, ...demo].sort());
+});
+
+test("las nueve reglas del catálogo tienen un resumen en español, sobrio y no vacío", () => {
+  for (const id of ["5760", "5763", "40112", "550", "554", "553", "86601", "4151", "100101"]) {
+    const texto = enPalabrasSimples(id);
+    expect(texto, id).toBeTruthy();
+    expect(texto!.trim().length, id).toBeGreaterThan(20);
+    expect(texto, id).not.toMatch(/no tiene un resumen/i);
+    expect(texto, id).not.toMatch(/[!¡]/);
+  }
+});
+
+test("100101 describe la inundación de peticiones web desde una misma IP", () => {
+  const texto = enPalabrasSimples("100101")!;
+  expect(texto).toMatch(/peticiones web/);
+  expect(texto).toMatch(/misma dirección/);
 });
 
 test("cada regla con alerta real guardada tiene su explicación", () => {

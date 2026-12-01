@@ -8,6 +8,10 @@
  * de reglas del servidor del laboratorio. Los textos no dan cifras: los umbrales son de
  * Wazuh y pueden cambiar.
  *
+ * 100101 es la regla local de la demostración (lab/wazuh/reglas/local_rules.xml y
+ * REGLAS_DEMO en backend/sara/adaptadores/wazuh/catalogo_demo.py); solo se cataloga con
+ * el catálogo de demo. Su texto sale de la definición de la regla (docs/demo.md).
+ *
  * Las reglas que no están aquí no muestran nada: no se inventa su significado.
  */
 export const PALABRAS_SIMPLES: Readonly<Record<string, string>> = {
@@ -30,6 +34,9 @@ export const PALABRAS_SIMPLES: Readonly<Record<string, string>> = {
   // «Suricata: Alert - …» La regla solo traslada la alerta del sensor: el qué está en la firma.
   // En el laboratorio estas alertas son sintéticas.
   "86601": "Un sensor de red emitió una alerta. La regla no dice por sí sola qué ocurrió: el detalle está en la firma de la alerta.",
+  // Regla local de la demostración (nivel 10): cuenta peticiones web de una misma IP en
+  // una ventana corta. Cuenta cualquier petición, no solo las erróneas.
+  "100101": "Llegaron muchas peticiones web desde la misma dirección en poco tiempo (inundación de peticiones HTTP). Es una regla local del laboratorio: cuenta peticiones sin mirar si fueron legítimas.",
 };
 
 export function enPalabrasSimples(reglaId: string | null): string | null {
