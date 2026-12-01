@@ -20,3 +20,6 @@ lab/corridas/
 
 # Datos locales de Prefect (corridas del servidor temporal)
 backend/.prefect/
+
+# Capturas de la interfaz (se regeneran con: npm run capturas)
+docs/diseno/capturas/
