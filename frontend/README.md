@@ -192,7 +192,7 @@ $env:VITE_MODO_DEMO="true"; npm --prefix frontend run build; Remove-Item Env:VIT
 
 ## Qué está probado y qué no
 
-- **Probado (Vitest, 167 pruebas, sin backend; las de contrato, en `src/test/fixtures/README.md`):** entrada; cliente de la API; lista
+- **Probado (Vitest, 174 pruebas, sin backend; las de contrato, en `src/test/fixtures/README.md`):** entrada; cliente de la API; lista
   (filtros, contadores, orden); expediente (estados de paso, motivos, información
   insuficiente, ruta del caso, panel, reglas en palabras simples); decisión;
   «Investigar» (simulación paso a paso, y modo real sin avance falso, 409 y 504);
@@ -217,7 +217,10 @@ $env:VITE_MODO_DEMO="true"; npm --prefix frontend run build; Remove-Item Env:VIT
   pantalla.
 - **No probado:** lectores de pantalla, auditoría automática de accesibilidad,
   teléfonos físicos, ni un ensayo cronometrado de la defensa.
-- **Sin capturas:** Playwright no está instalado en este equipo y no se instaló.
+- **Capturas y anchuras (2026-12-01):** `npm run capturas` en Edge sin ventana, demo y
+  tema oscuro: 6 vistas a 2560, 1920, 1536, 1366, 1280, 1024, 768 y 390 px (y 360 solo
+  para el ancho), sin desplazamiento horizontal ni errores de consola. Requiere Edge
+  instalado y no descarga navegadores. No sustituye la revisión visual.
 
 ## Límites conocidos
 
@@ -229,7 +232,7 @@ $env:VITE_MODO_DEMO="true"; npm --prefix frontend run build; Remove-Item Env:VIT
 
 ## Tema y vistas (fase 7A)
 
-Detalle en `docs/diseno/README.md` («Tema Grafito»). Código nuevo en `src/componentes/shell/`
+Detalle en `docs/diseno/README.md` («Tema Grafito» y «Fidelidad a las referencias»). Código nuevo en `src/componentes/shell/`
 (menú, panel, anchuras, foco), `src/datos/detalles.tsx`, `src/pantallas/casos/`,
 `mapa/` («En vivo»), `como/` y `evaluacion/`. Archivo de la evaluación:
 
@@ -244,7 +247,7 @@ Detalle en `docs/diseno/README.md` («Tema Grafito»). Código nuevo en `src/com
 
 | Anchura | Comprobar |
 |---|---|
-| 1920 | Menú desplegado y panel fijo; elegir un caso, registrar una decisión; contraer y recargar |
-| 1280 | La tabla no se desplaza de lado con el panel; detalle: «Revisar y registrar»; imprimir |
-| 1024 | Rail con nombres al pasar el ratón; el panel se superpone; Esc y tocar fuera lo cierran |
-| 390 | Hamburguesa y cajón; tarjetas; panel a pantalla completa; KPIs en 2 columnas; mapa legible |
+| 1920 | Menú desplegado y panel fijo; elegir un caso, registrar una decisión; contraer (se oculta del todo) y recargar |
+| 1280 | Menú desplegado y panel superpuesto; «Últimos casos» en En vivo; imprimir |
+| 1024 | Menú en cajón; Esc y tocar fuera lo cierran |
+| 390 | Cajón a toda la altura; tarjetas; panel a pantalla completa; IP listadas bajo el mapa |

@@ -203,14 +203,8 @@ anteriores de este documento describen ese estilo y las pantallas previas.
 - Prioridad: punto y texto, sin etiquetas de color. El rojo es solo de Alta (el foco usa
   el color del texto). Insuficiente lleva punto hueco: no depende solo del color.
 - Fuentes: Inter (`@fontsource/inter`, nueva dependencia) e IBM Plex Mono; cifras tabulares.
-- **Menú:** ≥1280 px desplegado (220 px) y panel fijo (440 px); 768–1279 px rail de 56 px
-  y panel superpuesto; <768 px barra con hamburguesa, cajón, tarjetas, panel a pantalla
-  completa y KPIs en 2 columnas. El botón de contraer lleva `aria-expanded` y
-  `aria-controls`; la elección se guarda en `localStorage` (`sara.menu`, nada más) y manda
-  sobre la anchura. Foco dentro al abrir; Esc cierra y lo devuelve. Transiciones de 180 ms
-  solo sin «reducir movimiento».
-- **Vistas:** Casos, Detalle, En vivo, Cómo funciona y Evaluación; Exportación se conserva
-  como entrada propia del menú.
+- **Menú, panel y vistas:** ver «Fidelidad a las referencias» (abajo), que sustituye lo
+  decidido aquí.
 - **Datos:** la lista de la API no trae resumen, IP de origen ni importancia: cada
   expediente se pide una vez por sesión (de 4 en 4) con `GET /casos/{id}`.
   - «Casos por hora» usa `t0` (hora en que SARA investigó), no la hora de la alerta.
@@ -218,8 +212,6 @@ anteriores de este documento describen ese estilo y las pantallas previas.
   - «Sin catalogar» cuenta activos fuera del catálogo (no los fallos de consulta).
   - Tabla en columnas estrechas: regla e IP pasan a una segunda línea del resumen; en el
     teléfono solo se ven en el expediente.
-- **En vivo:** arco punteado solo para IP de origen **externas** (fuera de los rangos
-  privados RFC 1918); si el caso no trae IP, no hay arco. Máximo 6 IP.
 - **Evaluación:** JSON local (lista de 12 o `{"pares": [...]}`), validado en el navegador y
   solo en memoria. Sin archivo no hay cifras. La reducción es la de las medias; si SARA
   tarda más se muestra «Aumento». En demo, «Valores de ejemplo» (no son mediciones).
@@ -227,3 +219,46 @@ anteriores de este documento describen ese estilo y las pantallas previas.
   **[PENDIENTE — autor]:** registrar en el perfil estas vistas y el cambio de estilo.
 - Atajos: `J`/`K` recorren los casos (pantalla grande). No se hicieron `E`/`D`: la
   decisión exige elegirla y justificarla a mano.
+
+## Fidelidad a las referencias y anchuras (2026-12-01, fase 7A-bis)
+Referencias: los cinco mockups de `referencias/` (1920×1080).
+
+- **Escala:** `html { font-size: clamp(14px, 0.4vw + 8.3px, 18px) }` y medidas en `rem`;
+  en pantalla, `px` solo en bordes y líneas de 1–2 px. En papel, 16 px.
+- **Menú:** solo texto (Casos, Detalle del caso, En vivo, Cómo funciona, Evaluación); el
+  único símbolo es el botón que lo oculta o abre. Desde 1280 px va desplegado (≈14 rem) y
+  al contraer se oculta del todo; por debajo es un cajón. La elección se guarda en
+  `localStorage` (`sara.menu`, nada más). En demo, «Recorrido de 2 minutos» y
+  «Restablecer datos de demostración» son enlaces de texto al pie.
+- **Exportación** ya no está en el menú: se llega desde «Exportar» en Casos y desde
+  Evaluación. «Detalle del caso» abre el último caso visto.
+- **Panel derecho:** fijo (26 rem) desde 1360 px; por debajo, superpuesto; en el
+  teléfono, a pantalla completa.
+- **En vivo:** el mapa se calcula con el tamaño real del contenedor (la letra no se encoge
+  con el dibujo). IP externas (fuera de RFC 1918) en columnas laterales, como mucho 4 y
+  «+N orígenes»; cada arco se prueba con varias curvas y solo se dibuja si no pisa otro
+  equipo ni un rótulo (si no hay curva limpia, el equipo se nombra bajo la IP). Sin
+  columnas (teléfono), las IP van en una lista bajo el mapa. Sin IP no se dibuja nada.
+  El arco es rojo solo si esa IP tiene algún caso Alta.
+- **Capturas:** `npm run capturas` (en `frontend/`) usa el Edge instalado y deja en
+  `docs/diseno/capturas/` las 6 vistas a 8 tamaños; falla si hay desborde horizontal o
+  errores de consola. Van fuera de Git (unos 6 MB).
+
+### Diferencias que quedan respecto a los mockups, y por qué
+- **Cifras y textos:** se muestran los de la aplicación. El mockup de Evaluación trae
+  valores favorables (26 → 6 min, 10 de 12) que no son mediciones: se mantienen los
+  valores de ejemplo mezclados y rotulados.
+- **En vivo:** el subtítulo dice cuántos casos hay cargados (no se filtra a 24 h);
+  «alertas investigadas» en lugar de «alertas de Wazuh»; «Hoy (UTC)» cuenta los cargados
+  con `t0` de hoy.
+- **Cómo funciona:** se conservan textos y ejemplos de la aplicación (cinco límites en
+  lugar de cuatro, códigos P1–P4 junto a 01–05).
+- **Evaluación:** «Manual» dice **[PENDIENTE autor]** (el procedimiento no está
+  documentado) y la pauta se enuncia como condición («debe quedar fijada»), sin afirmar
+  que ya está congelada. Se añaden el selector de archivo y la tabla de pares. Por debajo
+  de 1360 px los resultados quedan en el panel («Resultados y método»).
+- **Casos y Detalle:** no se cambió su composición (pedido por el autor), así que difieren
+  de `Grafito_1` y `Grafito_2`: franja «Cómo funciona», interruptor «En vivo», filtros y
+  pestañas, expediente por secciones y ruta del caso.
+- **Franja «DATOS FICTICIOS DE DEMOSTRACIÓN»:** se mantiene arriba en demo.
+
