@@ -69,4 +69,13 @@ function Invoke-EnLab {
     if ($LASTEXITCODE -ne 0) { throw "El comando falló dentro de $contenedor (código $LASTEXITCODE)." }
 }
 
+# Acepta -DryRun o --dry-run; cualquier otro argumento suelto es un error.
+function Resolve-DryRun([bool]$Interruptor, $Resto) {
+    foreach ($a in @($Resto | Where-Object { $_ })) {
+        if ($a -cne '--dry-run') { throw "Argumento no reconocido: $a. No se ejecuta nada." }
+        $Interruptor = $true
+    }
+    return $Interruptor
+}
+
 function Get-HoraUtc { (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'") }
