@@ -66,9 +66,9 @@ export function Exportacion() {
   const conDecision = filas.filter((f) => f.decision !== null).length;
 
   return (
-    <main className="pagina" id="contenido" tabIndex={-1}>
+    <main className="pagina exportacion" id="contenido" tabIndex={-1}>
       <div>
-        <div className="etiqueta">Evaluación comparativa</div>
+        <p className="exportacion__antetitulo">Evaluación comparativa</p>
         <h1 className="exportacion__titulo">Exportar los casos</h1>
         <p className="exportacion__lema">
           Cada fila toma como <strong>t1</strong> la hora de la primera decisión del analista. Los
@@ -96,7 +96,7 @@ export function Exportacion() {
 
         <div className="exportacion__acciones">
           <fieldset>
-            <legend className="etiqueta">Formato del archivo</legend>
+            <legend>Formato del archivo</legend>
             {FORMATOS.map((f) => (
               <label key={f} className="exportacion__formato">
                 <input type="radio" name="formato" value={f} checked={formato === f}
@@ -130,10 +130,12 @@ export function Exportacion() {
             <p>El archivo saldría solo con la cabecera.</p>
           </div>
         )}
-        {carga.estado === "listo" && filas.length > 0 && <TablaVista filas={filas} />}
+        {carga.estado === "listo" && filas.length > 0 && (
+          <div className="exportacion__tabla-caja"><TablaVista filas={filas} /></div>
+        )}
         {carga.estado === "listo" && (
           <div>
-            <h2 className="etiqueta">Vista previa del archivo ({formato.toUpperCase()})</h2>
+            <h2 className="exportacion__subtitulo">Vista previa del archivo ({formato.toUpperCase()})</h2>
             <pre className="exportacion__vista" tabIndex={0}>{recortar(carga.texto[formato], formato)}</pre>
           </div>
         )}

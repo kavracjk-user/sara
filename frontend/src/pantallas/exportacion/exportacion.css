@@ -1,32 +1,52 @@
-.exportacion__titulo { margin: 0.5rem 0 0.75rem; font-size: 2.75rem; line-height: 1.05; }
-.exportacion__lema { margin: 0; font-family: var(--fuente-titulo); font-size: 1.25rem; line-height: 1.4; max-width: 47.5rem; }
-.exportacion__insumo { margin: 0; padding: 0.75rem 1rem; border: 0.125rem solid var(--tinta); background: var(--hoja); font-size: 0.9375rem; }
-.exportacion__hoja { background: var(--hoja); border: 1px solid var(--linea-borde); padding: 1.75rem 2rem; display: flex; flex-direction: column; gap: 1.5rem; }
-.exportacion__cuentas { display: grid; grid-template-columns: repeat(auto-fit, minmax(11.25rem, 1fr)); gap: 1rem; margin: 0; }
-.exportacion__cuentas dt { font-size: 0.6875rem; color: var(--secundario); text-transform: uppercase; letter-spacing: 0.08em; }
-.exportacion__cuentas dd { margin: 0; font-size: 1.75rem; font-weight: 500; }
-.exportacion__acciones { display: flex; flex-wrap: wrap; gap: 1.25rem 2rem; align-items: flex-end; justify-content: space-between; }
-.exportacion__acciones fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1.25rem; }
-.exportacion__acciones legend { padding: 0; margin-bottom: 0.5rem; }
-.exportacion__formato { display: flex; align-items: center; gap: 0.625rem; min-height: var(--control-min); cursor: pointer; }
-.exportacion__formato input { width: 1.25rem; height: 1.25rem; accent-color: var(--tinta); }
-.exportacion__aviso { margin: 0; font-size: 0.8125rem; overflow-wrap: anywhere; }
-.exportacion__fallo { margin: 0; padding: 0.625rem 0.75rem; border: 0.125rem solid var(--tinta); font-weight: 600; }
-.exportacion__tabla { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-.exportacion__tabla th {
-  text-align: left; padding: 0.5rem 0.5rem 0.5rem 0; border-bottom: 0.125rem solid var(--linea-gruesa);
-  font-family: var(--fuente-dato); font-size: 0.6875rem; font-weight: 400; letter-spacing: 0.06em;
-  text-transform: uppercase; color: var(--secundario); vertical-align: bottom;
+/* Exportación (Grafito): sin cajas; separan líneas finas. */
+.pagina.exportacion { gap: 1.25rem; padding: 1.75rem 2.5rem 2.5rem; }
+.exportacion__antetitulo { margin: 0 0 0.25rem; font-size: 0.8125rem; color: var(--secundario); }
+.exportacion__titulo { margin: 0; font-size: 1.75rem; font-weight: 500; line-height: 1.2; }
+.exportacion__lema { margin: 0.375rem 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--secundario); }
+.exportacion__lema strong { color: var(--tinta); }
+.pagina .exportacion__insumo { margin: 0; max-width: none; padding: 0.625rem 0.875rem; background: var(--aviso-fondo); border-left: 0.1875rem solid var(--aviso-borde); font-size: 0.8125rem; }
+.exportacion__hoja { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+
+.exportacion__cuentas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-block: 1px solid var(--linea-fina); }
+.exportacion__cuentas div { display: flex; flex-direction: column; justify-content: space-between; padding: 0.875rem 1.25rem; border-left: 1px solid var(--linea-fina); }
+.exportacion__cuentas div:first-child { padding-left: 0; border-left: 0; }
+.exportacion__cuentas dt { font-size: 0.75rem; color: var(--secundario); }
+.exportacion__cuentas dd { margin: 0.25rem 0 0; font-size: 2rem; line-height: 1.15; }
+
+.exportacion__acciones { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; align-items: flex-end; justify-content: space-between; }
+.exportacion__acciones fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.exportacion__acciones legend { padding: 0; margin-bottom: 0.375rem; font-size: 0.75rem; color: var(--secundario); }
+/* Selector como las pestañas de Casos; el radio sigue ahí para teclado y lectores. */
+.exportacion__formato {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 5rem;
+  min-height: var(--control-min); padding: 0 1.125rem; border: 1px solid var(--linea-gruesa);
+  border-radius: var(--radio); font-size: 0.8125rem; color: var(--secundario); cursor: pointer;
 }
-.exportacion__tabla td { padding: 0.625rem 0.5rem 0.625rem 0; border-bottom: 1px solid var(--linea-fina); vertical-align: top; }
+.exportacion__formato input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.exportacion__formato:has(input:checked) { background: var(--manila); border-color: var(--tinta); color: var(--tinta); }
+.exportacion__formato:focus-within { outline: 2px solid var(--tinta); outline-offset: 2px; }
+
+.exportacion__aviso { margin: 0; font-size: 0.8125rem; overflow-wrap: anywhere; }
+.exportacion__fallo { margin: 0; padding: 0.625rem 0.75rem; border: 1px solid var(--tinta); font-weight: 600; }
+.exportacion__tabla { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.exportacion__tabla th { text-align: left; padding: 0.5rem 0.625rem; border-bottom: 1px solid var(--linea-gruesa); font-size: 0.75rem; font-weight: 500; color: var(--secundario); vertical-align: bottom; }
+.exportacion__tabla td { padding: 0.625rem; border-bottom: 1px solid var(--linea-fina); vertical-align: middle; }
 .exportacion__tabla td.mono { font-size: 0.8125rem; }
+.exportacion__tabla-caja { container-type: inline-size; min-width: 0; }
+@container (max-width: 60rem) {
+  .exportacion__tabla { font-size: 0.8125rem; }
+  .exportacion__tabla th, .exportacion__tabla td { padding: 0.5rem 0.3125rem; }
+}
+.exportacion__subtitulo { margin: 0; padding-bottom: 0.5rem; border-bottom: 1px solid var(--linea-fina); font-size: 0.8125rem; font-weight: 500; color: var(--secundario); }
 .exportacion__vista {
-  margin: 0.5rem 0 0; padding: 1rem 1.25rem; background: var(--fondo); border: 1px solid var(--linea-fina);
-  font-family: var(--fuente-dato); font-size: 0.8125rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere;
+  margin: 0.75rem 0 0; padding: 0.875rem 1rem; border: 1px solid var(--linea-fina); border-radius: var(--radio);
+  font-family: var(--fuente-dato); font-size: 0.75rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .exportacion__nota { margin: 0; font-size: 0.8125rem; }
 @media screen and (max-width: 767px) {
-  .exportacion__hoja { padding: 1.125rem 0.875rem; }
-  .exportacion__titulo { font-size: 2rem; }
+  .pagina.exportacion { padding: 1rem 0.75rem 2rem; }
+  .exportacion__cuentas { grid-template-columns: minmax(0, 1fr); }
+  .exportacion__cuentas div, .exportacion__cuentas div:first-child { padding: 0.625rem 0; border-left: 0; }
+  .exportacion__cuentas div + div { border-top: 1px solid var(--linea-fina); }
   .exportacion__acciones .boton { width: 100%; }
 }
