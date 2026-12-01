@@ -1,0 +1,176 @@
+{
+  "id": "bVMI7aEBs5MtR6RaCTkr",
+  "numero_caso": "C-0002",
+  "t0": "2026-12-01T02:31:23.229311+00:00",
+  "t1": null,
+  "minutos_hasta_decision": null,
+  "alerta": {
+    "tipo_alerta": "actividad_red",
+    "marca_tiempo": "2026-11-18T05:01:26.123Z",
+    "regla_id": "86601",
+    "regla_nivel": 3,
+    "regla_descripcion": "Suricata: Alert - SARA-LAB conexion saliente a puerto no habitual",
+    "agente_id": "001",
+    "agente_nombre": "srv-web",
+    "ip_origen": "10.10.0.11",
+    "ip_destino": "203.0.113.50",
+    "usuario": null,
+    "dominio": null,
+    "archivo_ruta": null,
+    "archivo_hash": null,
+    "evento": null,
+    "campos_ausentes": []
+  },
+  "evidencia": [
+    {
+      "dato": "id_wazuh",
+      "valor": "1794978086.755284",
+      "procedencia": "id",
+      "obtenida_en": "2026-12-01T02:31:23.230383+00:00"
+    },
+    {
+      "dato": "marca_tiempo",
+      "valor": "2026-11-18T05:01:26.123Z",
+      "procedencia": "@timestamp",
+      "obtenida_en": "2026-12-01T02:31:23.230383+00:00"
+    },
+    {
+      "dato": "regla_id",
+      "valor": "86601",
+      "procedencia": "rule.id",
+      "obtenida_en": "2026-12-01T02:31:23.230383+00:00"
+    },
+    {
+      "dato": "regla_nivel",
+      "valor": 3,
+      "procedencia": "rule.level",
+      "obtenida_en": "2026-12-01T02:31:23.230383+00:00"
+    },
+    {
+      "dato": "regla_descripcion",
+      "valor": "Suricata: Alert - SARA-LAB conexion saliente a puerto no habitual",
+      "procedencia": "rule.description",
+      "obtenida_en": "2026-12-01T02:31:23.230383+00:00"
+    },
+    {
+      "dato": "agente_id",
+      "valor": "001",
+      "procedencia": "agent.id",
+      "obtenida_en": "2026-12-01T02:31:23.230383+00:00"
+    },
+    {
+      "dato": "agente_nombre",
+      "valor": "srv-web",
+      "procedencia": "agent.name",
+      "obtenida_en": "2026-12-01T02:31:23.230383+00:00"
+    },
+    {
+      "dato": "full_log",
+      "valor": "dato no disponible",
+      "procedencia": null,
+      "obtenida_en": "2026-12-01T02:31:23.230383+00:00"
+    },
+    {
+      "dato": "ip_origen",
+      "valor": "10.10.0.11",
+      "procedencia": "data.src_ip",
+      "obtenida_en": "2026-12-01T02:31:23.230383+00:00"
+    },
+    {
+      "dato": "ip_destino",
+      "valor": "203.0.113.50",
+      "procedencia": "data.dest_ip",
+      "obtenida_en": "2026-12-01T02:31:23.230383+00:00"
+    },
+    {
+      "dato": "firma",
+      "valor": "SARA-LAB conexion saliente a puerto no habitual",
+      "procedencia": "data.alert.signature",
+      "obtenida_en": "2026-12-01T02:31:23.230383+00:00"
+    },
+    {
+      "dato": "dominio",
+      "valor": "dato no disponible",
+      "procedencia": null,
+      "obtenida_en": "2026-12-01T02:31:23.230383+00:00"
+    }
+  ],
+  "indicadores": [
+    {
+      "tipo": "ip",
+      "valor": "10.10.0.11",
+      "origen_campo": "ip_origen"
+    },
+    {
+      "tipo": "ip",
+      "valor": "203.0.113.50",
+      "origen_campo": "ip_destino"
+    }
+  ],
+  "pasos": [
+    {
+      "paso": "P1_lectura_alerta",
+      "estado": "con_resultado",
+      "inicio": "2026-12-01T02:31:23.229299+00:00",
+      "fin": "2026-12-01T02:31:23.230383+00:00",
+      "reintentos": 0,
+      "fuente": null,
+      "procedencia": null,
+      "error": null
+    },
+    {
+      "paso": "P2_normalizacion",
+      "estado": "con_resultado",
+      "inicio": "2026-12-01T02:31:23.229318+00:00",
+      "fin": "2026-12-01T02:31:23.229630+00:00",
+      "reintentos": 0,
+      "fuente": "wazuh_indexer",
+      "procedencia": null,
+      "error": null
+    },
+    {
+      "paso": "P3_indicadores",
+      "estado": "con_resultado",
+      "inicio": "2026-12-01T02:31:23.229642+00:00",
+      "fin": "2026-12-01T02:31:23.229901+00:00",
+      "reintentos": 0,
+      "fuente": null,
+      "procedencia": null,
+      "error": null
+    },
+    {
+      "paso": "P4_catalogo_activos",
+      "estado": "con_resultado",
+      "inicio": "2026-12-01T02:31:23.229910+00:00",
+      "fin": "2026-12-01T02:31:23.230134+00:00",
+      "reintentos": 0,
+      "fuente": "catalogo_local",
+      "procedencia": "tabla activos",
+      "error": null
+    },
+    {
+      "paso": "P4_alertas_relacionadas",
+      "estado": "sin_resultado",
+      "inicio": "2026-12-01T02:31:23.230143+00:00",
+      "fin": "2026-12-01T02:31:23.230361+00:00",
+      "reintentos": 0,
+      "fuente": "wazuh_indexer",
+      "procedencia": "consulta de solo lectura",
+      "error": null
+    }
+  ],
+  "alertas_relacionadas": [],
+  "total_relacionadas": 0,
+  "prioridad": {
+    "nivel": "Media",
+    "motivos": [
+      "Nivel de regla 3 => alerta de nivel Bajo.",
+      "Importancia del activo: Alta.",
+      "Matriz de prioridad: Media."
+    ],
+    "nivel_alerta": "Bajo",
+    "importancia": "Alta",
+    "corroborada": false
+  },
+  "decisiones": []
+}

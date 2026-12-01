@@ -1,3 +1,4 @@
+import { leerRelacionadas } from "../../api/lectura";
 import type { ExpedienteSalida } from "../../api/tipos";
 import { fechaUtc, fechaUtcSegundos } from "../formato";
 import { camposDeLaAlerta, esNoDisponible, ETIQUETA_DATO, textoValor } from "./modelo";
@@ -76,34 +77,56 @@ export function Evidencias({ caso }: { caso: ExpedienteSalida }) {
 }
 
 export function Relacionadas({ caso }: { caso: ExpedienteSalida }) {
-  const fallo = caso.pasos.some((p) => p.paso === "P4_alertas_relacionadas" && p.estado === "fallido");
-  const mostradas = caso.alertas_relacionadas;
+  const { situacion, total, mostradas } = leerRelacionadas(caso);
   return (
     <section aria-labelledby="s-relacionadas">
       <h2 id="s-relacionadas">Alertas relacionadas</h2>
-      {fallo ? (
+      {situacion === "fallida" ? (
         <p className="expediente__advertencia">
           La búsqueda <strong>falló</strong>: no se sabe si hay alertas relacionadas.
         </p>
-      ) : mostradas.length === 0 ? (
+      ) : situacion === "ninguna" ? (
         <p className="secundario">No se encontraron alertas relacionadas.</p>
+      ) : situacion === "no_aplicable" ? (
+        <p className="secundario">La búsqueda no aplica a esta alerta.</p>
+      ) : situacion === "no_ejecutada" ? (
+        <p className="no-disponible">La búsqueda no consta entre las diligencias de este caso.</p>
+      ) : situacion === "sin_detalle" ? (
+        <p className="expediente__advertencia">
+          La búsqueda <strong>sí encontró</strong> alertas relacionadas
+          {total === null ? "" : ` (${total})`}, pero la respuesta no trae su detalle. Pasa con los
+          casos creados con una versión anterior de la API, que no lo guardaba.
+        </p>
       ) : (
         <>
           <p className="secundario expediente__ayuda">
-            {caso.total_relacionadas > mostradas.length
-              ? `Se muestran ${mostradas.length} de ${caso.total_relacionadas}.`
+            {total !== null && total > mostradas.length
+              ? `Se muestran ${mostradas.length} de ${total}.`
               : `${mostradas.length} en total.`}
           </p>
+          {situacion === "solo_ids" && (
+            <p className="expediente__advertencia">
+              La API envió <strong>solo el id</strong> de cada alerta, sin regla, nivel ni hora.
+            </p>
+          )}
           <ul className="relacionadas">
-            {mostradas.map((r) => (
-              <li key={r.id}>
-                <span>
-                  Regla <span className="mono">{r.regla_id ?? "—"}</span> · nivel{" "}
-                  <span className="mono">{r.regla_nivel ?? "—"}</span>
-                  {r.agente_nombre && <> · {r.agente_nombre}</>}
-                  {r.regla_descripcion && <span className="secundario relacionadas__texto">{r.regla_descripcion}</span>}
-                </span>
-                <span className="mono secundario">{fechaUtcSegundos(r.marca_tiempo)}</span>
+            {mostradas.map(({ id, detalle }) => (
+              <li key={id}>
+                {detalle ? (
+                  <>
+                    <span>
+                      Regla <span className="mono">{detalle.regla_id ?? "—"}</span> · nivel{" "}
+                      <span className="mono">{detalle.regla_nivel ?? "—"}</span>
+                      {detalle.agente_nombre && <> · {detalle.agente_nombre}</>}
+                      {detalle.regla_descripcion && (
+                        <span className="secundario relacionadas__texto">{detalle.regla_descripcion}</span>
+                      )}
+                    </span>
+                    <span className="mono secundario">{fechaUtcSegundos(detalle.marca_tiempo)}</span>
+                  </>
+                ) : (
+                  <span>Alerta <span className="mono expediente__valor">{id}</span></span>
+                )}
               </li>
             ))}
           </ul>

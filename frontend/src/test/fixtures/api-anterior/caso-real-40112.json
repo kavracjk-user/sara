@@ -1,0 +1,173 @@
+{
+    "id":  "O1MD7aEBs5MtR6RaSjlL",
+    "t0":  "2026-12-01T01:42:35.350673+00:00",
+    "t1":  null,
+    "minutos_hasta_decision":  null,
+    "alerta":  {
+                   "tipo_alerta":  "autenticacion",
+                   "marca_tiempo":  "2026-11-18T04:56:07.398Z",
+                   "regla_id":  "40112",
+                   "regla_nivel":  12,
+                   "regla_descripcion":  "Multiple authentication failures followed by a success.",
+                   "agente_id":  "002",
+                   "agente_nombre":  "srv-bd",
+                   "ip_origen":  "198.51.100.21",
+                   "ip_destino":  null,
+                   "usuario":  "operador",
+                   "dominio":  null,
+                   "archivo_ruta":  null,
+                   "archivo_hash":  null,
+                   "evento":  null,
+                   "campos_ausentes":  [
+
+                                       ]
+               },
+    "evidencia":  [
+                      {
+                          "dato":  "usuario",
+                          "valor":  "operador",
+                          "procedencia":  "data.dstuser"
+                      },
+                      {
+                          "dato":  "full_log",
+                          "valor":  "Nov 18 04:52:47 srv-bd sshd[4100]: Accepted password for operador from 198.51.100.21 port 50200 ssh2",
+                          "procedencia":  "full_log"
+                      },
+                      {
+                          "dato":  "id_wazuh",
+                          "valor":  "1794977767.728779",
+                          "procedencia":  "id"
+                      },
+                      {
+                          "dato":  "regla_id",
+                          "valor":  "40112",
+                          "procedencia":  "rule.id"
+                      },
+                      {
+                          "dato":  "agente_id",
+                          "valor":  "002",
+                          "procedencia":  "agent.id"
+                      },
+                      {
+                          "dato":  "ip_origen",
+                          "valor":  "198.51.100.21",
+                          "procedencia":  "data.srcip"
+                      },
+                      {
+                          "dato":  "regla_nivel",
+                          "valor":  12,
+                          "procedencia":  "rule.level"
+                      },
+                      {
+                          "dato":  "marca_tiempo",
+                          "valor":  "2026-11-18T04:56:07.398Z",
+                          "procedencia":  "@timestamp"
+                      },
+                      {
+                          "dato":  "agente_nombre",
+                          "valor":  "srv-bd",
+                          "procedencia":  "agent.name"
+                      },
+                      {
+                          "dato":  "regla_descripcion",
+                          "valor":  "Multiple authentication failures followed by a success.",
+                          "procedencia":  "rule.description"
+                      }
+                  ],
+    "indicadores":  [
+                        {
+                            "tipo":  "ip",
+                            "valor":  "198.51.100.21",
+                            "origen_campo":  "ip_origen"
+                        }
+                    ],
+    "pasos":  [
+                  {
+                      "paso":  "P1_lectura_alerta",
+                      "estado":  "con_resultado",
+                      "inicio":  "2026-12-01T01:42:35.306430+00:00",
+                      "fin":  "2026-12-01T01:42:35.342396+00:00",
+                      "reintentos":  0,
+                      "fuente":  "wazuh_indexer",
+                      "procedencia":  "consulta de solo lectura",
+                      "error":  null
+                  },
+                  {
+                      "paso":  "P2_normalizacion",
+                      "estado":  "con_resultado",
+                      "inicio":  "2026-12-01T01:42:35.350722+00:00",
+                      "fin":  "2026-12-01T01:42:35.357842+00:00",
+                      "reintentos":  0,
+                      "fuente":  "wazuh_indexer",
+                      "procedencia":  null,
+                      "error":  null
+                  },
+                  {
+                      "paso":  "P3_indicadores",
+                      "estado":  "con_resultado",
+                      "inicio":  "2026-12-01T01:42:35.357867+00:00",
+                      "fin":  "2026-12-01T01:42:35.358267+00:00",
+                      "reintentos":  0,
+                      "fuente":  null,
+                      "procedencia":  null,
+                      "error":  null
+                  },
+                  {
+                      "paso":  "P4_catalogo_activos",
+                      "estado":  "con_resultado",
+                      "inicio":  "2026-12-01T01:42:35.358281+00:00",
+                      "fin":  "2026-12-01T01:42:35.375878+00:00",
+                      "reintentos":  0,
+                      "fuente":  "catalogo_local",
+                      "procedencia":  "tabla activos",
+                      "error":  null
+                  },
+                  {
+                      "paso":  "P4_alertas_relacionadas",
+                      "estado":  "con_resultado",
+                      "inicio":  "2026-12-01T01:42:35.375939+00:00",
+                      "fin":  "2026-12-01T01:42:35.418690+00:00",
+                      "reintentos":  0,
+                      "fuente":  "wazuh_indexer",
+                      "procedencia":  "consulta de solo lectura",
+                      "error":  null
+                  }
+              ],
+    "alertas_relacionadas":  [
+                                 "M1MD7aEBs5MtR6RaSjlL",
+                                 "NVMD7aEBs5MtR6RaSjlL",
+                                 "OVMD7aEBs5MtR6RaSjlL",
+                                 "NlMD7aEBs5MtR6RaSjlL",
+                                 "N1MD7aEBs5MtR6RaSjlL",
+                                 "OFMD7aEBs5MtR6RaSjlL",
+                                 "MVMD7aEBs5MtR6RaSjlL",
+                                 "MlMD7aEBs5MtR6RaSjlL",
+                                 "NFMD7aEBs5MtR6RaSjlL",
+                                 "OlMD7aEBs5MtR6RaSjlL",
+                                 "qlMi7aEBs5MtR6RaMDnc",
+                                 "slMi7aEBs5MtR6RaPDlh",
+                                 "alMH7aEBs5MtR6Ralznf",
+                                 "HFMB7aEBs5MtR6RaJzln",
+                                 "HlMB7aEBs5MtR6RaJzln",
+                                 "IFMB7aEBs5MtR6RaJzln",
+                                 "IVMB7aEBs5MtR6RaJzln",
+                                 "IlMB7aEBs5MtR6RaJzln",
+                                 "pFMi7aEBs5MtR6RaMDnc",
+                                 "qFMi7aEBs5MtR6RaMDnc"
+                             ],
+    "prioridad":  {
+                      "nivel":  "Alta",
+                      "motivos":  [
+                                      "Nivel de regla 12 =\u003e alerta de nivel Alto.",
+                                      "Importancia del activo: Alta.",
+                                      "Matriz de prioridad: Alta.",
+                                      "20 alerta(s) relacionada(s) corroboran la actividad; ya estÃ¡ en el nivel mÃ¡ximo."
+                                  ],
+                      "nivel_alerta":  "Alto",
+                      "importancia":  "Alta",
+                      "corroborada":  true
+                  },
+    "decisiones":  [
+
+                   ]
+}

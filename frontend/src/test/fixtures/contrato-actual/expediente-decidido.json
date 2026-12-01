@@ -1,0 +1,185 @@
+{
+  "id": "MFMC7aEBs5MtR6RaJTlR",
+  "numero_caso": "C-0001",
+  "t0": "2026-12-01T02:31:23.221752+00:00",
+  "t1": "2026-12-01T02:31:23.254597+00:00",
+  "minutos_hasta_decision": 0.0005474166666666666,
+  "alerta": {
+    "tipo_alerta": "autenticacion",
+    "marca_tiempo": "2026-11-18T04:54:58.154Z",
+    "regla_id": "40112",
+    "regla_nivel": 12,
+    "regla_descripcion": "Multiple authentication failures followed by a success.",
+    "agente_id": "001",
+    "agente_nombre": "srv-web",
+    "ip_origen": "203.0.113.11",
+    "ip_destino": null,
+    "usuario": "operador",
+    "dominio": null,
+    "archivo_ruta": null,
+    "archivo_hash": null,
+    "evento": null,
+    "campos_ausentes": []
+  },
+  "evidencia": [
+    {
+      "dato": "id_wazuh",
+      "valor": "1794977698.722479",
+      "procedencia": "id",
+      "obtenida_en": "2026-12-01T02:31:23.223779+00:00"
+    },
+    {
+      "dato": "marca_tiempo",
+      "valor": "2026-11-18T04:54:58.154Z",
+      "procedencia": "@timestamp",
+      "obtenida_en": "2026-12-01T02:31:23.223779+00:00"
+    },
+    {
+      "dato": "regla_id",
+      "valor": "40112",
+      "procedencia": "rule.id",
+      "obtenida_en": "2026-12-01T02:31:23.223779+00:00"
+    },
+    {
+      "dato": "regla_nivel",
+      "valor": 12,
+      "procedencia": "rule.level",
+      "obtenida_en": "2026-12-01T02:31:23.223779+00:00"
+    },
+    {
+      "dato": "regla_descripcion",
+      "valor": "Multiple authentication failures followed by a success.",
+      "procedencia": "rule.description",
+      "obtenida_en": "2026-12-01T02:31:23.223779+00:00"
+    },
+    {
+      "dato": "agente_id",
+      "valor": "001",
+      "procedencia": "agent.id",
+      "obtenida_en": "2026-12-01T02:31:23.223779+00:00"
+    },
+    {
+      "dato": "agente_nombre",
+      "valor": "srv-web",
+      "procedencia": "agent.name",
+      "obtenida_en": "2026-12-01T02:31:23.223779+00:00"
+    },
+    {
+      "dato": "full_log",
+      "valor": "Nov 18 04:52:47 srv-web sshd[4100]: Accepted password for operador from 203.0.113.11 port 50200 ssh2",
+      "procedencia": "full_log",
+      "obtenida_en": "2026-12-01T02:31:23.223779+00:00"
+    },
+    {
+      "dato": "ip_origen",
+      "valor": "203.0.113.11",
+      "procedencia": "data.srcip",
+      "obtenida_en": "2026-12-01T02:31:23.223779+00:00"
+    },
+    {
+      "dato": "usuario",
+      "valor": "operador",
+      "procedencia": "data.dstuser",
+      "obtenida_en": "2026-12-01T02:31:23.223779+00:00"
+    }
+  ],
+  "indicadores": [
+    {
+      "tipo": "ip",
+      "valor": "203.0.113.11",
+      "origen_campo": "ip_origen"
+    }
+  ],
+  "pasos": [
+    {
+      "paso": "P1_lectura_alerta",
+      "estado": "con_resultado",
+      "inicio": "2026-12-01T02:31:23.221741+00:00",
+      "fin": "2026-12-01T02:31:23.223779+00:00",
+      "reintentos": 0,
+      "fuente": null,
+      "procedencia": null,
+      "error": null
+    },
+    {
+      "paso": "P2_normalizacion",
+      "estado": "con_resultado",
+      "inicio": "2026-12-01T02:31:23.221758+00:00",
+      "fin": "2026-12-01T02:31:23.222120+00:00",
+      "reintentos": 0,
+      "fuente": "wazuh_indexer",
+      "procedencia": null,
+      "error": null
+    },
+    {
+      "paso": "P3_indicadores",
+      "estado": "con_resultado",
+      "inicio": "2026-12-01T02:31:23.222975+00:00",
+      "fin": "2026-12-01T02:31:23.223259+00:00",
+      "reintentos": 0,
+      "fuente": null,
+      "procedencia": null,
+      "error": null
+    },
+    {
+      "paso": "P4_catalogo_activos",
+      "estado": "con_resultado",
+      "inicio": "2026-12-01T02:31:23.223270+00:00",
+      "fin": "2026-12-01T02:31:23.223506+00:00",
+      "reintentos": 0,
+      "fuente": "catalogo_local",
+      "procedencia": "tabla activos",
+      "error": null
+    },
+    {
+      "paso": "P4_alertas_relacionadas",
+      "estado": "con_resultado",
+      "inicio": "2026-12-01T02:31:23.223517+00:00",
+      "fin": "2026-12-01T02:31:23.223748+00:00",
+      "reintentos": 0,
+      "fuente": "wazuh_indexer",
+      "procedencia": "consulta de solo lectura",
+      "error": null
+    }
+  ],
+  "alertas_relacionadas": [
+    {
+      "id": "EFMA7aEBs5MtR6RaAjmP",
+      "regla_id": "5760",
+      "regla_descripcion": "sshd: authentication failed.",
+      "regla_nivel": 5,
+      "marca_tiempo": "2026-11-18T04:52:36.081Z",
+      "agente_nombre": "srv-web"
+    },
+    {
+      "id": "ZVMG7aEBs5MtR6RawTkP",
+      "regla_id": "550",
+      "regla_descripcion": "Integrity checksum changed.",
+      "regla_nivel": 7,
+      "marca_tiempo": "2026-11-18T05:00:00.873Z",
+      "agente_nombre": "srv-web"
+    }
+  ],
+  "total_relacionadas": 2,
+  "prioridad": {
+    "nivel": "Alta",
+    "motivos": [
+      "Nivel de regla 12 => alerta de nivel Alto.",
+      "Importancia del activo: Alta.",
+      "Matriz de prioridad: Alta.",
+      "2 alerta(s) relacionada(s) corroboran la actividad; ya está en el nivel máximo."
+    ],
+    "nivel_alerta": "Alto",
+    "importancia": "Alta",
+    "corroborada": true
+  },
+  "decisiones": [
+    {
+      "decision": "escalar",
+      "justificacion": "Fallos repetidos desde IP externa.",
+      "prioridad_considerada": "Alta",
+      "analista": "analista-01",
+      "registrada_en": "2026-12-01T02:31:23.254599+00:00"
+    }
+  ]
+}

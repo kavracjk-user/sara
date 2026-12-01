@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { esErrorApi } from "../../api/errores";
+import { numeroDeCaso } from "../../api/lectura";
 import type { ExpedienteSalida } from "../../api/tipos";
 import { SelloPrioridad } from "../../componentes/SelloPrioridad";
 import { useSesionActiva } from "../../sesion/sesion";
@@ -86,10 +87,11 @@ function Hoja({ caso, alActualizar }: {
   alActualizar: (caso: ExpedienteSalida) => void;
 }) {
   const a = caso.alerta;
-  const numero = caso.numero_caso ?? caso.id;
+  const numero = numeroDeCaso(caso);
   const estadoRevision = caso.decisiones.length ? "con decisión" : "pendiente de decisión";
   return (
-    <article aria-label={`Expediente ${numero}`} className="expediente">
+    <article aria-label={numero ? `Expediente ${numero}` : "Expediente sin número de caso"}
+             className="expediente">
       <RutaCaso caso={caso} />
       <p className="expediente__saltar">
         <a href="#panel-decision" onClick={irAlPanel}>Ir al resumen y la decisión</a>
@@ -99,7 +101,7 @@ function Hoja({ caso, alActualizar }: {
           {/* Pestaña y acciones en una sola fila: así el panel de decisión empieza más arriba. */}
           <div className="expediente__barra">
             <div className="expediente__pestana">
-              Caso {numero} · {estadoRevision}
+              {numero ? `Caso ${numero}` : "Caso sin número"} · {estadoRevision}
             </div>
             <Volver />
             <button type="button" className="boton boton--secundario no-imprimir"
@@ -111,7 +113,9 @@ function Hoja({ caso, alActualizar }: {
             <header className="expediente__encabezado">
               <div className="expediente__titulo">
                 <div className="etiqueta">
-                  Expediente N.º <span className="mono">{numero}</span> ·{" "}
+                  {numero
+                    ? <>Expediente N.º <span className="mono">{numero}</span></>
+                    : "Expediente sin número de caso"} ·{" "}
                   {ETIQUETA_TIPO[a.tipo_alerta] ?? a.tipo_alerta}
                 </div>
                 <h1>{a.regla_descripcion ?? "Alerta sin descripción"}</h1>
@@ -134,7 +138,11 @@ function Hoja({ caso, alActualizar }: {
                     <dd>{caso.prioridad?.importancia ?? "No disponible"}</dd>
                   </div>
                   <div>
-                    <dt>Inicio del caso (t0)</dt>
+                    <dt>Alerta generada</dt>
+                    <dd className="mono">{fechaUtcSegundos(a.marca_tiempo)}</dd>
+                  </div>
+                  <div>
+                    <dt>Investigada por SARA</dt>
                     <dd className="mono">{fechaUtcSegundos(caso.t0)}</dd>
                   </div>
                 </dl>
@@ -173,7 +181,7 @@ function Resumen({ caso, estado }: { caso: ExpedienteSalida; estado: string }) {
   return (
     <section className="resumen" aria-labelledby="s-resumen">
       <h2 id="s-resumen" className="visualmente-oculto">Resumen del caso</h2>
-      <div className="mono resumen__caso">{caso.numero_caso ?? caso.id}</div>
+      <div className="mono resumen__caso">{numeroDeCaso(caso) ?? "Sin número de caso"}</div>
       <dl>
         <div>
           <dt>Sugerencia de SARA</dt>
@@ -210,7 +218,8 @@ function PieImpresion({ caso, modoDemo }: { caso: ExpedienteSalida; modoDemo: bo
   }, []);
   return (
     <footer className="solo-impresion impresion__pie">
-      SARA · Caso {caso.numero_caso ?? caso.id} · impreso el {fechaUtcSegundos(fecha)}
+      SARA · Caso {numeroDeCaso(caso) ?? `sin número (alerta ${caso.id})`} · impreso el{" "}
+      {fechaUtcSegundos(fecha)}
       {modoDemo && " · datos ficticios de demostración"}
     </footer>
   );

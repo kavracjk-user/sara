@@ -227,7 +227,7 @@ function Tabla({ casos, motivos }: { casos: ResumenCaso[]; motivos: Record<strin
       <thead>
         <tr>
           <th scope="col">Caso</th>
-          <th scope="col">Fecha (t0)</th>
+          <th scope="col">Investigada por SARA</th>
           <th scope="col">Agente / activo</th>
           <th scope="col">Regla</th>
           <th scope="col">Prioridad sugerida</th>
@@ -242,7 +242,7 @@ function Tabla({ casos, motivos }: { casos: ResumenCaso[]; motivos: Record<strin
                 {c.numero_caso ?? c.id}
               </Link>
             </td>
-            <td data-etiqueta="Fecha (t0)" className="mono">{fechaUtc(c.t0)}</td>
+            <td data-etiqueta="Investigada por SARA" className="mono">{fechaUtc(c.t0)}</td>
             <td data-etiqueta="Agente / activo">
               {c.agente_nombre ?? <span className="no-disponible">Dato no disponible</span>}
               <br /><span className="mono secundario lista__menor">agente {c.agente_id ?? "—"}</span>

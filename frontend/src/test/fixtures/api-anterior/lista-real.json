@@ -1,0 +1,20 @@
+{
+    "pagina":  1,
+    "tamano":  20,
+    "total":  1,
+    "casos":  [
+                  {
+                      "id":  "O1MD7aEBs5MtR6RaSjlL",
+                      "tipo_alerta":  "autenticacion",
+                      "regla_id":  "40112",
+                      "regla_nivel":  12,
+                      "agente_id":  "002",
+                      "agente_nombre":  "srv-bd",
+                      "prioridad_sugerida":  "Alta",
+                      "tiene_decision":  false,
+                      "decision":  null,
+                      "t0":  "2026-12-01T01:42:35.350673+00:00",
+                      "t1":  null
+                  }
+              ]
+}

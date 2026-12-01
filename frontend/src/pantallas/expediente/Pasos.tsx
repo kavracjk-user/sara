@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { leerRelacionadas } from "../../api/lectura";
 import type { ExpedienteSalida, PasoSalida } from "../../api/tipos";
 import { ETIQUETA_TIPO, fechaUtcSegundos } from "../formato";
 import {
@@ -92,7 +93,17 @@ function Resultado({ paso, caso }: { paso: PasoSalida; caso: ExpedienteSalida })
         </p>
       );
     case PASO_RELACIONADAS:
-      return <p>{caso.total_relacionadas} alerta(s) relacionada(s) (ver «Alertas relacionadas»).</p>;
+    {
+      const { total } = leerRelacionadas(caso);
+      return (
+        <p>
+          {total === null
+            ? "Encontró alertas relacionadas, pero la respuesta no dice cuántas"
+            : `${total} alerta(s) relacionada(s)`}{" "}
+          (ver «Alertas relacionadas»).
+        </p>
+      );
+    }
     default:
       return null;
   }

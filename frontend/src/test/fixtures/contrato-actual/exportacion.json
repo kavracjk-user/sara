@@ -1,0 +1,30 @@
+{
+  "casos": [
+    {
+      "id": "MFMC7aEBs5MtR6RaJTlR",
+      "numero_caso": "C-0001",
+      "tipo_alerta": "autenticacion",
+      "procedimiento": "sara",
+      "t0": "2026-12-01T02:31:23.221752+00:00",
+      "t1": "2026-12-01T02:31:23.254597+00:00",
+      "minutos_hasta_decision": 0.0005474166666666666,
+      "prioridad_sugerida": "Alta",
+      "decision": "escalar",
+      "prioridad_considerada": "Alta",
+      "completitud": 100.0
+    },
+    {
+      "id": "bVMI7aEBs5MtR6RaCTkr",
+      "numero_caso": "C-0002",
+      "tipo_alerta": "actividad_red",
+      "procedimiento": "sara",
+      "t0": "2026-12-01T02:31:23.229311+00:00",
+      "t1": null,
+      "minutos_hasta_decision": null,
+      "prioridad_sugerida": "Media",
+      "decision": null,
+      "prioridad_considerada": null,
+      "completitud": 100.0
+    }
+  ]
+}

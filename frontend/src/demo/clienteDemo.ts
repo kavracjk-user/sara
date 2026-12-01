@@ -151,13 +151,20 @@ function mas(iso: string, segundos: number): string {
   return new Date(new Date(iso).getTime() + segundos * 1000).toISOString();
 }
 
+/** Horas que pone SARA, escritas como las escribe la API (isoformat en UTC). */
+const horaApi = (iso: string) => fechaExportacion(iso) as string;
+
+function minutos(t0: string, t1: string | null): number | null {
+  return t1 === null ? null : (Date.parse(t1) - Date.parse(t0)) / 60_000;
+}
+
 function expediente(s: Semilla): ExpedienteSalida {
-  const lectura = mas(s.t0, 1);
+  const lectura = horaApi(mas(s.t0, 1));
   const pasos: PasoSalida[] = PASOS.map((paso, i) => ({
     paso,
     estado: s.estados[i] as EstadoPaso,
-    inicio: mas(s.t0, i),
-    fin: mas(s.t0, i + 1),
+    inicio: horaApi(mas(s.t0, i)),
+    fin: horaApi(mas(s.t0, i + 1)),
     reintentos: s.estados[i] === "fallido" ? 2 : 0,
     fuente: paso.startsWith("P1") || paso === "P4_alertas_relacionadas" ? "wazuh_indexer"
       : paso === "P4_catalogo_activos" ? "catalogo_local" : null,
@@ -166,12 +173,13 @@ function expediente(s: Semilla): ExpedienteSalida {
   }));
   if (s.ausentes?.length) {
     pasos.splice(2, 0, {
-      paso: "P2_validacion", estado: "fallido", inicio: mas(s.t0, 2), fin: mas(s.t0, 2),
+      paso: "P2_validacion", estado: "fallido", inicio: horaApi(mas(s.t0, 2)),
+      fin: horaApi(mas(s.t0, 2)),
       reintentos: 0, fuente: "wazuh_indexer", procedencia: null,
       error: "Campos obligatorios ausentes: " + s.ausentes.join(", "),
     });
   }
-  const dato = (nombre: string, valor: string | null, origen: string) => ({
+  const dato = (nombre: string, valor: string | number | null, origen: string) => ({
     dato: nombre, valor: valor ?? "dato no disponible", procedencia: valor ? origen : null,
     obtenida_en: lectura,
   });
@@ -182,18 +190,20 @@ function expediente(s: Semilla): ExpedienteSalida {
     ? `demo sshd: Failed password for operador from ${s.ip} (registro ficticio)`
     : s.tipo === "cambio_archivos" ? "File '/etc/demo.conf' modified (registro ficticio)" : null;
   const decisiones: DecisionSalida[] = (s.decisiones ?? []).map((d, i) => ({
-    ...d, registrada_en: mas(s.t0, 600 + i * 60),
+    ...d, registrada_en: horaApi(mas(s.t0, 600 + i * 60)),
   }));
   const relacionadas = Array.from({ length: s.relacionadas ?? 0 }, (_, i) => ({
     id: `${s.id}-rel-${i + 1}`, regla_id: s.regla, regla_descripcion: s.descripcion,
     regla_nivel: s.nivel, marca_tiempo: mas(s.t0, -300 + i * 30), agente_nombre: s.agente,
   }));
+  const t0 = horaApi(s.t0);
+  const t1 = decisiones[0]?.registrada_en ?? null;
   return {
     id: s.id,
     numero_caso: `C-${String(s.numero).padStart(4, "0")}`,
-    t0: s.t0,
-    t1: decisiones[0]?.registrada_en ?? null,
-    minutos_hasta_decision: decisiones.length ? 10 : null,
+    t0,
+    t1,
+    minutos_hasta_decision: minutos(t0, t1),
     alerta: {
       tipo_alerta: s.tipo, marca_tiempo: mas(s.t0, -5), regla_id: s.regla,
       regla_nivel: s.nivel, regla_descripcion: s.descripcion, agente_id: s.agenteId,
@@ -202,7 +212,12 @@ function expediente(s: Semilla): ExpedienteSalida {
       campos_ausentes: s.ausentes ?? [],
     },
     evidencia: [
+      dato("id_wazuh", `demo.${s.numero}`, "id"),
+      dato("marca_tiempo", mas(s.t0, -5), "@timestamp"),
       dato("regla_id", s.regla, "rule.id"),
+      dato("regla_nivel", s.nivel, "rule.level"),
+      dato("regla_descripcion", s.descripcion, "rule.description"),
+      dato("agente_id", s.agenteId, "agent.id"),
       dato("agente_nombre", s.agente, "agent.name"),
       ...(s.tipo === "cambio_archivos"
         ? [dato("archivo_ruta", ruta, "syscheck.path"), dato("evento", evento, "syscheck.event"),
@@ -299,9 +314,10 @@ export class ClienteDemo implements ClienteSara {
         && ultima.prioridad_considerada === s.prioridad_considerada && ultima.analista === s.analista) {
       throw new ErrorApi("decision_repetida", "La decisión es idéntica a la última registrada.", 409);
     }
-    const ahora = new Date().toISOString();
+    const ahora = horaApi(new Date().toISOString());
     e.decisiones.push({ ...s, justificacion: s.justificacion.trim(), registrada_en: ahora });
     e.t1 ??= ahora;
+    e.minutos_hasta_decision = minutos(e.t0, e.t1);
     return structuredClone(e);
   }
 
@@ -314,8 +330,8 @@ export class ClienteDemo implements ClienteSara {
         return {
           id: e.id, numero_caso: e.numero_caso, tipo_alerta: e.alerta.tipo_alerta,
           procedimiento: PROCEDIMIENTO_DEMO,
-          t0: fechaExportacion(e.t0) as string, t1: fechaExportacion(e.t1),
-          minutos_hasta_decision: e.t1 ? (Date.parse(e.t1) - Date.parse(e.t0)) / 60_000 : null,
+          t0: e.t0, t1: e.t1,
+          minutos_hasta_decision: minutos(e.t0, e.t1),
           prioridad_sugerida: e.prioridad?.nivel ?? null,
           decision: primera?.decision ?? null,
           prioridad_considerada: primera?.prioridad_considerada ?? null,
@@ -323,7 +339,8 @@ export class ClienteDemo implements ClienteSara {
         };
       });
     const contenido = formato === "json"
-      ? JSON.stringify({ aviso: ETIQUETA_DEMO, casos: filas })
+      // Misma forma que la API: el rótulo ficticio va en «procedimiento» y en el nombre.
+      ? JSON.stringify({ casos: filas })
       : [COLUMNAS.join(","), ...filas.map((f) => COLUMNAS.map((c) => f[c] ?? "").join(","))]
         .join("\n") + "\n";
     return {

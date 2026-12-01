@@ -69,7 +69,8 @@ export function Exportacion() {
         <h1 className="exportacion__titulo">Exportar los casos</h1>
         <p className="exportacion__lema">
           Cada fila toma como <strong>t1</strong> la hora de la primera decisión del analista. Los
-          casos sin decisión salen con t1 vacío.
+          casos sin decisión salen con t1 vacío. La columna <strong>t0</strong> es la hora en que SARA
+          investigó la alerta, no la hora en que se generó.
         </p>
       </div>
 

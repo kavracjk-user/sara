@@ -1,0 +1,10 @@
+{
+  "estado": 409,
+  "cuerpo": {
+    "error": {
+      "codigo": "conflicto",
+      "mensaje": "La decisión es idéntica a la última registrada.",
+      "detalles": []
+    }
+  }
+}

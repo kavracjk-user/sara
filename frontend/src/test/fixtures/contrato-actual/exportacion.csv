@@ -1,0 +1,3 @@
+id,numero_caso,tipo_alerta,procedimiento,t0,t1,minutos_hasta_decision,prioridad_sugerida,decision,prioridad_considerada,completitud
+MFMC7aEBs5MtR6RaJTlR,C-0001,autenticacion,sara,2026-12-01T02:31:23.221752+00:00,2026-12-01T02:31:23.254597+00:00,0.0005474166666666666,Alta,escalar,Alta,100.0
+bVMI7aEBs5MtR6RaCTkr,C-0002,actividad_red,sara,2026-12-01T02:31:23.229311+00:00,,,Media,,,100.0

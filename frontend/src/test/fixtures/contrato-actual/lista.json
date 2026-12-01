@@ -1,0 +1,35 @@
+{
+  "pagina": 1,
+  "tamano": 20,
+  "total": 2,
+  "casos": [
+    {
+      "id": "bVMI7aEBs5MtR6RaCTkr",
+      "numero_caso": "C-0002",
+      "tipo_alerta": "actividad_red",
+      "regla_id": "86601",
+      "regla_nivel": 3,
+      "agente_id": "001",
+      "agente_nombre": "srv-web",
+      "prioridad_sugerida": "Media",
+      "tiene_decision": false,
+      "decision": null,
+      "t0": "2026-12-01T02:31:23.229311+00:00",
+      "t1": null
+    },
+    {
+      "id": "MFMC7aEBs5MtR6RaJTlR",
+      "numero_caso": "C-0001",
+      "tipo_alerta": "autenticacion",
+      "regla_id": "40112",
+      "regla_nivel": 12,
+      "agente_id": "001",
+      "agente_nombre": "srv-web",
+      "prioridad_sugerida": "Alta",
+      "tiene_decision": false,
+      "decision": null,
+      "t0": "2026-12-01T02:31:23.221752+00:00",
+      "t1": null
+    }
+  ]
+}
