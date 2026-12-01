@@ -20,7 +20,7 @@
 .envivo__interruptor[aria-checked="true"] .envivo__palanca { background: var(--tinta); }
 .envivo__interruptor[aria-checked="true"] .envivo__palanca::after { left: 1.1875rem; background: var(--formulario); }
 .envivo__intervalo { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; }
-.envivo__intervalo select { min-height: var(--control-min); padding: 0 0.5rem; border: 1px solid var(--secundario); background: var(--formulario); }
+.envivo__intervalo select { min-height: var(--control-min); padding: 0 0.5rem; border: 1px solid var(--secundario); background-color: var(--formulario); }
 .envivo__estado { font-size: 0.8125rem; color: var(--secundario); font-variant-numeric: tabular-nums; }
 .envivo__nuevos { font-size: 0.8125rem; font-weight: 600; }
 .envivo__nuevos:empty { display: none; }
