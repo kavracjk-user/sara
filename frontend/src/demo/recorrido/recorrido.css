@@ -1,19 +1,19 @@
 /* Resaltado en tinta: el rojo queda para el sello. */
-.recorrido-foco { outline: 4px solid var(--tinta) !important; outline-offset: 3px; scroll-margin-top: 52px; }
+.recorrido-foco { outline: 0.25rem solid var(--tinta) !important; outline-offset: 0.1875rem; scroll-margin-top: 3.25rem; }
 
 /* Ficha fija abajo a la izquierda, para no tapar el panel de decisión. */
 .recorrido {
-  position: fixed; left: 16px; bottom: 16px; z-index: 30; width: min(380px, calc(100vw - 32px));
-  max-height: 60vh; overflow-y: auto; background: var(--formulario); border: 3px solid var(--tinta);
-  padding: 14px 16px;
+  position: fixed; left: 1rem; bottom: 1rem; z-index: 30; width: min(23.75rem, calc(100vw - 2rem));
+  max-height: 60vh; overflow-y: auto; background: var(--formulario); border: 0.1875rem solid var(--tinta);
+  padding: 0.875rem 1rem;
 }
-.recorrido h2 { font-size: 20px; margin: 4px 0 6px; }
-.recorrido p { margin: 0 0 10px; font-size: 15px; line-height: 1.45; }
+.recorrido h2 { font-size: 1.25rem; margin: 0.25rem 0 0.375rem; }
+.recorrido p { margin: 0 0 0.625rem; font-size: 0.9375rem; line-height: 1.45; }
 .recorrido__ausente { font-weight: 600; }
-.recorrido__acciones { display: flex; flex-wrap: wrap; gap: 8px; }
-.recorrido__acciones .boton { padding: 0 12px; }
+.recorrido__acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.recorrido__acciones .boton { padding: 0 0.75rem; }
 
 @media screen and (max-width: 720px) {
-  .recorrido { left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 45vh; }
+  .recorrido { left: 0.5rem; right: 0.5rem; bottom: 0.5rem; width: auto; max-height: 45vh; }
 }
 @media print { .recorrido { display: none; } .recorrido-foco { outline: 0 !important; } }

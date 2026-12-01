@@ -126,8 +126,8 @@ const regla = (hoja: string, selector: string) => {
 test("las medidas del CSS coinciden con las del código y no hay alto fijo en pantalla ancha", () => {
   const hoja = css("expediente.css");
   const base = regla(hoja, ".decision textarea");
-  expect(base).toContain(`line-height: ${LINEA_PX}px`);
-  expect(base).toContain(`min-height: ${ALTO_MIN_PX}px`);
+  expect(base).toContain(`line-height: ${LINEA_PX / 16}rem`);
+  expect(base).toContain(`min-height: ${ALTO_MIN_PX / 16}rem`);
   expect(base).toContain("resize: vertical");
   expect(base).toContain("width: 100%");
   expect(hoja).not.toMatch(/\.expediente__panel \.decision textarea/);
@@ -156,7 +156,7 @@ test("el aviso es ámbar, con contraste AA y sin rojo", () => {
   for (const selector of [".decision__repetida", ".decision__icono"]) {
     expect(regla(hoja, selector)).not.toContain("--sello");
   }
-  expect(regla(hoja, ".decision__repetida")).toContain("border-left: 6px solid var(--aviso-borde)");
+  expect(regla(hoja, ".decision__repetida")).toContain("border-left: 0.375rem solid var(--aviso-borde)");
 });
 
 test("al imprimir, la tabla de criterios puede fluir: solo no se parten sus filas", () => {

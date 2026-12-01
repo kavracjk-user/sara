@@ -1,20 +1,20 @@
 .entrada {
   min-height: 100vh; display: flex; align-items: center; justify-content: center;
-  padding: 40px 16px;
+  padding: 2.5rem 1rem;
 }
 .entrada__hoja {
-  width: 100%; max-width: 480px; background: var(--formulario);
-  border: 1px solid var(--linea-borde); border-top: 3px solid var(--linea-gruesa);
-  padding: 36px 32px; display: flex; flex-direction: column; gap: 18px;
+  width: 100%; max-width: 30rem; background: var(--formulario);
+  border: 1px solid var(--linea-borde); border-top: 0.1875rem solid var(--linea-gruesa);
+  padding: 2.25rem 2rem; display: flex; flex-direction: column; gap: 1.125rem;
 }
-.entrada__titulo { font-size: 44px; letter-spacing: 0.04em; line-height: 1; }
-.entrada__lema { margin: 0; font-family: var(--fuente-titulo); font-size: 18px; line-height: 1.4; }
-.entrada__ayuda { font-size: 13px; color: var(--secundario); }
+.entrada__titulo { font-size: 2.75rem; letter-spacing: 0.04em; line-height: 1; }
+.entrada__lema { margin: 0; font-family: var(--fuente-titulo); font-size: 1.125rem; line-height: 1.4; }
+.entrada__ayuda { font-size: 0.8125rem; color: var(--secundario); }
 .entrada__error {
-  margin: 0; padding: 10px 12px; border: 2px solid var(--tinta); background: var(--hoja);
+  margin: 0; padding: 0.625rem 0.75rem; border: 0.125rem solid var(--tinta); background: var(--hoja);
   font-weight: 600;
 }
 .entrada__nota {
-  margin: 0; padding-top: 14px; border-top: 1px dashed var(--linea-borde);
-  font-size: 13px; color: var(--secundario);
+  margin: 0; padding-top: 0.875rem; border-top: 1px dashed var(--linea-borde);
+  font-size: 0.8125rem; color: var(--secundario);
 }

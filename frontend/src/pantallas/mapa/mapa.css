@@ -1,35 +1,35 @@
-.pagina--ancha { max-width: 1400px; }
-.mapa__cabeza { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
-.mapa__estado { margin: 0; font-size: 13px; color: var(--secundario); }
-.flujo { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; padding: 12px 16px; background: var(--hoja); border: 1px solid var(--linea-fina); border-radius: var(--radio); }
-.flujo li { display: flex; align-items: baseline; gap: 10px; font-size: 14px; color: var(--secundario); }
-.flujo li + li::before { content: "→"; margin-right: 8px; }
-.flujo strong { color: var(--tinta); font-size: 20px; }
-.mapa__rejilla { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 12px; align-items: start; }
-.mapa__caja { background: var(--hoja); border: 1px solid var(--linea-fina); border-radius: var(--radio); padding: 12px 16px; min-width: 0; }
-.mapa__caja h2 { font-size: 15px; margin-bottom: 6px; }
+.pagina--ancha { max-width: 87.5rem; }
+.mapa__cabeza { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; }
+.mapa__estado { margin: 0; font-size: 0.8125rem; color: var(--secundario); }
+.flujo { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin: 0; padding: 0.75rem 1rem; background: var(--hoja); border: 1px solid var(--linea-fina); border-radius: var(--radio); }
+.flujo li { display: flex; align-items: baseline; gap: 0.625rem; font-size: 0.875rem; color: var(--secundario); }
+.flujo li + li::before { content: "→"; margin-right: 0.5rem; }
+.flujo strong { color: var(--tinta); font-size: 1.25rem; }
+.mapa__rejilla { display: grid; grid-template-columns: minmax(0, 2fr) minmax(16.25rem, 1fr); gap: 0.75rem; align-items: start; }
+.mapa__caja { background: var(--hoja); border: 1px solid var(--linea-fina); border-radius: var(--radio); padding: 0.75rem 1rem; min-width: 0; }
+.mapa__caja h2 { font-size: 0.9375rem; margin-bottom: 0.375rem; }
 .mapa { display: block; width: 100%; height: auto; }
 .mapa__linea { stroke: var(--linea-gruesa); stroke-width: 1; }
 .mapa__arco { fill: none; stroke: var(--secundario); stroke-width: 1; stroke-dasharray: 4 4; }
 .mapa__centro { fill: var(--manila); stroke: var(--linea-gruesa); }
-.leyenda__punto { width: 12px; height: 12px; border-radius: 50%; border: 3px solid transparent; }
-.mapa__equipo { fill: var(--hoja); stroke-width: 3; stroke: var(--linea-gruesa); border: 3px solid var(--linea-gruesa); }
+.leyenda__punto { width: 0.75rem; height: 0.75rem; border-radius: 50%; border: 0.1875rem solid transparent; }
+.mapa__equipo { fill: var(--hoja); stroke-width: 3; stroke: var(--linea-gruesa); border: 0.1875rem solid var(--linea-gruesa); }
 .mapa__equipo--alta { stroke: var(--sello); border-color: var(--sello); }
 .mapa__equipo--media { stroke: var(--prio-media); border-color: var(--prio-media); }
 .mapa__equipo--baja { stroke: var(--prio-baja); border-color: var(--prio-baja); }
 .mapa__equipo--insuf { stroke: var(--prio-insuf); border-color: var(--prio-insuf); stroke-dasharray: 5 3; border-style: dashed; }
-.mapa__nombre { fill: var(--tinta); font-size: 14px; }
-.mapa__cuenta { fill: var(--tinta); font-size: 13px; font-family: var(--fuente-dato); }
-.mapa__ip { fill: var(--secundario); font-size: 12px; font-family: var(--fuente-dato); }
-.leyenda { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; padding: 0; font-size: 12px; color: var(--secundario); }
-.leyenda li { display: flex; align-items: center; gap: 6px; }
-.ultimos { list-style: none; margin: 0; padding: 0; font-size: 13px; }
-.ultimos li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 8px 6px; border-top: 1px solid var(--linea-fina); }
+.mapa__nombre { fill: var(--tinta); font-size: 0.875rem; }
+.mapa__cuenta { fill: var(--tinta); font-size: 0.8125rem; font-family: var(--fuente-dato); }
+.mapa__ip { fill: var(--secundario); font-size: 0.75rem; font-family: var(--fuente-dato); }
+.leyenda { list-style: none; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0.5rem 0 0; padding: 0; font-size: 0.75rem; color: var(--secundario); }
+.leyenda li { display: flex; align-items: center; gap: 0.375rem; }
+.ultimos { list-style: none; margin: 0; padding: 0; font-size: 0.8125rem; }
+.ultimos li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.125rem 0.75rem; padding: 0.5rem 0.375rem; border-top: 1px solid var(--linea-fina); }
 .ultimos li.lista__fila--nueva { background: var(--manila); }
 @media screen and (max-width: 1023px) { .mapa__rejilla { grid-template-columns: minmax(0, 1fr); } }
 /* En el teléfono el dibujo se encoge: las etiquetas crecen para seguir legibles. */
 @media screen and (max-width: 560px) {
-  .mapa__nombre { font-size: 21px; }
-  .mapa__cuenta { font-size: 19px; }
-  .mapa__ip { font-size: 17px; }
+  .mapa__nombre { font-size: 1.3125rem; }
+  .mapa__cuenta { font-size: 1.1875rem; }
+  .mapa__ip { font-size: 1.0625rem; }
 }

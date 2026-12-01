@@ -66,7 +66,8 @@ export function PanelDecision({ caso, alActualizar }: {
     const panel = campo.closest(".expediente__panel");
     const desplazado = panel?.scrollTop ?? 0;
     campo.style.height = "auto";
-    campo.style.height = altoPuesto.current = `${altoJustificacion(campo.scrollHeight)}px`;
+    const escala = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1;
+    campo.style.height = altoPuesto.current = `${altoJustificacion(campo.scrollHeight, escala)}px`;
     if (panel) panel.scrollTop = desplazado;
   }, [justificacion]);
 

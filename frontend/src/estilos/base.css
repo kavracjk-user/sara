@@ -1,11 +1,15 @@
 /* Base: sin gradientes, sin glassmorphism, sin sombras genéricas, sin emojis. */
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; }
+/* Escala fluida: todo está en rem, así que menú, paneles y gráficos crecen juntos.
+   ≈14px a 1366 de ancho, ≈16px a 1920 y ≈18px a 2560. */
+html { font-size: clamp(14px, 0.4vw + 8.3px, 18px); }
+@media print { html { font-size: 16px; } }
 body {
   background: var(--fondo);
   color: var(--tinta);
   font-family: var(--fuente-texto);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.45;
   font-feature-settings: "tnum";
 }
@@ -14,10 +18,10 @@ a { color: inherit; }
 button, input, select, textarea { font: inherit; color: inherit; }
 select option { background: var(--hoja); color: var(--tinta); }
 /* El foco usa el acento (texto claro): el rojo es solo de Alta. */
-:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+:focus-visible { outline: 0.125rem solid var(--tinta); outline-offset: 0.125rem; }
 
 .mono { font-family: var(--fuente-dato); }
-.etiqueta { font-size: 12px; font-weight: 500; color: var(--secundario); }
+.etiqueta { font-size: 0.75rem; font-weight: 500; color: var(--secundario); }
 @media print {
   .etiqueta { font-family: var(--fuente-dato); font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; }
 }
@@ -30,15 +34,15 @@ select option { background: var(--hoja); color: var(--tinta); }
 
 /* Controles */
 .boton {
-  min-height: var(--control-min); padding: 0 18px; cursor: pointer;
-  background: var(--tinta); color: var(--hoja); border: 2px solid var(--tinta);
-  border-radius: var(--radio); font-size: 14px; font-weight: 500;
+  min-height: var(--control-min); padding: 0 1.125rem; cursor: pointer;
+  background: var(--tinta); color: var(--hoja); border: 0.125rem solid var(--tinta);
+  border-radius: var(--radio); font-size: 0.875rem; font-weight: 500;
 }
 .boton:disabled { opacity: 0.55; cursor: progress; }
 .boton--secundario { background: transparent; color: var(--tinta); border: 1px solid var(--control-borde); }
-.campo { display: flex; flex-direction: column; gap: 6px; }
+.campo { display: flex; flex-direction: column; gap: 0.375rem; }
 .campo input, .campo select {
-  min-height: var(--control-min); padding: 0 12px; background: var(--formulario);
+  min-height: var(--control-min); padding: 0 0.75rem; background: var(--formulario);
   /* Borde en tono secundario: las líneas claras no llegan a 3:1 en controles (WCAG 1.4.11). */
   border: 1px solid var(--control-borde); border-radius: var(--radio); max-width: 100%; width: 100%;
 }
@@ -50,15 +54,15 @@ select option { background: var(--hoja); color: var(--tinta); }
  * En papel, el sello de siempre.
  */
 .sello {
-  display: inline-flex; align-items: center; gap: 7px; font-weight: 500; font-size: 14px;
+  display: inline-flex; align-items: center; gap: 0.4375rem; font-weight: 500; font-size: 0.875rem;
   white-space: nowrap;
 }
-.sello::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+.sello::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
 .sello--alta { color: var(--sello); }
 .sello--media { color: var(--prio-media); }
 .sello--baja { color: var(--prio-baja); }
 .sello--insuficiente { color: var(--prio-insuf); white-space: normal; }
-.sello--insuficiente::before { background: transparent; border: 2px solid currentColor; }
+.sello--insuficiente::before { background: transparent; border: 0.125rem solid currentColor; }
 
 @media print {
   .sello {
@@ -80,35 +84,35 @@ select option { background: var(--hoja); color: var(--tinta); }
 
 /* Avisos de estado (carga, vacío, error): papel con borde, sin sombra */
 .aviso {
-  border: 1px solid var(--linea-borde); background: var(--hoja); padding: 28px;
-  font-family: var(--fuente-titulo); font-size: 18px;
+  border: 1px solid var(--linea-borde); background: var(--hoja); padding: 1.75rem;
+  font-family: var(--fuente-titulo); font-size: 1.125rem;
 }
-.aviso--error { border: 2px solid var(--tinta); }
-.aviso p { margin: 6px 0 0; font-family: var(--fuente-texto); font-size: 15px; color: var(--secundario); }
+.aviso--error { border: 0.125rem solid var(--tinta); }
+.aviso p { margin: 0.375rem 0 0; font-family: var(--fuente-texto); font-size: 0.9375rem; color: var(--secundario); }
 
 /* Página */
 .pagina {
-  padding: 24px 24px 48px; max-width: 1200px; width: 100%; margin: 0 auto;
-  display: flex; flex-direction: column; gap: 18px;
+  padding: 1.5rem 1.5rem 3rem; max-width: 75rem; width: 100%; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 1.125rem;
 }
-@media screen and (max-width: 767px) { .pagina { padding: 16px 12px 32px; } }
+@media screen and (max-width: 767px) { .pagina { padding: 1rem 0.75rem 2rem; } }
 
 /* Banner del modo demostración: fijo arriba, aviso en ámbar tenue. */
 .banner-demo {
   position: sticky; top: 0; z-index: 10; background: var(--aviso-fondo); color: var(--tinta);
-  border-bottom: 1px solid var(--aviso-borde); padding: 6px 16px; text-align: center;
-  font-family: var(--fuente-dato); font-size: 12px; letter-spacing: 0.1em; font-weight: 500;
+  border-bottom: 1px solid var(--aviso-borde); padding: 0.375rem 1rem; text-align: center;
+  font-family: var(--fuente-dato); font-size: 0.75rem; letter-spacing: 0.1em; font-weight: 500;
 }
 
 /* Enlace para saltar la cabecera con el teclado: visible solo al recibir foco. */
 .saltar {
-  position: absolute; left: 16px; top: -100px; z-index: 20; padding: 12px 16px;
+  position: absolute; left: 1rem; top: -6.25rem; z-index: 20; padding: 0.75rem 1rem;
   background: var(--tinta); color: var(--hoja);
 }
-.saltar:focus { top: 8px; }
+.saltar:focus { top: 0.5rem; }
 main:focus { outline: none; }
 
-.no-encontrada { background: var(--hoja); border: 2px dashed var(--secundario); padding: 36px 28px; display: flex; flex-direction: column; gap: 12px; }
+.no-encontrada { background: var(--hoja); border: 0.125rem dashed var(--secundario); padding: 2.25rem 1.75rem; display: flex; flex-direction: column; gap: 0.75rem; }
 .no-encontrada p { margin: 0; overflow-wrap: anywhere; }
 .no-encontrada a { display: inline-flex; align-items: center; min-height: var(--control-min); }
 
@@ -116,20 +120,46 @@ main:focus { outline: none; }
 @media screen and (max-width: 767px) {
   table.apilable, .apilable tbody, .apilable tr, .apilable td { display: block; width: 100%; min-width: 0; }
   .apilable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .apilable tr { padding: 10px 0; border-bottom: 2px solid var(--linea-borde); }
+  .apilable tr { padding: 0.625rem 0; border-bottom: 0.125rem solid var(--linea-borde); }
   /* La etiqueta va encima: así el texto suelto de la celda no se descoloca. */
-  table.apilable td { padding: 5px 0; border: 0; white-space: normal; overflow-wrap: anywhere; }
+  table.apilable td { padding: 0.3125rem 0; border: 0; white-space: normal; overflow-wrap: anywhere; }
   .apilable td::before {
     content: attr(data-etiqueta); display: block; font-family: var(--fuente-dato);
-    font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--secundario);
+    font-size: 0.6875rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--secundario);
   }
 }
 
-.herramientas-demo { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 8px 24px; border-bottom: 1px solid var(--linea-fina); }
-.herramientas-demo .boton { min-height: 34px; font-size: 13px; }
-.herramientas-demo__aviso { font-size: 13px; color: var(--secundario); }
-@media screen and (max-width: 767px) { .herramientas-demo { padding: 8px 12px; } .herramientas-demo .boton { min-height: var(--control-min); } }
+.herramientas-demo { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; padding: 0.5rem 1.5rem; border-bottom: 1px solid var(--linea-fina); }
+.herramientas-demo .boton { min-height: 2.125rem; font-size: 0.8125rem; }
+.herramientas-demo__aviso { font-size: 0.8125rem; color: var(--secundario); }
+@media screen and (max-width: 767px) { .herramientas-demo { padding: 0.5rem 0.75rem; } .herramientas-demo .boton { min-height: var(--control-min); } }
 
 
 /* Transiciones cortas; sin ellas si se pidió reducir el movimiento (shell.css). */
-h1 { font-size: 22px; letter-spacing: -0.01em; }
+h1 { font-size: 1.375rem; letter-spacing: -0.01em; }
+
+/* Controles nativos con los tokens: no se ven como los del navegador. */
+@media screen {
+  select, input:not([type="radio"]):not([type="checkbox"]):not([type="file"]), textarea {
+    background-color: var(--hoja); border: 1px solid var(--control-borde); border-radius: var(--radio);
+    color: var(--tinta);
+  }
+  select {
+    appearance: none; padding-right: 2.25rem !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238a909b' stroke-width='1.6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 0.7rem;
+  }
+  input[type="radio"], input[type="checkbox"] {
+    appearance: none; margin: 0; width: 1.125rem; height: 1.125rem; flex: 0 0 auto;
+    border: 1px solid var(--control-borde); background: var(--hoja); cursor: pointer;
+  }
+  input[type="radio"] { border-radius: 50%; }
+  input[type="checkbox"] { border-radius: 0.2rem; }
+  input[type="radio"]:checked { border: 0.35rem solid var(--tinta); }
+  input[type="checkbox"]:checked { background: var(--tinta); border-color: var(--tinta); outline: 1px solid var(--tinta); }
+  input[type="search"]::-webkit-search-cancel-button { appearance: none; }
+}
+
+/* El texto de lectura no pasa de unas 75 letras por línea; las zonas, sin tope. */
+@media screen { .pagina p, .pagina li p { max-width: 75ch; } .pagina { max-width: none; } }
+
