@@ -1,65 +1,90 @@
-import { CLASE_PRIORIDAD, radioDe, type Equipo, type Externa } from "./modeloMapa";
+import { distribuir, type Marcador } from "./distribucion";
+import { CLASE_PRIORIDAD, type Equipo, type Externa } from "./modeloMapa";
+import { useMedida } from "./useMedida";
 
-const ANCHO = 640;
-const ALTO = 460;
-const CX = ANCHO / 2;
-const CY = ALTO / 2;
+const alertas = (n: number) => `${n} ${n === 1 ? "alerta" : "alertas"}`;
+const origenes = (n: number) => `+${n} ${n === 1 ? "origen" : "orígenes"}`;
 
-function posicion(i: number, total: number) {
-  const angulo = (i / Math.max(1, total)) * 2 * Math.PI - Math.PI / 2;
-  return { x: CX + Math.cos(angulo) * 170, y: CY + Math.sin(angulo) * 140, angulo };
-}
-
-export function Mapa({ equipos, externas }: { equipos: Equipo[]; externas: Externa[] }) {
-  const sitios = new Map(equipos.map((e, i) => [e.nombre, posicion(i, equipos.length)]));
+export function Mapa({ equipos, externas, importancias }: {
+  equipos: Equipo[];
+  externas: Externa[];
+  /** Importancia del activo según el catálogo; sin dato no se escribe nada. */
+  importancias: ReadonlyMap<string, string>;
+}) {
+  const [ref, medida] = useMedida<HTMLDivElement>();
+  const { ancho, alto, rem } = medida;
+  const mapa = distribuir(equipos, externas, ancho, alto, rem);
   const descripcion = equipos
     .map((e) => `${e.nombre}: ${e.casos} casos, prioridad máxima ${e.maxima ?? "sin sugerencia"}`)
     .join("; ");
+  const origen = externas.length === 0 ? ""
+    : ` IP externas: ${externas.map((x) => `${x.ip} hacia ${x.equipos.join(" y ")}`).join("; ")}.`;
   return (
-    <svg className="mapa" viewBox={`0 0 ${ANCHO} ${ALTO}`} role="img"
-         aria-label={`Mapa de equipos. ${descripcion || "Sin casos."}`}>
-      {equipos.map((e) => {
-        const p = sitios.get(e.nombre) as { x: number; y: number };
-        return <line key={e.nombre} className="mapa__linea" x1={CX} y1={CY} x2={p.x} y2={p.y} />;
-      })}
-      {externas.map((x, i) => {
-        const destino = sitios.get(x.equipos[0] ?? "");
-        // Las IP externas van en las esquinas y los lados, fuera del anillo de equipos.
-        const izquierda = i % 2 === 0;
-        const origen = { x: izquierda ? 62 : ANCHO - 62, y: 26 + Math.floor(i / 2) * 22 + (i > 3 ? 360 : 0) };
-        return (
-          <g key={x.ip}>
-            {x.equipos.map((nombre) => {
-              const p = sitios.get(nombre) ?? destino;
-              if (!p) return null;
-              const control = { x: (origen.x + p.x) / 2, y: Math.min(origen.y, p.y) - 40 };
-              return (
-                <path key={nombre} className="mapa__arco"
-                      d={`M ${origen.x} ${origen.y} Q ${control.x} ${control.y} ${p.x} ${p.y}`} />
-              );
-            })}
-            <text className="mapa__ip" x={origen.x} y={origen.y - 6} textAnchor="middle">{x.ip}</text>
-          </g>
-        );
-      })}
-      <g>
-        <circle className="mapa__centro" cx={CX} cy={CY} r={34} />
-        <text className="mapa__nombre" x={CX} y={CY + 4} textAnchor="middle">Wazuh</text>
-      </g>
-      {equipos.map((e) => {
-        const p = sitios.get(e.nombre) as { x: number; y: number };
-        const r = radioDe(e.casos);
-        const abajo = p.y >= CY;
-        return (
-          <g key={e.nombre} data-equipo={e.nombre} data-prioridad={e.maxima ?? ""}>
-            <circle className={`mapa__equipo mapa__equipo--${CLASE_PRIORIDAD[e.maxima ?? ""] ?? "sin"}`}
-                    cx={p.x} cy={p.y} r={r} />
-            <text className="mapa__cuenta" x={p.x} y={p.y + 4} textAnchor="middle">{e.casos}</text>
-            <text className="mapa__nombre" x={p.x} y={abajo ? p.y + r + 16 : p.y - r - 8}
-                  textAnchor="middle">{e.nombre}</text>
-          </g>
-        );
-      })}
-    </svg>
+    <div className="mapa__figura">
+      <div ref={ref} className="mapa__lienzo">
+        <svg className="mapa" viewBox={`0 0 ${ancho} ${alto}`} role="img"
+             aria-label={`Mapa de equipos. ${descripcion || "Sin casos."}.${origen}`}>
+          {mapa.anillos.map((r) => (
+            <circle key={r} className="mapa__anillo" cx={mapa.centro.x} cy={mapa.centro.y} r={r} />
+          ))}
+          {mapa.nodos.map((n) => (
+            <line key={n.equipo.nombre} className="mapa__linea"
+                  x1={mapa.centro.x} y1={mapa.centro.y} x2={n.x} y2={n.y} />
+          ))}
+          {mapa.marcadores.map((m) => <Origen key={m.externa.ip} m={m} rem={rem} />)}
+          <circle className="mapa__centro" cx={mapa.centro.x} cy={mapa.centro.y} r={mapa.centro.r} />
+          <text className="mapa__nombre" x={mapa.centro.x} y={mapa.centro.y} textAnchor="middle">Wazuh</text>
+          <text className="mapa__rol" x={mapa.centro.x} y={mapa.centro.y + rem} textAnchor="middle">MANAGER</text>
+          {mapa.nodos.map((n) => {
+            const importancia = importancias.get(n.equipo.nombre);
+            return (
+              <g key={n.equipo.nombre} data-equipo={n.equipo.nombre} data-prioridad={n.equipo.maxima ?? ""}>
+                <circle className={`mapa__equipo mapa__equipo--${CLASE_PRIORIDAD[n.equipo.maxima ?? ""] ?? "sin"}`}
+                        cx={n.x} cy={n.y} r={n.r} />
+                <text className="mapa__cuenta" x={n.x} y={n.y} textAnchor="middle"
+                      dominantBaseline="central">{n.equipo.casos}</text>
+                <text className="mapa__nombre" x={n.x} y={n.y + n.r + 1.15 * rem} textAnchor="middle">
+                  {n.equipo.nombre}
+                </text>
+                {importancia && (
+                  <text className="mapa__importancia" x={n.x} y={n.y + n.r + 2.1 * rem} textAnchor="middle">
+                    {importancia === "No catalogado" ? "No catalogado" : `Importancia ${importancia}`}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+          {mapa.restantes > 0 && mapa.enLista.length === 0 && (
+            <text className="mapa__mas" x={0.25 * rem} y={alto - 0.5 * rem}>{origenes(mapa.restantes)}</text>
+          )}
+        </svg>
+      </div>
+      {mapa.enLista.length > 0 && (
+        <ul className="mapa__origenes" aria-label="IP externas de origen">
+          {mapa.enLista.map((x) => (
+            <li key={x.ip} className={x.alta ? "mapa__origen--alta" : undefined}>
+              <span className="mapa__ip">{x.ip}</span> → {x.equipos.join(", ")} · {alertas(x.alertas)}
+            </li>
+          ))}
+          {mapa.restantes > 0 && <li>{origenes(mapa.restantes)}</li>}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function Origen({ m, rem }: { m: Marcador; rem: number }) {
+  const ancla = m.lado === "izquierda" ? "start" : "end";
+  const x = m.lado === "izquierda" ? m.x - 0.35 * rem : m.x + 0.35 * rem;
+  return (
+    <g className={m.externa.alta ? "mapa__externa mapa__externa--alta" : "mapa__externa"}>
+      {m.arcos.map((a) => <path key={a.destino} className="mapa__arco" data-destino={a.destino} d={a.d} />)}
+      <circle className="mapa__marcador" cx={m.x} cy={m.y} r={0.28 * rem} />
+      <text className="mapa__ip" x={x} y={m.y + 1.5 * rem} textAnchor={ancla}>{m.externa.ip}</text>
+      <text className="mapa__importancia" x={x} y={m.y + 2.5 * rem} textAnchor={ancla}>
+        IP externa · {alertas(m.externa.alertas)}
+        {m.sinArco.length > 0 && ` · ${m.sinArco.join(", ")}`}
+      </text>
+    </g>
   );
 }

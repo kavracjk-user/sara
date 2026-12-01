@@ -1,6 +1,7 @@
 /** Qué se dibuja en la vista «En vivo». Solo con lo que entrega la API. */
 import type { ResumenCaso } from "../../api/tipos";
 import { leido, type Detalle } from "../../datos/detalles";
+import { estadoDe, PASO_CATALOGO } from "../expediente/modelo";
 
 export const ORDEN_PRIORIDAD = ["Alta", "Media", "Baja", "Información insuficiente"] as const;
 
@@ -19,6 +20,10 @@ export interface Equipo {
 export interface Externa {
   ip: string;
   equipos: string[];
+  /** Casos cargados con esta IP de origen. */
+  alertas: number;
+  /** Alguno de esos casos tiene prioridad sugerida Alta. */
+  alta: boolean;
 }
 
 const nombreDe = (c: ResumenCaso) => c.agente_nombre ?? "Sin nombre";
@@ -50,17 +55,35 @@ export function esExterna(ip: string): boolean {
   return !(a === 10 || a === 127 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31));
 }
 
-/** IP externas por equipo. Si la API no entrega la IP de un caso, no se dibuja nada. */
+/** IP externas, de más a menos alertas. Si la API no entrega la IP de un caso, no se
+ * dibuja nada. */
 export function externasDe(casos: readonly ResumenCaso[],
                            detalles: ReadonlyMap<string, Detalle>): Externa[] {
-  const salida = new Map<string, Set<string>>();
+  const salida = new Map<string, { equipos: Set<string>; alertas: number; alta: boolean }>();
   for (const c of casos) {
     const ip = leido(detalles.get(c.id))?.alerta.ip_origen;
     if (!ip || !esExterna(ip)) continue;
-    salida.set(ip, (salida.get(ip) ?? new Set()).add(nombreDe(c)));
+    const x = salida.get(ip) ?? { equipos: new Set<string>(), alertas: 0, alta: false };
+    x.equipos.add(nombreDe(c));
+    x.alertas += 1;
+    x.alta ||= c.prioridad_sugerida === "Alta";
+    salida.set(ip, x);
   }
-  return [...salida].map(([ip, equipos]) => ({ ip, equipos: [...equipos] }))
-    .sort((a, b) => a.ip.localeCompare(b.ip)).slice(0, 6);
+  return [...salida]
+    .map(([ip, x]) => ({ ip, equipos: [...x.equipos].sort(), alertas: x.alertas, alta: x.alta }))
+    .sort((a, b) => b.alertas - a.alertas || a.ip.localeCompare(b.ip));
 }
 
-export const radioDe = (casos: number) => Math.min(34, 13 + Math.sqrt(casos) * 4.5);
+/** Importancia de cada equipo según el catálogo, leída de sus expedientes cargados. Si la
+ * consulta del catálogo falló en un expediente, ese no dice nada (falla ≠ «No catalogado»). */
+export function importanciasDe(casos: readonly ResumenCaso[],
+                               detalles: ReadonlyMap<string, Detalle>): Map<string, string> {
+  const salida = new Map<string, string>();
+  for (const c of [...casos].sort((a, b) => (Date.parse(a.t0) || 0) - (Date.parse(b.t0) || 0))) {
+    const e = leido(detalles.get(c.id));
+    const importancia = e?.prioridad?.importancia;
+    if (!e || !importancia || estadoDe(e.pasos, PASO_CATALOGO) === "fallido") continue;
+    salida.set(nombreDe(c), importancia); // manda el expediente más reciente
+  }
+  return salida;
+}

@@ -1,21 +1,20 @@
-/** Vista «En vivo»: mapa de equipos y últimos casos. Consulta GET /casos cada pocos
- * segundos mientras está abierta y visible; no usa rutas nuevas. */
+/** Vista «En vivo»: mapa de equipos, flujo y últimos casos. Consulta GET /casos cada
+ * pocos segundos mientras está abierta y visible; no usa rutas nuevas. */
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { esErrorApi } from "../../api/errores";
-import { numeroDeCaso } from "../../api/lectura";
-import type { ListaCasos } from "../../api/tipos";
-import { SelloPrioridad } from "../../componentes/SelloPrioridad";
+import type { ListaCasos, ResumenCaso } from "../../api/tipos";
+import { PanelLateral } from "../../componentes/shell/PanelLateral";
+import { usePanelFijo } from "../../componentes/shell/useAnchura";
 import { useDetalles } from "../../datos/detalles";
 import { useVistas } from "../../datos/vistas";
 import { useSesionActiva } from "../../sesion/sesion";
 import { DURACION_NUEVO_MS, useEnVivo } from "../envivo/estado";
-import { ultimasLlegadas } from "../envivo/PanelActividad";
 import { useSondeo } from "../envivo/sondeo";
-import { textoValor } from "../expediente/modelo";
-import { fechaUtcSegundos } from "../formato";
 import { Mapa } from "./Mapa";
-import { equiposDe, externasDe, ORDEN_PRIORIDAD, CLASE_PRIORIDAD } from "./modeloMapa";
+import { PanelEnVivo } from "./PanelEnVivo";
+import {
+  CLASE_PRIORIDAD, equiposDe, externasDe, importanciasDe, ORDEN_PRIORIDAD,
+} from "./modeloMapa";
 import "../envivo/en-vivo.css";
 import "./mapa.css";
 
@@ -23,8 +22,9 @@ export function VistaEnVivo() {
   const { cliente, modoDemo } = useSesionActiva();
   const { intervaloS, mostrar, llegadas } = useEnVivo();
   const { marcarLectura } = useVistas();
+  const panelFijo = usePanelFijo();
+  const [panel, setPanel] = useState(false);
   const [lista, setLista] = useState<ListaCasos | null>(null);
-  const [actualizado, setActualizado] = useState<number | null>(null);
   const [ahora, setAhora] = useState(() => Date.now());
   const [fallo, setFallo] = useState<string | null>(null);
   const [parado, setParado] = useState(false);
@@ -34,7 +34,6 @@ export function VistaEnVivo() {
     const nueva = await cliente.listarCasos({ pagina: 1, tamano: 100 });
     setLista(nueva);
     mostrar(nueva.casos);
-    setActualizado(Date.now());
     setAhora(Date.now());
     setFallo(null);
     marcarLectura();
@@ -64,65 +63,79 @@ export function VistaEnVivo() {
 
   const casos = lista?.casos ?? [];
   const detalles = useDetalles(casos);
-  const equipos = equiposDe(casos);
-  const externas = externasDe(casos, detalles);
-  const decididos = casos.filter((c) => c.tiene_decision).length;
-  const conPrioridad = casos.filter((c) => c.prioridad_sugerida !== null).length;
+  const esNuevo = (id: string) => {
+    const llegada = llegadas.get(id);
+    return llegada !== undefined && ahora - llegada < DURACION_NUEVO_MS;
+  };
+  const cargados = !lista ? "leyendo los casos"
+    : lista.total > casos.length ? `últimos ${casos.length} de ${lista.total} casos`
+    : `${casos.length} ${casos.length === 1 ? "caso cargado" : "casos cargados"}`;
 
   return (
-    <main className="pagina pagina--ancha" id="contenido" tabIndex={-1}>
-      <div className="mapa__cabeza">
-        <h1>En vivo</h1>
-        <p role="status" className="mapa__estado">
-          {fallo ?? (actualizado === null ? "Leyendo los casos…"
-            : `Actualizado hace ${Math.max(0, Math.floor((ahora - actualizado) / 1000))} s · cada ${intervaloS} s`)}
-        </p>
-        {modoDemo && <p className="mapa__estado">Las llegadas son simuladas: casos ficticios.</p>}
-      </div>
-
-      <ol className="flujo" aria-label="De la alerta a la decisión">
-        <li><span>Alertas investigadas</span><strong>{lista ? casos.length : "—"}</strong></li>
-        <li><span>SARA sugiere prioridad</span><strong>{lista ? conPrioridad : "—"}</strong></li>
-        <li><span>El analista decide</span><strong>{lista ? decididos : "—"}</strong></li>
-      </ol>
-
-      <div className="mapa__rejilla">
-        <section className="mapa__caja" aria-label="Equipos">
-          <Mapa equipos={equipos} externas={externas} />
-          <ul className="leyenda">
-            {ORDEN_PRIORIDAD.map((p) => (
-              <li key={p}><span className={`leyenda__punto mapa__equipo--${CLASE_PRIORIDAD[p]}`} />{p}</li>
-            ))}
-            <li>Tamaño: número de casos · Borde: prioridad máxima</li>
-            {externas.length > 0 && <li>Arco punteado: IP de origen externa</li>}
-          </ul>
-        </section>
-        <section className="mapa__caja" aria-labelledby="s-ultimos">
-          <h2 id="s-ultimos">Últimos casos</h2>
-          {lista && casos.length === 0 && <p className="secundario">Todavía no hay casos.</p>}
-          <ol className="ultimos">
-            {ultimasLlegadas(casos).map((c) => {
-              const llegada = llegadas.get(c.id);
-              const nuevo = llegada !== undefined && ahora - llegada < DURACION_NUEVO_MS;
-              return (
-                <li key={c.id} className={nuevo ? "lista__fila--nueva" : undefined}>
-                  <SelloPrioridad nivel={c.prioridad_sugerida} />
-                  <span>
-                    <Link className="mono" to={"/casos/" + encodeURIComponent(c.id)}>
-                      {numeroDeCaso(c) ?? "Sin número"}
-                    </Link>
-                    {nuevo && <span className="marca-nuevo">NUEVO</span>}
-                  </span>
-                  <span className="secundario">
-                    regla <span className="mono">{c.regla_id ?? "—"}</span> · {textoValor(c.agente_nombre)}
-                  </span>
-                  <span className="secundario mono">{fechaUtcSegundos(c.t0)}</span>
+    <div className="con-panel">
+      <main className="pagina vivo" id="contenido" tabIndex={-1}>
+        <header className="vivo__cabeza">
+          <div>
+            <h1>En vivo</h1>
+            <p className="vivo__subtitulo">
+              Laboratorio · {cargados} · se actualiza cada {intervaloS} segundos
+              {modoDemo && " · llegadas simuladas con casos ficticios"}
+            </p>
+            {fallo && <p className="vivo__fallo" role="status">{fallo}</p>}
+          </div>
+          <div className="vivo__lado">
+            <ul className="vivo__leyenda" aria-label="Leyenda">
+              {ORDEN_PRIORIDAD.map((p) => (
+                <li key={p}>
+                  <span className={`punto punto--${CLASE_PRIORIDAD[p]}`} aria-hidden="true" />
+                  {p === "Información insuficiente" ? "Insuficiente" : p}
                 </li>
-              );
-            })}
-          </ol>
+              ))}
+              <li className="vivo__tamano">Tamaño = número de casos</li>
+            </ul>
+            {!panelFijo && (
+              <button type="button" className="boton boton--secundario" aria-haspopup="dialog"
+                      onClick={() => setPanel(true)}>
+                Últimos casos
+              </button>
+            )}
+          </div>
+        </header>
+
+        <section className="vivo__mapa" aria-label="Equipos">
+          <Mapa equipos={equiposDe(casos)} externas={externasDe(casos, detalles)}
+                importancias={importanciasDe(casos, detalles)} />
         </section>
-      </div>
-    </main>
+
+        <Flujo lista={lista} casos={casos} />
+      </main>
+      <PanelLateral abierto={!panelFijo && panel} titulo="Hace un momento" alCerrar={() => setPanel(false)}>
+        <PanelEnVivo lista={lista} detalles={detalles} ahora={ahora} esNuevo={esNuevo} />
+      </PanelLateral>
+    </div>
+  );
+}
+
+function Flujo({ lista, casos }: { lista: ListaCasos | null; casos: readonly ResumenCaso[] }) {
+  const cifra = (n: number) => (lista ? n : "—");
+  const de = (p: string | null) => casos.filter((c) => c.prioridad_sugerida === p).length;
+  const decididos = casos.filter((c) => c.tiene_decision).length;
+  const sinSugerencia = de(null);
+  return (
+    <div className="flujo__caja">
+      <ol className="flujo" aria-label="De la alerta a la decisión">
+        <li><strong>{cifra(casos.length)}</strong> <span>alertas investigadas</span></li>
+        <li><strong>SARA investiga</strong> <span>5 diligencias por alerta</span></li>
+        <li>
+          <strong>{cifra(de("Alta"))} Alta · {cifra(de("Media"))} Media</strong>{" "}
+          <span>
+            {cifra(de("Baja"))} Baja · {cifra(de("Información insuficiente"))} insuficiente
+            {sinSugerencia > 0 && ` · ${sinSugerencia} sin sugerencia`}
+          </span>
+        </li>
+        <li><strong>Analista decide</strong> <span>{cifra(decididos)} con decisión</span></li>
+        <li><strong>{cifra(casos.length - decididos)}</strong> <span>pendientes</span></li>
+      </ol>
+    </div>
   );
 }

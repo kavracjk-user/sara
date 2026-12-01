@@ -8,7 +8,9 @@ import { EVALUACION_EJEMPLO } from "../demo/evaluacionEjemplo";
 import { clienteSimulado, entrar, leerJson } from "../test/apiSimulada";
 import { duracion, porEquipo, porHora, sinCatalogar, tiempoMedioADecision } from "./casos/metricas";
 import { leerEvaluacion, resultados, type Par } from "./evaluacion/calculo";
-import { equiposDe, esExterna } from "./mapa/modeloMapa";
+import { dentroDeCaja, dentroDeCirculo, distribuir, puntoBezier } from "./mapa/distribucion";
+import { deHoy } from "./mapa/PanelEnVivo";
+import { equiposDe, esExterna, externasDe } from "./mapa/modeloMapa";
 
 const sinEspera = () => Promise.resolve();
 
@@ -132,11 +134,17 @@ test("En vivo (demo): un círculo por equipo, arcos solo de IP externas y últim
     .toEqual(["pc-analista", "pc-lab-01", "pc-nuevo", "srv-bd", "srv-web"]);
   expect(mapa.querySelector('[data-equipo="srv-web"]')).toHaveAttribute("data-prioridad", "Alta");
   const ips = [...mapa.querySelectorAll(".mapa__ip")].map((t) => t.textContent);
-  expect(ips).toEqual(["198.51.100.21", "203.0.113.10"]); // las 10.10.0.x no son externas
+  expect([...ips].sort()).toEqual(["198.51.100.21", "203.0.113.10"]); // las 10.10.0.x no son externas
+  expect(mapa).toHaveTextContent(/IP externa · \d+ alertas?/);
+  await waitFor(() => expect(mapa).toHaveTextContent("Importancia"));
   expect(screen.getByRole("list", { name: "De la alerta a la decisión" }))
-    .toHaveTextContent("Alertas investigadas8SARA sugiere prioridad8El analista decide3");
+    .toHaveTextContent(/8 alertas investigadas.*SARA investiga.*5 diligencias.*Alta.*Analista decide.*3 con decisión.*5 pendientes/);
+  const panel = screen.getByRole("complementary", { name: "Hace un momento" });
+  expect(panel).toHaveTextContent("Pendientes5");
+  expect(within(panel).getByRole("link", { name: "Ver los 8 casos →" })).toHaveAttribute("href", "/casos");
+  expect(screen.getByText(/se actualiza cada 3 segundos/)).toBeInTheDocument();
   expect(within(screen.getByRole("region", { name: "Últimos casos" }))
-    .getAllByRole("link")).toHaveLength(5);
+    .getAllByRole("link")).toHaveLength(6);
 });
 
 test("En vivo (API simulada): sin IP de origen no hay arcos ni error", async () => {
@@ -175,6 +183,50 @@ test("mapa: IP externas y prioridad máxima", () => {
   const c = (p: string | null) => ({ agente_nombre: "x", agente_id: "1", prioridad_sugerida: p }) as never;
   expect(equiposDe([c("Baja"), c(null), c("Media")])[0]).toMatchObject({ casos: 3, maxima: "Media" });
   expect(equiposDe([c("Información insuficiente")])[0]!.maxima).toBe("Información insuficiente");
+});
+
+test("mapa: como mucho 4 orígenes, el resto se cuenta, y ningún arco pisa nada", () => {
+  const equipos = ["pc-analista", "pc-lab-01", "pc-nuevo", "srv-bd", "srv-web"]
+    .map((nombre, i) => ({ nombre, agente: null, casos: 3 + i * 9, maxima: "Alta" }));
+  const externas = ["198.51.100.21", "203.0.113.10", "203.0.113.77", "192.0.2.8", "192.0.2.9", "192.0.2.10"]
+    .map((ip, i) => ({ ip, equipos: [equipos[i % 5]!.nombre], alertas: 9 - i, alta: i === 0 }));
+  for (const [ancho, alto, rem] of [[1100, 640, 16], [1500, 1008, 18], [820, 520, 14], [960, 650, 14.4]] as const) {
+    const d = distribuir(equipos, externas, ancho, alto, rem);
+    expect(d.marcadores).toHaveLength(4);
+    expect(d.restantes).toBe(2);
+    const arcos = d.marcadores.flatMap((m) => m.arcos);
+    expect(arcos.length, `arcos a ${ancho}`).toBeGreaterThanOrEqual(3);
+    for (const arco of arcos) {
+      for (let i = 1; i < 200; i++) {
+        const p = puntoBezier(arco.inicio, arco.control, arco.fin, i / 200);
+        for (const n of d.nodos) {
+          expect(dentroDeCirculo(p, n, -1.5), `círculo ${n.equipo.nombre} a ${ancho}`).toBe(false);
+          expect(dentroDeCaja(p, n.rotulo), `rótulo ${n.equipo.nombre} a ${ancho}`).toBe(false);
+        }
+        for (const m of d.marcadores) expect(dentroDeCaja(p, m.rotulo), m.externa.ip).toBe(false);
+      }
+    }
+    // Los marcadores viven en las columnas de los lados, nunca sobre un equipo.
+    for (const m of d.marcadores) {
+      for (const n of d.nodos) {
+        const solapa = m.rotulo.x0 < n.x + n.r && m.rotulo.x1 > n.x - n.r
+          && m.rotulo.y0 < n.y + n.r && m.rotulo.y1 > n.y - n.r;
+        expect(solapa, `${m.externa.ip} sobre ${n.equipo.nombre} a ${ancho}`).toBe(false);
+      }
+    }
+  }
+  // Sin sitio para columnas (teléfono): las IP van en una lista, sin arcos.
+  const movil = distribuir(equipos, externas, 366, 430, 14);
+  expect(movil.marcadores).toHaveLength(0);
+  expect(movil.enLista).toHaveLength(4);
+  for (const n of movil.nodos) expect(n.x - n.r).toBeGreaterThanOrEqual(0);
+});
+
+test("mapa: sin IP no hay orígenes; «Hoy» cuenta en UTC", () => {
+  const c = { id: "1", agente_nombre: "a", prioridad_sugerida: "Alta", t0: "2026-12-01T00:10:00Z" } as never;
+  expect(externasDe([c], new Map())).toEqual([]);
+  expect(deHoy([c], Date.parse("2026-12-01T23:00:00Z"))).toBe(1);
+  expect(deHoy([c], Date.parse("2026-12-02T00:00:01Z"))).toBe(0);
 });
 
 // ---------- Cómo funciona ----------
