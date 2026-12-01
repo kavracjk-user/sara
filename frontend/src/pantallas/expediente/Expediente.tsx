@@ -4,10 +4,13 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { esErrorApi } from "../../api/errores";
 import { numeroDeCaso } from "../../api/lectura";
 import type { ExpedienteSalida } from "../../api/tipos";
+import { revisarExpediente } from "../../api/contrato";
+import { AvisoContrato } from "../../componentes/AvisoContrato";
 import { SelloPrioridad } from "../../componentes/SelloPrioridad";
 import { useSesionActiva } from "../../sesion/sesion";
 import { ETIQUETA_TIPO, fechaUtcSegundos } from "../formato";
 import { PanelDecision } from "./Decision";
+import { textoValor } from "./modelo";
 import { AlertaOriginal, Evidencias, Relacionadas } from "./Evidencias";
 import { Pasos } from "./Pasos";
 import { enPalabrasSimples } from "./reglas";
@@ -74,6 +77,7 @@ function Expediente({ id }: { id: string }) {
           {modoDemo && (
             <p className="solo-impresion impresion__aviso">DATOS FICTICIOS DE DEMOSTRACIÓN</p>
           )}
+          <AvisoContrato faltan={revisarExpediente(carga.caso)} />
           <Hoja caso={carga.caso} alActualizar={(caso) => setCarga({ estado: "listo", caso })} />
           <PieImpresion caso={carga.caso} modoDemo={modoDemo} />
         </>
@@ -131,7 +135,7 @@ function Hoja({ caso, alActualizar }: {
                   </div>
                   <div>
                     <dt>Activo</dt>
-                    <dd>{a.agente_nombre ?? "Dato no disponible"}</dd>
+                    <dd>{textoValor(a.agente_nombre)}</dd>
                   </div>
                   <div>
                     <dt>Criticidad del activo</dt>

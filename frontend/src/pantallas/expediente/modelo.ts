@@ -3,6 +3,7 @@
  * prioridad, el nivel, la importancia y los motivos vienen siempre de la API.
  */
 import type { Alerta, EstadoPaso, ExpedienteSalida, PasoSalida } from "../../api/tipos";
+import { NO_DISPONIBLE, NO_ENVIADO } from "../formato";
 
 export const PASO_CATALOGO = "P4_catalogo_activos";
 export const PASO_RELACIONADAS = "P4_alertas_relacionadas";
@@ -54,13 +55,14 @@ export const ETIQUETA_DATO: Record<string, string> = {
   firma: "Firma",
 };
 
-export const NO_DISPONIBLE = "Dato no disponible";
+export { NO_DISPONIBLE, NO_ENVIADO };
 
 export function esNoDisponible(valor: unknown): boolean {
   return valor === null || valor === undefined || valor === "" || valor === "dato no disponible";
 }
 
 export function textoValor(valor: unknown): string {
+  if (valor === undefined) return NO_ENVIADO;
   if (esNoDisponible(valor)) return NO_DISPONIBLE;
   return typeof valor === "object" ? JSON.stringify(valor) : String(valor);
 }

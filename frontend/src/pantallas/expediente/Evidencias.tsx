@@ -18,7 +18,7 @@ export function AlertaOriginal({ caso }: { caso: ExpedienteSalida }) {
     <section aria-labelledby="s-alerta">
       <h2 id="s-alerta">Alerta original</h2>
       <p className="expediente__descripcion">
-        {a.regla_descripcion ?? <span className="no-disponible">Dato no disponible</span>}
+        {a.regla_descripcion ?? <span className="no-disponible">{textoValor(a.regla_descripcion)}</span>}
       </p>
       <dl className="expediente__campos">
         <div><dt>Marca de tiempo de la alerta</dt><dd className="mono">{fechaUtc(a.marca_tiempo)}</dd></div>

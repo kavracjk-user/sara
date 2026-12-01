@@ -1,0 +1,6 @@
+/* En tinta: el rojo queda para el sello. */
+.aviso-contrato {
+  border: 3px solid var(--tinta); background: var(--formulario); padding: 10px 14px;
+  font-size: 15px; line-height: 1.45; overflow-wrap: anywhere;
+}
+.aviso-contrato p { margin: 6px 0 0; }
