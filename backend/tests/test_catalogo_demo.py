@@ -6,11 +6,13 @@ from pathlib import Path
 import pytest
 
 from sara.adaptadores.postgres.conexion import nombre_de_base
-from sara.adaptadores.wazuh.catalogo_demo import (REGLAS_DEMO, normalizador,
+from sara.adaptadores.wazuh.catalogo_demo import (REGLAS_DEMO, filtro_de_omision,
+                                                  normalizador, omisiones,
                                                   reglas_catalogadas)
 from sara.adaptadores.wazuh.normalizer import REGLAS_CATALOGADAS, normalizar
 from sara.aplicacion.pipeline import investigar
 from sara.dominio.models import Activo, Importancia, Nivel, TipoAlerta
+from sara.puertos import AlertaNueva
 
 FIXTURES = Path(__file__).parent / "fixtures"
 CATALOGO = {"001": Activo("001", "srv-web", "Servidor web de pruebas", Importancia.ALTA)}
@@ -94,3 +96,47 @@ def test_la_ingesta_incluye_las_reglas_de_demo_solo_en_demo():
     ingesta = pytest.importorskip("sara.interfaces.ingesta")
     assert "100101" not in ingesta.configuracion({})[0]
     assert "100101" in ingesta.configuracion(DEMO)[0]
+
+
+# ---------- reglas omitidas en la demo ----------
+OMITE = DEMO | {"SARA_DEMO_OMITIR_REGLAS": "5760@001+002"}
+
+
+def alerta(regla, agente):
+    return AlertaNueva("a", regla, None, (1,), agente)
+
+
+def test_omite_la_regla_solo_en_los_agentes_indicados():
+    omitir = filtro_de_omision(OMITE)
+    assert [omitir(alerta("5760", a)) for a in ("001", "002", "004", "099", None)] == \
+        [True, True, False, False, False]
+    assert not omitir(alerta("5763", "002")) and not omitir(alerta("40112", "002"))
+
+
+def test_sin_agentes_omite_en_todos_y_admite_varias():
+    omitir = filtro_de_omision(DEMO | {"SARA_DEMO_OMITIR_REGLAS": " 5760 , 554@003,554@004 "})
+    assert omitir(alerta("5760", "004")) and omitir(alerta("554", "003"))
+    assert omitir(alerta("554", "004")) and not omitir(alerta("554", "001"))
+
+
+@pytest.mark.parametrize("env", [
+    {}, {"SARA_ENTORNO": "evaluacion"}, {"SARA_ENTORNO": "demo"},
+    {"SARA_ENTORNO": "demo", "SARA_CATALOGO_DEMO": "0"},
+])
+def test_fuera_de_la_demo_la_variable_no_tiene_efecto(env):
+    env = env | {"SARA_DEMO_OMITIR_REGLAS": "5760"}
+    assert omisiones(env) == {} and not filtro_de_omision(env)(alerta("5760", "001"))
+    ingesta = pytest.importorskip("sara.interfaces.ingesta")
+    assert "5760" in ingesta.configuracion(env)[0]
+
+
+@pytest.mark.parametrize("valor", ["5760@1", "x", "5760@001;002", "5760@001+"])
+def test_formato_invalido_es_un_error_en_la_demo(valor):
+    with pytest.raises(ValueError):
+        omisiones(DEMO | {"SARA_DEMO_OMITIR_REGLAS": valor})
+
+
+def test_vacia_o_una_coma_no_omiten_nada():
+    for valor in ("", ",", "  "):
+        assert omisiones(DEMO | {"SARA_DEMO_OMITIR_REGLAS": valor}) == {}
+

@@ -128,6 +128,7 @@ class AlertaNueva:
     regla_id: Optional[str]
     marca_tiempo: Optional[str]
     orden: tuple                              # para continuar después de esta alerta
+    agente_id: Optional[str] = None
 
 
 class FuenteIngesta(Protocol):

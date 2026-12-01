@@ -135,15 +135,17 @@ class IndexadorWazuh:
         (search_after), así ninguna se salta ni se repite entre lotes. Solo lectura."""
         cuerpo: dict[str, Any] = {
             "size": lote, "sort": [{"timestamp": "asc"}, {"id": "asc"}],
-            "_source": ["timestamp", "rule.id"], "query": {"match_all": {}}}
+            "_source": ["timestamp", "rule.id", "agent.id"], "query": {"match_all": {}}}
         if marca is not None:
             cuerpo["search_after"] = list(marca.orden)
         salida = []
         for h in self._buscar(cuerpo).get("hits", {}).get("hits", []):
             fuente = h.get("_source", {}) or {}
             regla = (fuente.get("rule", {}) or {}).get("id")
+            agente = (fuente.get("agent", {}) or {}).get("id")
             salida.append(AlertaNueva(h["_id"], None if regla is None else str(regla),
-                                      fuente.get("timestamp"), tuple(h.get("sort", ()))))
+                                      fuente.get("timestamp"), tuple(h.get("sort", ())),
+                                      None if agente is None else str(agente)))
         return salida
 
 

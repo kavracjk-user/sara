@@ -68,6 +68,9 @@ services:
     environment: &entorno-demo
       SARA_ENTORNO: demo            # fuerza la base sara_demo, diga lo que diga POSTGRES_DB
       SARA_CATALOGO_DEMO: "1"
+      # Alertas que no se vuelven casos. Por defecto, los 5760 de srv-web y srv-bd (el
+      # ataque SSH daría 9 casos casi iguales). Vacía = no omitir nada.
+      SARA_DEMO_OMITIR_REGLAS: ${SARA_DEMO_OMITIR_REGLAS-5760@001+002}
       # La misma clave que la API de evaluación, salvo que se defina una propia.
       API_KEY_SARA: ${API_KEY_SARA_DEMO:-${API_KEY_SARA:-}}
       SARA_CORS_ORIGEN: ${SARA_CORS_ORIGEN:-http://localhost:5173}

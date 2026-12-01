@@ -212,6 +212,16 @@ def investigacion_inicial(id_alerta: str, limite_epoch: Optional[float] = None) 
                                releer=releer_caso_t, limite_epoch=limite_epoch)
 
 
+def _omision(texto: Optional[str]) -> Callable[[Any], bool]:
+    """`texto` solo llega desde el comando cuando el catálogo de demo está activo."""
+    from sara.adaptadores.wazuh.catalogo_demo import filtro_de_omision
+
+    if not texto:
+        return lambda _a: False
+    return filtro_de_omision({"SARA_ENTORNO": "demo", "SARA_CATALOGO_DEMO": "1",
+                              "SARA_DEMO_OMITIR_REGLAS": texto})
+
+
 def _indexador_disponible(deps: Dependencias) -> bool:
     comprobar = getattr(deps.fuente, "disponible", None)
     return comprobar is None or bool(comprobar())
@@ -219,7 +229,8 @@ def _indexador_disponible(deps: Dependencias) -> bool:
 
 @flow(name="sara-ingesta-alertas", persist_result=False)
 def ingesta_alertas(reglas: list[str], lote: int,
-                    max_intentos: int = INTENTOS_POR_DEFECTO) -> ResumenIngesta:
+                    max_intentos: int = INTENTOS_POR_DEFECTO,
+                    omitir_demo: Optional[str] = None) -> ResumenIngesta:
     """Lee las alertas nuevas del índice (solo consulta) y abre `investigacion_inicial`
     para cada una de las reglas elegidas (aplicacion/ingesta.py tiene las reglas)."""
     deps = _proveedor()
@@ -228,5 +239,6 @@ def ingesta_alertas(reglas: list[str], lote: int,
     return ingerir(deps.fuente, deps.marcas, deps.repositorio,  # type: ignore[arg-type]
                    investigacion_inicial, reglas, lote, ocultar=deps.ocultar,
                    fallos=deps.fallos, max_intentos=max_intentos,
-                   dependencias_ok=lambda: _indexador_disponible(deps))
+                   dependencias_ok=lambda: _indexador_disponible(deps),
+                   omitir=_omision(omitir_demo))
 

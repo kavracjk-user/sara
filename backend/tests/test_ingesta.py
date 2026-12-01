@@ -310,3 +310,12 @@ def test_argumentos_del_bucle_y_limite_de_intentos():
         with pytest.raises(ValueError):
             ingesta.intentos({"SARA_INGESTA_INTENTOS": malo})
 
+
+def test_omitir_cuenta_la_alerta_y_la_marca_avanza(docs):
+    fuente, marcas, repo = FuenteFalsa(docs), MarcasMemoria(), RepoMemoria()
+    r = ingerir(fuente, marcas, repo, investigador(docs, repo), REGLAS_CATALOGADAS,
+                omitir=lambda a: a.regla_id == "5760")
+    assert (r.creadas, r.omitidas_por_regla) == (3, 2)
+    assert r.omitidas_por_regla_detalle == {"501": 1, "5760": 1}
+    assert marcas.marcas["wazuh-alertas"].orden == (4,) and docs[0]["_id"] not in repo.casos
+

@@ -4,7 +4,8 @@ marca y abre una investigación por cada alerta de las reglas elegidas.
 Reglas:
 - Orden ascendente por marca de tiempo; como máximo `lote` alertas por ejecución.
 - Solo las reglas de `reglas`; las demás se OMITEN y se cuentan (no se descartan en
-  silencio).
+  silencio). `omitir` permite además descartar alertas concretas (solo lo usa la
+  demostración); se cuentan igual.
 - Idempotente: una alerta que ya tiene caso se omite sin error.
 - Si una alerta falla, se registra su error (filtrado con `ocultar`) y se sigue con las
   demás. La marca avanza solo hasta la última alerta ANTERIOR al primer fallo: la
@@ -25,8 +26,8 @@ from typing import Callable, Iterable, Optional
 
 from sara.aplicacion.pipeline import PASO_LECTURA
 from sara.dominio.models import Caso, Estado
-from sara.puertos import (FuenteIngesta, MarcaIngesta, RepositorioExpedientes,
-                          RepositorioFallos, RepositorioMarcas)
+from sara.puertos import (AlertaNueva, FuenteIngesta, MarcaIngesta,
+                          RepositorioExpedientes, RepositorioFallos, RepositorioMarcas)
 
 NOMBRE_MARCA = "wazuh-alertas"
 LOTE_POR_DEFECTO = 100
@@ -57,7 +58,8 @@ def ingerir(fuente: FuenteIngesta, marcas: RepositorioMarcas,
             ocultar: Callable[[str], str] = lambda t: t,
             fallos: Optional[RepositorioFallos] = None,
             max_intentos: int = INTENTOS_POR_DEFECTO,
-            dependencias_ok: Callable[[], bool] = lambda: True) -> ResumenIngesta:
+            dependencias_ok: Callable[[], bool] = lambda: True,
+            omitir: Callable[[AlertaNueva], bool] = lambda a: False) -> ResumenIngesta:
     """Sin `fallos` no hay límite de reintentos: la alerta que falla frena la marca."""
     if lote < 1:
         raise ValueError("El lote debe ser al menos 1.")
@@ -72,7 +74,7 @@ def ingerir(fuente: FuenteIngesta, marcas: RepositorioMarcas,
 
     for alerta in fuente.alertas_despues_de(marca, lote):
         resumen.leidas += 1
-        if alerta.regla_id not in reglas:
+        if alerta.regla_id not in reglas or omitir(alerta):
             resumen.omitidas_por_regla += 1
             omitidas[alerta.regla_id or "(sin regla)"] += 1
         elif repositorio.numero_caso(alerta.id) is not None:

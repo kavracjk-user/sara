@@ -15,6 +15,7 @@ SARA_CATALOGO_DEMO) y
   SARA_REGLAS_INGESTA     reglas separadas por comas (por defecto, las catalogadas)
   SARA_INGESTA_LOTE       máximo de alertas leídas por lote (por defecto 100)
   SARA_INGESTA_INTENTOS   intentos antes de saltar una alerta que falla (por defecto 3)
+  SARA_DEMO_OMITIR_REGLAS solo en la demostración: p. ej. «5760@001+002» (catalogo_demo.py)
 La tabla ingesta_fallo (sql/migraciones/005) debe existir en la base usada.
 """
 from __future__ import annotations
@@ -136,6 +137,9 @@ def main(argv: Optional[list[str]] = None, env: Optional[Mapping[str, str]] = No
     try:
         reglas, lote = configuracion(env)
         maximo = intentos(env)
+        from sara.adaptadores.wazuh.catalogo_demo import filtro_de_omision, omisiones
+        omitidas = omisiones(env)
+        omitir = filtro_de_omision(env)
     except ValueError as e:
         print(f"Configuración inválida: {e}", file=sys.stderr)
         return 2
@@ -159,7 +163,8 @@ def main(argv: Optional[list[str]] = None, env: Optional[Mapping[str, str]] = No
         return bool(deps.fuente.disponible()) and base_disponible()  # type: ignore[attr-defined]
 
     if args.una_vez:
-        resumen = flows.ingesta_alertas(reglas, lote, maximo)
+        resumen = flows.ingesta_alertas(reglas, lote, maximo,
+                                        env.get("SARA_DEMO_OMITIR_REGLAS") if omitidas else None)
         print(json.dumps(dataclasses.asdict(resumen), ensure_ascii=False, indent=2))
         return 1 if resumen.con_error else 0
 
@@ -169,7 +174,7 @@ def main(argv: Optional[list[str]] = None, env: Optional[Mapping[str, str]] = No
         return ingerir(deps.fuente, deps.marcas, deps.repositorio,  # type: ignore[arg-type]
                        flows.investigacion_inicial, reglas, lote, ocultar=deps.ocultar,
                        fallos=deps.fallos, max_intentos=maximo,
-                       dependencias_ok=dependencias_ok)
+                       dependencias_ok=dependencias_ok, omitir=omitir)
 
     try:
         flows.calentamiento()
@@ -181,6 +186,10 @@ def main(argv: Optional[list[str]] = None, env: Optional[Mapping[str, str]] = No
     instalar_parada(parar)
     print(f"Ingesta en bucle cada {args.cada} s; reglas {','.join(reglas)}; "
           f"{maximo} intentos antes de saltar una alerta. Ctrl+C para detener.", flush=True)
+    if omitidas:
+        print("Demostración: no se crean casos para " + ", ".join(
+            f"{r} en {'todos los agentes' if a is None else 'los agentes ' + '+'.join(sorted(a))}"
+            for r, a in sorted(omitidas.items())) + " (siguen en el índice).", flush=True)
     ciclos = bucle(un_ciclo, args.cada, parar, ocultar=deps.ocultar)
     print(f"Ingesta detenida tras {ciclos} ciclos.", flush=True)
     return 0

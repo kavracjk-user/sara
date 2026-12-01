@@ -7,6 +7,9 @@
 [CmdletBinding(PositionalBinding = $false)]
 param(
     [ValidateRange(2, 60)][int]$Cada = 5,
+    # Alertas que no se vuelven casos en la demo. '' = no omitir ninguna.
+    [ValidatePattern('^(\d+(@\d{3}(\+\d{3})*)?(,\d+(@\d{3}(\+\d{3})*)?)*)?$')]
+    [string]$Omitir = '5760@001+002',
     [switch]$DryRun,
     [Parameter(ValueFromRemainingArguments)]$Resto
 )
@@ -14,6 +17,8 @@ param(
 . "$PSScriptRoot/_base_demo.ps1"
 $DryRun = Resolve-DryRun $DryRun $Resto
 $env:SARA_DEMO_CADA = "$Cada"
+# En PowerShell una variable vacía se borra: «ninguna» se pasa como una coma.
+$env:SARA_DEMO_OMITIR_REGLAS = if ($Omitir) { $Omitir } else { ',' }
 
 Write-Output '1/4 Comprobando el laboratorio y PostgreSQL'
 foreach ($s in 'srv-web', 'srv-bd', 'pc-lab-01') { Assert-ObjetivoLab -Servicio $s -Permitidos $s | Out-Null }
