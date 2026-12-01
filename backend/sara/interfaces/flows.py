@@ -153,6 +153,12 @@ def flujo_investigacion(
 
 
 # ---------- Prefect ----------
+@flow(name="sara-calentamiento", persist_result=False)
+def calentamiento() -> None:
+    """Sin efecto: fuerza el arranque del servidor temporal de Prefect para que no lo
+    pague la primera alerta."""
+
+
 def dependencias_desde_entorno() -> Dependencias:
     """Adaptadores reales con credenciales de entorno (RNF-04)."""
     from sara.adaptadores.postgres.catalogo import CatalogoPostgres

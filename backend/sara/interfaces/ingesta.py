@@ -171,6 +171,12 @@ def main(argv: Optional[list[str]] = None, env: Optional[Mapping[str, str]] = No
                        fallos=deps.fallos, max_intentos=maximo,
                        dependencias_ok=dependencias_ok)
 
+    try:
+        flows.calentamiento()
+    except Exception as e:
+        print(f"No se pudo preparar Prefect ({type(e).__name__}); se intentará al investigar.",
+              flush=True)
+
     parar = threading.Event()
     instalar_parada(parar)
     print(f"Ingesta en bucle cada {args.cada} s; reglas {','.join(reglas)}; "

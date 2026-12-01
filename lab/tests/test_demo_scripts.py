@@ -96,3 +96,43 @@ def test_la_inundacion_tiene_limites_fijos(tmp_path):
     assert codigo == 0
     assert "tope 300" in salida and "timeout 35" in salida and "sleep 0.1" in salida
     assert "http://10.10.0.11/" in salida and "--max-redirs 0" in salida
+
+
+def test_el_reinicio_en_dry_run_no_ejecuta_nada(tmp_path):
+    codigo, salida, llamadas = correr(tmp_path, "reiniciar-demo.ps1", "-DryRun",
+                                      estado="sara|true|sara_default=172.18.0.2;")
+    assert codigo == 0, salida
+    assert all(c.startswith("inspect") for c in llamadas)
+
+
+@pytest.mark.parametrize("valor", ["sara", "si", "SARA_DEMO", "sara_demo2", "''"])
+def test_el_reinicio_sin_la_confirmacion_exacta_no_toca_nada(tmp_path, valor):
+    codigo, salida, llamadas = correr(tmp_path, "reiniciar-demo.ps1", "-Confirmar", valor,
+                                      estado="sara|true|sara_default=172.18.0.2;")
+    assert codigo != 0, salida
+    assert all(c.startswith("inspect") for c in llamadas)
+
+
+def test_el_reinicio_se_niega_si_el_postgres_es_de_otro_proyecto(tmp_path):
+    codigo, _, llamadas = correr(tmp_path, "reiniciar-demo.ps1", "-Confirmar", "sara_demo",
+                                 estado="otro|true|otro_default=172.18.0.2;")
+    assert codigo != 0 and all(c.startswith("inspect") for c in llamadas)
+
+
+def test_los_scripts_de_la_base_solo_admiten_postgres_o_sara_demo(tmp_path):
+    orden = (f". '{DEMO / '_comun.ps1'}'; . '{DEMO / '_base_demo.ps1'}'; "
+             "function global:docker { throw 'no debe llamarse' }; "
+             "Invoke-PsqlDemo -Base sara -Sql 'SELECT 1'")
+    r = subprocess.run([PWSH, "-NoProfile", "-NonInteractive", "-Command", orden],
+                       capture_output=True, timeout=60)
+    salida = (r.stdout + r.stderr).decode("utf-8", "replace")
+    assert r.returncode != 0 and "ValidateSet" in salida and "no debe llamarse" not in salida
+
+
+def test_ningun_script_de_la_demo_lee_env():
+    for script in DEMO.glob("*.ps1"):
+        texto = script.read_text(encoding="utf-8")
+        assert not any(p in texto for p in ("Get-Content .env", "ReadAllText('.env",
+                                            "Get-Content $env", "POSTGRES_PASSWORD",
+                                            "API_KEY_SARA=")), script.name
+

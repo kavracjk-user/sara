@@ -53,5 +53,55 @@ services:
     ports:
       - "127.0.0.1:8000:8000"   # solo accesible desde este equipo
 
+  # ---- DEMOSTRACIÓN (perfil «demo», ver docs/demo.md) ----
+  # Segunda API e ingesta sobre la base sara_demo, con su propia imagen: arrancarlas o
+  # reconstruirlas no toca la API de evaluación.
+  #   pwsh lab/demo/ejecutar-demo.ps1
+  api-demo:
+    build: ./backend
+    image: sara-demo
+    profiles: ["demo"]
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment: &entorno-demo
+      SARA_ENTORNO: demo            # fuerza la base sara_demo, diga lo que diga POSTGRES_DB
+      SARA_CATALOGO_DEMO: "1"
+      # La misma clave que la API de evaluación, salvo que se defina una propia.
+      API_KEY_SARA: ${API_KEY_SARA_DEMO:-${API_KEY_SARA:-}}
+      SARA_CORS_ORIGEN: ${SARA_CORS_ORIGEN:-http://localhost:5173}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: sara_demo
+      WAZUH_INDEXER_URL: https://host.docker.internal:9200
+      WAZUH_INDEXER_USER: ${WAZUH_INDEXER_USER}
+      WAZUH_INDEXER_PASS: ${WAZUH_INDEXER_PASS}
+      WAZUH_INDEXER_TLS_NOMBRE: ${WAZUH_INDEXER_TLS_NOMBRE:-wazuh.indexer}
+      WAZUH_CA_CERT: /certs/root-ca.pem
+      PREFECT_LOGGING_LEVEL: WARNING
+    volumes:
+      - ./lab/wazuh/config/wazuh_indexer_ssl_certs/root-ca.pem:/certs/root-ca.pem:ro
+    ports:
+      - "127.0.0.1:8001:8000"       # solo accesible desde este equipo
+
+  ingesta-demo:
+    image: sara-demo
+    build: ./backend
+    profiles: ["demo"]
+    restart: "no"                   # reiniciar sola saltaría alertas (--desde-ahora)
+    init: true                      # recoge subprocesos: no quedan huérfanos
+    stop_grace_period: 60s          # al detenerla, termina el ciclo en curso
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment: *entorno-demo
+    volumes:
+      - ./lab/wazuh/config/wazuh_indexer_ssl_certs/root-ca.pem:/certs/root-ca.pem:ro
+    command: ["python", "-m", "sara.interfaces.ingesta", "--bucle", "--cada",
+              "${SARA_DEMO_CADA:-5}", "--desde-ahora"]
+
 volumes:
   sara_pgdata:
