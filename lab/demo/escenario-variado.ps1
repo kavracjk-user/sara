@@ -7,7 +7,7 @@
 #   d) la inundación web contra srv-web (escenario-web.ps1)        -> regla 100101
 # Para que no se «corroboren» entre sí, cada una va en un activo distinto y con una IP de
 # origen distinta. Aun así, SARA cuenta como relacionada cualquier alerta del mismo activo
-# o IP en ±1 h: si repites antes de una hora, las prioridades pueden subir un nivel.
+# o IP dentro de la ventana (±2 min en la demo): si repites antes, pueden subir un nivel.
 # a) y c) son líneas SINTÉTICAS en el registro (no hay conexiones). Las IP de origen son de
 # documentación (RFC 5737). b) hace «touch»: el contenido del archivo no cambia.
 #

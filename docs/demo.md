@@ -18,7 +18,8 @@ SARA no bloquea ni aísla nada (RNF-01); la decisión es del analista (RNF-06).
   no arrancan. Con el interruptor apagado, una alerta 100101 queda «Información
   insuficiente».
 - **Lo que no está separado:** el índice de Wazuh. Las alertas de la demo quedan ahí y
-  SARA busca relacionadas por IP o activo en ±1 h. **No hagas la demo en la hora anterior
+  la evaluación busca relacionadas por IP o activo en ±1 h (la demo, en ±2 min).
+  **No hagas la demo en la hora anterior
   ni durante una investigación de la evaluación** sobre `srv-web` o `srv-bd`.
 - La regla local vive en el manager y la usa todo el laboratorio; no genera nada sin
   tráfico web hacia `srv-web`.
@@ -78,71 +79,65 @@ $env:VITE_API_URL="http://127.0.0.1:8001"; npm --prefix frontend run dev
 
 Para volver a la API de evaluación: `Remove-Item Env:VITE_API_URL` y reinicia el servidor.
 
-## Orden recomendado
+## Ventana de relacionadas en la demo: 2 minutos
 
-**Primero el escenario variado, con el laboratorio tranquilo.** SARA cuenta como
-relacionada cualquier alerta del mismo activo o de la misma IP de origen en ±1 h, y eso
-sube un nivel. Si en la hora anterior hubo actividad (un ensayo cuenta), las prioridades
-saldrán más altas.
+La API y la ingesta de demo usan `SARA_VENTANA_RELACIONADAS=2m` (la evaluación sigue en
+**1 h**; ver `backend/README.md`). Dos alertas del mismo activo o de la misma IP de origen
+separadas más de 2 minutos ya no se cuentan como relacionadas. Con ±1 h, **22 de 29**
+casos de la demo salían en Alta (conteo del autor sobre la base anterior). Es un ajuste
+para que la demostración muestre prioridades distintas, **no una definición validada**.
+
+## Orden recomendado: demostración completa
+
+`pwsh lab/demo/demo-completa.ps1` lanza cinco pasos con **150 s** entre ellos y una cuenta
+regresiva. Dura unos **10,5 minutos** (medido). Comprueba todos los objetivos antes de
+empezar y admite `-DryRun` y `-Espera 130..600`.
 
 | # | Haz | Di / muestra |
 |---|---|---|
-| 0 | **Al menos 1 h antes, deja de ensayar.** Luego `ejecutar-demo.ps1`, `reiniciar-demo.ps1`, interfaz abierta y sesión iniciada. En otra terminal: `docker compose --profile demo logs -f ingesta-demo` | La ingesta está lista unos 16 s después de arrancar |
-| 1 | Muestra la lista vacía | Todo es sintético y ocurre dentro del laboratorio |
-| 2 | `pwsh lab/demo/escenario-variado.ps1` (≈ 25 s) | Cuatro alertas en cuatro activos |
-| 3 | Con «En vivo» activado desde antes del paso 2, deja que lleguen. Ordena por «Pendientes y prioridad» | Alta/Media, Baja e Información insuficiente a la vez |
-| 4 | Abre el de «Información insuficiente» (`pc-nuevo`) | Falta de datos no es riesgo bajo |
-| 5 | Abre el caso web y registra una decisión con justificación | Motivos, evidencia con procedencia; decide el analista |
-| 6 | Si hay tiempo: `escenario-ssh.ps1` (2 casos) o `escenario-archivos.ps1` (3 casos) | SSH son líneas de registro sintéticas, no conexiones |
+| 0 | Antes: `ejecutar-demo.ps1`, `reiniciar-demo.ps1`, interfaz con sesión iniciada y **«En vivo»** activado. Al menos **3 minutos sin lanzar nada** | La ingesta está lista unos 16 s después de arrancar |
+| 1 | `pwsh lab/demo/demo-completa.ps1` | Cada paso va en un activo y con una IP de origen distintos |
+| 2 | a) un fallo de SSH en `pc-lab-01` | Baja: alerta de nivel bajo en un activo de importancia baja |
+| 3 | b) cambio de archivo en `pc-analista` | Media |
+| 4 | c) alerta de red en `pc-nuevo` | Información insuficiente: falta de datos no es riesgo bajo |
+| 5 | d) inundación web sobre `srv-web`. Abre el caso y registra una decisión | Media: motivos y evidencia; decide el analista |
+| 6 | e) ataque SSH sobre `srv-bd` | Dos casos en Alta; en el 5763, las alertas del mismo ataque lo suben |
 
-## Resultado por escenario
+Durante las esperas hay tiempo para explicar cada expediente.
 
-### Variado (medido en el laboratorio el 2026-12-01, 04:09 UTC)
+**No lances ningún otro escenario mientras corre.** Pasó en la primera medición: otra
+ejecución a mitad de camino (a las 04:42 UTC; no se sabe quién la lanzó) hizo que el paso
+d **no generara alerta**, porque la regla 100101 acababa de saltar y se silencia 60 s
+(`ignore=60`). Esa corrida se descartó y se repitió.
 
-| Alerta | Activo (importancia) | Regla, nivel | Relacionadas | Prioridad sugerida (medida) | Caso a los |
+Para algo más corto: `escenario-variado.ps1` (≈ 25 s, pasos seguidos; son activos e IP
+distintos, así que tampoco se relacionan entre sí si no hubo nada en los 2 min previos).
+
+## Prioridades y tiempos medidos (ventana de 2 min)
+
+Medido el 2026-12-01 de 04:46 a 04:57 UTC en el laboratorio, con `demo-completa.ps1`,
+ingesta cada 5 s y `sara_demo`. Se comprobó en el índice que en ese intervalo solo hubo
+las alertas de la demo. **Una sola corrida limpia.** «Caso» = segundos desde que empezó el
+paso hasta que el caso quedó guardado.
+
+| Paso | Regla, nivel → nivel de alerta | Activo (importancia) | Relacionadas | Prioridad sugerida | Caso |
 |---|---|---|---|---|---|
-| a) un fallo de SSH (línea sintética) | `pc-lab-01` (Baja) | 5760, 5 → Bajo | 0 | **Baja** | 16,9 s |
-| b) `touch` de un archivo vigilado | `pc-analista` (Media) | 550, 7 → Medio | 0 | **Media** | 16,9 s |
-| c) alerta de red (línea sintética) | `pc-nuevo` (fuera del catálogo) | 86601, 3 → Bajo | 0 | **Información insuficiente** | 20,0 s |
-| d) inundación web | `srv-web` (Alta) | 100101, 10 → Medio | 39 | **Alta** | 29,9 s |
+| a | 5760, 5 → Bajo | `pc-lab-01` (Baja) | 0 | **Baja** | 10,6 s |
+| b | 550, 7 → Medio | `pc-analista` (Media) | 0 | **Media** | 16,4 s |
+| c | 86601, 3 → Bajo | `pc-nuevo` (no catalogado) | 0 | **Información insuficiente** | 11,7 s |
+| d | 100101, 10 → Medio | `srv-web` (Alta) | 0 | **Media** | 27,7 s |
+| e | 5763, 10 → Medio | `srv-bd` (Alta) | 10 | **Alta** | 13,4 s |
+| e | 40112, 12 → Alto | `srv-bd` (Alta) | 10 | **Alta** | 13,6 s |
 
-- **a, b y c** salieron sin relacionadas: esos tres activos no tenían alertas en la hora
-  anterior. Umbrales usados: 7 (Medio) y 12 (Alto), todavía propuesta.
-- **d salió Alta y no Media** por las relacionadas: la matriz da Media (nivel Medio ×
-  activo Alta) y 39 alertas la suben un nivel. Había alertas previas en `srv-web`, y
-  además la inundación salió de `pc-lab-01`, la misma IP que usa el ataque SSH, así que
-  contaban las de `srv-bd`. **Después de esa medición** el variado se cambió para que la
-  inundación salga de `pc-analista`. Que sin relacionadas salga **Media** está
-  comprobado con una alerta real en una prueba (`test_catalogo_demo.py`), **no en vivo
-  en el laboratorio**: `srv-web` no estuvo una hora sin actividad durante esta fase.
-- Ninguna de las cuatro alertas es relacionada de otra: cada una va en un activo y con
-  una IP de origen distinta (a: 192.0.2.101; c: 192.0.2.103; d: `pc-analista`).
-- **Si repites antes de una hora, subirán:** cada activo tendrá ya la alerta anterior
-  (una Baja pasaría a Media y una Media a Alta). «Información insuficiente» no cambia.
+Las seis coinciden con lo previsto a partir de la Tabla 3.5 y los umbrales 7 y 12 (propuesta):
 
-### Variado repetido y en pantalla (extremo a extremo, 04:18 UTC)
-
-Segunda corrida, 8 minutos después, con la ingesta en bucle, una instancia temporal de la
-API de demo (misma imagen y base, clave de prueba) y la interfaz en un navegador con «En
-vivo» cada 3 s. **Los cuatro casos aparecieron sin tocar la página.** Segundos desde que
-se lanzó el escenario:
-
-| Alerta | Prioridad (repetido) | Relacionadas | Caso en la base | Pintado en pantalla |
-|---|---|---|---|---|
-| a) 5760 | **Media** (antes Baja) | 1 | 9,1 | 11,3 |
-| b) 550 | **Alta** (antes Media) | 1 | 9,9 | 11,3 |
-| c) 86601 | **Información insuficiente** | 1 | 15,2 | 18,9 |
-| d) 100101 (origen `pc-analista`) | **Alta** | 8 (actividad previa de `srv-web`) | 30,2 | 34,4 |
-
-Es lo previsto al repetir antes de una hora. Es **una sola medición**.
-
-### Los demás escenarios
-
-| Escenario | Casos | Observado |
-|---|---|---|
-| SSH | **2** (5763 y 40112): las nueve 5760 de `srv-bd` se omiten | Alta los dos (57 relacionadas). Medido: 11,1 s hasta los dos casos |
-| Archivos | 3 (554, 550, 553) | En la corrida de la fase anterior, los tres Alta |
-| Web suelto | 1 | Alta en las corridas anteriores, con relacionadas |
+- **a a d** salen directamente de la matriz: ninguna tuvo relacionadas.
+- **5763 sube de Media a Alta** por 10 relacionadas **del propio ataque**: las nueve 5760
+  (la demo no las convierte en casos, pero siguen en el índice) y la 40112, todas en el
+  mismo segundo. Ninguna ventana razonable las separa; es la correlación de un ataque.
+- **40112 es Alta por la matriz** (Alto × Alta); las relacionadas no la cambian.
+- En d, las 60 peticiones hacen falta para que salte la regla: la alerta salió 8,8 s
+  después de empezar el paso.
 
 ### Reglas omitidas en la demo
 
@@ -171,9 +166,9 @@ llegadas rotuladas como ficticias (la primera, a unos 9 s de activar «En vivo»
 
 **Qué esperar en pantalla:**
 
-- **Con actividad reciente, casi todo sube.** Los motivos del caso lo dicen. Reiniciar la
-  demo vacía la base, **no el índice**: las alertas anteriores siguen contando durante
-  una hora.
+- **Si repites un paso antes de 2 minutos, sube un nivel.** Reiniciar la demo vacía la
+  base, **no el índice**. Al arrancar o reconectar, los agentes generan alertas propias
+  (503, 506) que también cuentan.
 - Con muchas relacionadas, el motivo dice como mucho 50 (la lista guardada se corta en
   50) aunque el total sea mayor.
 - El caso web se ve como «Actividad web»; no tiene «En palabras simples» (su regla no
@@ -202,6 +197,14 @@ docker compose --profile demo stop api-demo ingesta-demo
 | `alerta_saltada` | Falló 3 veces; queda en la tabla `ingesta_fallo` de `sara_demo` |
 | El escenario web falla antes de empezar | Falta `web-demo` (si se recreó `srv-web`, recrea ambos) |
 | La interfaz dice que no hay respuesta | ¿`VITE_API_URL` apunta a 8001 y el puerto de la interfaz es 5173? |
+
+## Mediciones anteriores (con la ventana de 1 h)
+
+De fases anteriores; sirven como referencia de tiempos, no de prioridades. Con ±1 h, el
+variado dio Baja, Media, Información insuficiente y **Alta** (39 relacionadas) en la
+primera corrida, y Media, Alta, Información insuficiente y Alta al repetirlo 8 min
+después. En esa segunda corrida, con «En vivo» y una API temporal, los cuatro casos
+aparecieron en pantalla sin tocar la página (11,3 a 34,4 s desde el lanzamiento).
 
 ## Tiempos medidos
 
@@ -250,8 +253,9 @@ sus dos casos a los 11,1 s (una medición).
 
 - La interfaz contra la API de demo del puerto 8001 con tu clave. Lo medido «en
   pantalla» usó una instancia temporal de esa API en el 8002 con una clave de prueba.
-- El variado nuevo (inundación desde `pc-analista`) con el laboratorio tranquilo: falta
-  ver en vivo que d) salga Media.
+- `demo-completa.ps1` mirándola en el navegador: sus prioridades se leyeron de
+  `sara_demo`. La interfaz con «En vivo» se probó en la fase anterior, no en esta.
+- La ventana de 2 min más de una vez en una corrida limpia.
 - Ocultar de verdad la pestaña en un navegador (la pausa está probada en Vitest).
 - Ctrl+C en una consola interactiva. Probado: `docker compose stop` (SIGTERM; termina el
   ciclo y sale con código 0) y, en pruebas unitarias, el manejo de las señales.
@@ -262,3 +266,19 @@ sus dos casos a los 11,1 s (una medición).
 - Varias horas seguidas de ingesta en bucle.
 - Una alerta indexada con retraso y con una marca anterior a la última leída se
   perdería; no se observó, pero no se descarta.
+
+## Decisiones abiertas
+
+Sin implementar. Las toma el autor (con el tutor) **antes** del piloto, y no se ajustan
+después de ver resultados.
+
+1. **Qué es una alerta relacionada.** Hoy: cualquier otra alerta con la misma IP de origen
+   **o** el mismo activo, sin mirar la regla, el nivel ni si es parte del mismo ataque. Una
+   sola basta para subir un nivel. Alternativas a valorar: exigir IP y activo, el mismo
+   tipo de actividad, un nivel mínimo, excluir las alertas del propio agente (503, 506) o
+   exigir más de una.
+2. **La ventana de la evaluación.** Hoy ±1 h, elegida por el código; el perfil deja la
+   «[ventana definida]» pendiente. La demo usa 2 min solo para mostrar prioridades
+   distintas. Falta decidir también si debe mirar solo hacia atrás.
+3. **Registro.** Anotar la definición elegida y su motivo en el perfil.
+
