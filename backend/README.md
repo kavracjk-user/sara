@@ -146,6 +146,9 @@ docker compose --profile api up -d --build api
 - API de demo: servicio `api-demo` del Compose raíz (perfil `demo`, imagen `sara-demo`,
   `127.0.0.1:8001`), con la misma clave `X-API-Key` (o `API_KEY_SARA_DEMO`), el mismo
   CORS y la misma validación del certificado. El contrato de la API no cambió.
+- `SARA_DEMO_OMITIR_REGLAS` (solo con el catálogo de demo activo): alertas que la ingesta
+  cuenta como omitidas y no convierte en casos (`5760` o `5760@001+002`). Fuera de la
+  demo no tiene efecto.
 - `python -m sara.interfaces.reiniciar_demo` vacía `sara_demo` (destructivo): exige
   `SARA_ENTORNO=demo`, confirmación, y comprueba el nombre de la base en Python y en SQL.
 
@@ -166,6 +169,8 @@ docker compose --profile api up -d --build api
   con miles de alertas por lote. Una alerta que apareciera en el índice con una marca
   anterior a la ya leída se perdería (no observado).
 - La interfaz contra la API de demo en un navegador con una clave real.
+- **Trabajo futuro, no implementado: agrupación.** SARA abre un caso por alerta, así
+  que un solo ataque produce varios casos (el SSH de la demo, 11 sin omitir reglas).
 - Migraciones: probadas sobre bases temporales (nueva frente a migrada desde la fase 4),
   sin datos reales de un piloto. No hay herramienta de migraciones: se aplican a mano en
   orden.

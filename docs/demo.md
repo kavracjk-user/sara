@@ -78,17 +78,72 @@ $env:VITE_API_URL="http://127.0.0.1:8001"; npm --prefix frontend run dev
 
 Para volver a la API de evaluación: `Remove-Item Env:VITE_API_URL` y reinicia el servidor.
 
-## Guion de la demostración
+## Orden recomendado
+
+**Primero el escenario variado, con el laboratorio tranquilo.** SARA cuenta como
+relacionada cualquier alerta del mismo activo o de la misma IP de origen en ±1 h, y eso
+sube un nivel. Si en la hora anterior hubo actividad (un ensayo cuenta), las prioridades
+saldrán más altas.
 
 | # | Haz | Di / muestra |
 |---|---|---|
-| 0 | Al menos 5 min antes: `ejecutar-demo.ps1`, `reiniciar-demo.ps1`, interfaz abierta y sesión iniciada. En otra terminal: `docker compose --profile demo logs -f ingesta-demo` | La ingesta está lista unos 16 s después de arrancar |
+| 0 | **Al menos 1 h antes, deja de ensayar.** Luego `ejecutar-demo.ps1`, `reiniciar-demo.ps1`, interfaz abierta y sesión iniciada. En otra terminal: `docker compose --profile demo logs -f ingesta-demo` | La ingesta está lista unos 16 s después de arrancar |
 | 1 | Muestra la lista vacía | Todo es sintético y ocurre dentro del laboratorio |
-| 2 | `pwsh lab/demo/escenario-web.ps1` | Peticiones reales y acotadas entre dos contenedores |
-| 3 | Espera unos 20 s y refresca la lista (ver abajo) | Aparece el caso `actividad_web` con su prioridad |
-| 4 | Abre el caso | Motivos, evidencia con procedencia y hora, relacionadas, 5 diligencias |
-| 5 | Registra una decisión con justificación | SARA sugiere; decide el analista |
-| 6 | Si hay tiempo: `pwsh lab/demo/escenario-archivos.ps1` (≈ 25 s) o `escenario-ssh.ps1` (≈ 30 s) | SSH: son líneas de registro sintéticas, no conexiones |
+| 2 | `pwsh lab/demo/escenario-variado.ps1` (≈ 25 s) | Cuatro alertas en cuatro activos |
+| 3 | Ordena por «Pendientes y prioridad» | Alta/Media, Baja e Información insuficiente a la vez |
+| 4 | Abre el de «Información insuficiente» (`pc-nuevo`) | Falta de datos no es riesgo bajo |
+| 5 | Abre el caso web y registra una decisión con justificación | Motivos, evidencia con procedencia; decide el analista |
+| 6 | Si hay tiempo: `escenario-ssh.ps1` (2 casos) o `escenario-archivos.ps1` (3 casos) | SSH son líneas de registro sintéticas, no conexiones |
+
+## Resultado por escenario
+
+### Variado (medido en el laboratorio el 2026-12-01, 04:09 UTC)
+
+| Alerta | Activo (importancia) | Regla, nivel | Relacionadas | Prioridad sugerida (medida) | Caso a los |
+|---|---|---|---|---|---|
+| a) un fallo de SSH (línea sintética) | `pc-lab-01` (Baja) | 5760, 5 → Bajo | 0 | **Baja** | 16,9 s |
+| b) `touch` de un archivo vigilado | `pc-analista` (Media) | 550, 7 → Medio | 0 | **Media** | 16,9 s |
+| c) alerta de red (línea sintética) | `pc-nuevo` (fuera del catálogo) | 86601, 3 → Bajo | 0 | **Información insuficiente** | 20,0 s |
+| d) inundación web | `srv-web` (Alta) | 100101, 10 → Medio | 39 | **Alta** | 29,9 s |
+
+- **a, b y c** salieron sin relacionadas: esos tres activos no tenían alertas en la hora
+  anterior. Umbrales usados: 7 (Medio) y 12 (Alto), todavía propuesta.
+- **d salió Alta y no Media** por las relacionadas: la matriz da Media (nivel Medio ×
+  activo Alta) y 39 alertas la suben un nivel. Había alertas previas en `srv-web`, y
+  además la inundación salió de `pc-lab-01`, la misma IP que usa el ataque SSH, así que
+  contaban las de `srv-bd`. **Después de esa medición** el variado se cambió para que la
+  inundación salga de `pc-analista`. Que sin relacionadas salga **Media** está
+  comprobado con una alerta real en una prueba (`test_catalogo_demo.py`), **no en vivo
+  en el laboratorio**: `srv-web` no estuvo una hora sin actividad durante esta fase.
+- Ninguna de las cuatro alertas es relacionada de otra: cada una va en un activo y con
+  una IP de origen distinta (a: 192.0.2.101; c: 192.0.2.103; d: `pc-analista`).
+- **Si repites antes de una hora, subirán:** cada activo tendrá ya la alerta anterior
+  (una Baja pasaría a Media y una Media a Alta). «Información insuficiente» no cambia.
+
+### Los demás escenarios
+
+| Escenario | Casos | Observado |
+|---|---|---|
+| SSH | **2** (5763 y 40112): las nueve 5760 de `srv-bd` se omiten | Alta los dos (57 relacionadas). Medido: 11,1 s hasta los dos casos |
+| Archivos | 3 (554, 550, 553) | En la corrida de la fase anterior, los tres Alta |
+| Web suelto | 1 | Alta en las corridas anteriores, con relacionadas |
+
+### Reglas omitidas en la demo
+
+`SARA_DEMO_OMITIR_REGLAS` (solo con `SARA_ENTORNO=demo` y el catálogo de demo; fuera de
+ahí no tiene ningún efecto): `5760` omite la regla en todos los agentes;
+`5760@001+002`, solo en esos. La orquestación usa por defecto **`5760@001+002`** (los
+objetivos del ataque SSH). No se omite en todos los agentes porque el escenario variado
+necesita el fallo único de `pc-lab-01`. `ejecutar-demo.ps1 -Omitir ''` no omite nada;
+`reiniciar-demo.ps1` vuelve al valor por defecto. Las alertas omitidas no crean caso,
+pero siguen en el índice y cuentan como relacionadas.
+
+## Limitación: un ataque produce varios casos
+
+SARA abre **un caso por alerta**: no agrupa las alertas de un mismo ataque. El SSH
+genera 11 alertas (11 casos sin la omisión) y el cambio de archivos, 3. Omitir reglas es
+un recurso de la demostración, no una solución. **Trabajo futuro, no implementado:**
+agrupar en un caso las alertas relacionadas de una misma actividad.
 
 **Cómo refrescar la lista:** la interfaz **no se actualiza sola**. Pulsa una pestaña de
 prioridad (p. ej. «Alta») y vuelve a «Todas». **No recargues la página:** la clave vive
@@ -96,11 +151,11 @@ solo en memoria y tendrías que volver a entrar.
 
 **Qué esperar en pantalla:**
 
-- **Casi todo saldrá en «Alta».** `srv-web` y `srv-bd` son de importancia Alta y, tras
-  cualquier actividad en la hora anterior, hay alertas relacionadas que suben un nivel.
-  Así lo dicen los motivos del caso. Es la Tabla 3.5 sin cambios. Reiniciar la demo vacía
-  la base, no el índice, así que las relacionadas siguen contando.
-- El escenario SSH crea **11 casos** (nueve 5760, un 5763 y un 40112).
+- **Con actividad reciente, casi todo sube.** Los motivos del caso lo dicen. Reiniciar la
+  demo vacía la base, **no el índice**: las alertas anteriores siguen contando durante
+  una hora.
+- Con muchas relacionadas, el motivo dice como mucho 50 (la lista guardada se corta en
+  50) aunque el total sea mayor.
 - El tipo del caso web se ve como `actividad_web`: la interfaz no tiene un nombre
   legible para él (no se modificó el frontend en esta fase) ni «En palabras simples».
 
@@ -138,7 +193,7 @@ son un promedio ni una garantía.** Segundos desde que se lanza el escenario:
 
 | Escenario | Alerta visible en el índice | Caso en SARA con prioridad |
 |---|---|---|
-| A. SSH (11 alertas) | 15,3–15,5 | primero 18,8; último (40112) **29,8** |
+| A. SSH (11 alertas, sin omitir) | 15,3–15,5 | primero 18,8; último (40112) **29,8** |
 | B. Archivos: 554 / 550 / 553 | 10,0 / 15,2 / 20,5 | 14,7 / 20,0 / 25,3 |
 | C. Web, 1.ª | 19,8 | 20,0 |
 | C. Web, 2.ª (base recién reiniciada) | 14,6 | 19,4 |
@@ -168,7 +223,8 @@ corrida sin ingesta vio un 553 en el índice a los 29,8 s. **Propuestas, no apli
    (`SARA_REGLAS_INGESTA`): quedarían 2 casos en vez de 11 y el 40112 no esperaría cola.
    Cambia lo que se ve, así que es decisión del autor.
 
-Para la defensa, el escenario web es el más claro: un solo caso, a unos 20 s.
+Estas tablas son de la fase anterior, sin reglas omitidas. Con la omisión, el SSH dio
+sus dos casos a los 11,1 s (una medición).
 
 ## No probado
 
