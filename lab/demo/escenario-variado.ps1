@@ -11,10 +11,12 @@
 # a) y c) son líneas SINTÉTICAS en el registro (no hay conexiones). Las IP de origen son de
 # documentación (RFC 5737). b) hace «touch»: el contenido del archivo no cambia.
 #
-#   pwsh lab/demo/escenario-variado.ps1 [-SinWeb] [-DryRun]
+#   pwsh lab/demo/escenario-variado.ps1 [-SinWeb] [-Paso a|b|c] [-DryRun]
+# -Paso lanza una sola de las tres primeras (lo usa demo-completa.ps1).
 [CmdletBinding(PositionalBinding = $false)]
 param(
     [switch]$SinWeb,
+    [ValidateSet('a', 'b', 'c')][string]$Paso,
     [switch]$DryRun,
     [Parameter(ValueFromRemainingArguments)]$Resto
 )
@@ -29,6 +31,7 @@ $IP_RED = '192.0.2.103'
 # las alertas SSH de otros activos contaban como relacionadas por compartir la IP.
 $ORIGEN_WEB = 'pc-analista'
 
+if ($Paso) { $SinWeb = $true }
 $ipA = Assert-ObjetivoLab -Servicio 'pc-lab-01' -Permitidos 'pc-lab-01'
 $ipB = Assert-ObjetivoLab -Servicio 'pc-analista' -Permitidos 'pc-analista'
 $ipC = Assert-ObjetivoLab -Servicio 'pc-nuevo' -Permitidos 'pc-nuevo'
@@ -54,10 +57,16 @@ $pasos = @(
        Servicio = 'pc-nuevo'; Script = 'cat >> /var/log/lab/eve.json'; Entrada = "$lineaRed`n" }
 )
 
+if ($Paso) {
+    $pasos = @($pasos | Where-Object { $_.Que.StartsWith("$Paso)") })
+    $PAUSA_S = 0
+}
+
 $duracion = 3 * $PAUSA_S + $(if ($SinWeb) { 0 } else { 16 })
-Write-Output "ESCENARIO VARIADO: 3 alertas sueltas$(if (-not $SinWeb) { ' y la inundación web' }). Dura unos $duracion s."
-Write-Output "  Reglas esperadas: 5760, 550, 86601$(if (-not $SinWeb) { ' y 100101' }). La prioridad la sugiere SARA."
-Write-Output "  Repetirlo antes de 1 h puede subir prioridades (alertas relacionadas)."
+if ($Paso) { Write-Output "ESCENARIO VARIADO, solo el paso $Paso." }
+else { Write-Output "ESCENARIO VARIADO: 3 alertas sueltas$(if (-not $SinWeb) { ' y la inundación web' }). Dura unos $duracion s." }
+Write-Output "  Reglas esperadas: $(if ($Paso) { @{a='5760';b='550';c='86601'}[$Paso] } else { '5760, 550, 86601' })$(if (-not $SinWeb) { ' y 100101' }). La prioridad la sugiere SARA."
+Write-Output "  Repetirlo dentro de la ventana de relacionadas puede subir prioridades."
 if ($DryRun) {
     foreach ($p in $pasos) {
         Write-Output "[dry-run] $($p.Que)"

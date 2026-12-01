@@ -1,8 +1,10 @@
 """Los escenarios de la demostración se niegan a actuar fuera del laboratorio y en
 «dry-run» no ejecutan nada. «docker» se sustituye por una función falsa: sin Docker."""
 import os
+import re
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
@@ -154,4 +156,56 @@ def test_el_variado_sin_web_no_toca_srv_web(tmp_path):
     codigo, salida, llamadas = correr(tmp_path, "escenario-variado.ps1", "-SinWeb", "-DryRun")
     assert codigo == 0 and "100101" not in salida
     assert not any("srv-web" in c for c in llamadas)
+
+
+@pytest.mark.parametrize("paso,regla,otros", [
+    ("a", "5760", ("touch", "eve.json")), ("b", "550", ("auth.log", "eve.json")),
+    ("c", "86601", ("auth.log", "touch")),
+])
+def test_el_variado_puede_lanzar_un_solo_paso(tmp_path, paso, regla, otros):
+    codigo, salida, llamadas = correr(tmp_path, "escenario-variado.ps1", "-Paso", paso, "-DryRun")
+    assert codigo == 0, salida
+    assert f"Reglas esperadas: {regla}." in salida and "100101" not in salida
+    assert salida.count("[dry-run]") == 1 and not any(o in salida for o in otros)
+    assert all(c.startswith(("inspect", "network inspect")) for c in llamadas)
+
+
+def test_la_demo_completa_en_dry_run_ordena_los_pasos_y_no_ejecuta_ni_espera(tmp_path):
+    inicio = time.monotonic()
+    codigo, salida, llamadas = correr(tmp_path, "demo-completa.ps1", "--dry-run")
+    assert codigo == 0, salida
+    assert time.monotonic() - inicio < 90                       # sin las esperas
+    marcas = ["PASO 1/5: a)", "PASO 2/5: b)", "PASO 3/5: c)", "PASO 4/5: d)", "PASO 5/5: e)"]
+    posiciones = [salida.index(m) for m in marcas]
+    assert posiciones == sorted(posiciones)
+    assert salida.count("Espera de 150 s (cuenta regresiva)") == 4
+    assert all(c.startswith(("inspect", "network inspect")) for c in llamadas)
+    # Orígenes distintos para web y SSH, y ninguno reutiliza las IP de documentación.
+    assert "de pc-analista (10.10.0.13) a http://10.10.0.11/" in salida
+    assert "from 10.10.0.14 port" in salida
+
+
+@pytest.mark.parametrize("args", [["-Espera", "120"], ["-Espera", "0"], ["-Espera", "601"],
+                                  ["otro-host"]])
+def test_la_demo_completa_no_admite_esperas_dentro_de_la_ventana(tmp_path, args):
+    rechazado(*correr(tmp_path, "demo-completa.ps1", *args))
+
+
+@pytest.mark.parametrize("caso", [
+    {"estado": f"otro-proyecto|true|{RED}={{ip}};"}, {"subred": "192.168.1.0/24"},
+    {"ips": IP | {"srv-bd": "192.168.1.9"}},
+])
+def test_la_demo_completa_comprueba_todo_antes_de_lanzar_nada(tmp_path, caso):
+    codigo, salida, llamadas = correr(tmp_path, "demo-completa.ps1", **caso)
+    rechazado(codigo, salida, llamadas)
+    assert "PASO 1" not in salida
+
+
+def test_la_espera_minima_supera_la_ventana_de_la_demo():
+    script = (DEMO / "demo-completa.ps1").read_text(encoding="utf-8")
+    compose = (DEMO.parents[1] / "docker-compose.yml").read_text(encoding="utf-8")
+    minutos = int(re.search(r'SARA_VENTANA_RELACIONADAS: "(\d+)m"', compose).group(1))
+    ventana = int(re.search(r"\$VENTANA_DEMO_S = (\d+)", script).group(1))
+    minimo = int(re.search(r"ValidateRange\((\d+), 600\)", script).group(1))
+    assert ventana == minutos * 60 and minimo > ventana
 
