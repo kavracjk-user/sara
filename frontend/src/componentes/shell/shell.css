@@ -41,7 +41,7 @@
   background: var(--fondo); border-bottom: 1px solid var(--linea-fina);
 }
 .shell__velo { position: fixed; inset: 0; z-index: 14; background: rgb(0 0 0 / 0.55); }
-.menu--cajon { position: fixed; top: 0; left: 0; bottom: 0; width: min(18rem, 85vw); height: auto; }
+.menu--cajon { position: fixed; top: 0; left: 0; align-self: stretch; width: min(18rem, 85vw); height: 100vh; height: 100dvh; }
 
 @media screen and (pointer: coarse), screen and (max-width: 767px) {
   .menu__nav a, .menu__texto { min-height: max(2.75rem, 44px); }
