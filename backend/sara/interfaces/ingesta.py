@@ -186,6 +186,8 @@ def main(argv: Optional[list[str]] = None, env: Optional[Mapping[str, str]] = No
     instalar_parada(parar)
     print(f"Ingesta en bucle cada {args.cada} s; reglas {','.join(reglas)}; "
           f"{maximo} intentos antes de saltar una alerta. Ctrl+C para detener.", flush=True)
+    print(f"Ventana de relacionadas: ±{deps.fuente.ventana}.",  # type: ignore[attr-defined]
+          flush=True)
     if omitidas:
         print("Demostración: no se crean casos para " + ", ".join(
             f"{r} en {'todos los agentes' if a is None else 'los agentes ' + '+'.join(sorted(a))}"

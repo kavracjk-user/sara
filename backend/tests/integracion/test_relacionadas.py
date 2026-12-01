@@ -41,3 +41,13 @@ def test_relacionadas_por_ip_en_alertas_tipo_suricata(indexador):
     assert vista.ip_origen == doc["data"]["src_ip"]
     relacionadas = indexador.relacionadas(vista, ventana="1h", maximo=100)
     assert doc["_id"] not in relacionadas
+
+
+def test_la_ventana_estrecha_es_un_subconjunto_de_la_de_una_hora(indexador):
+    vista = normalizar(_una_alerta(indexador, "5763"))
+    hora = indexador.relacionadas(vista, ventana="1h", maximo=500)
+    dos = indexador.relacionadas(vista, ventana="2m", maximo=500)
+    un_segundo = indexador.relacionadas(vista, ventana="1s", maximo=500)
+    assert un_segundo.total <= dos.total <= hora.total and hora.total > 0
+    assert set(dos.ids) <= set(hora.ids)
+    assert indexador.ventana == "1h"      # sin la variable, el adaptador real usa 1 h

@@ -135,6 +135,28 @@ docker compose --profile api up -d --build api
   tutor]:** decidir si t0 debe ser la hora en que la alerta queda disponible para el
   analista (y cuál es esa hora). No se cambió el comportamiento.
 
+## Ventana de alertas relacionadas
+
+SARA cuenta como relacionada cualquier otra alerta que comparta **la IP de origen o el
+activo** con la investigada, en ± una ventana alrededor de su marca de tiempo
+(`adaptadores/wazuh/indexador.py`). Al menos una relacionada sube un nivel la sugerencia.
+
+- `SARA_VENTANA_RELACIONADAS`: entero con `s`, `m` (minutos) u `h`, hasta `24h`. Sin
+  definirla, **`1h`**. Un valor no válido impide arrancar la API y la ingesta, con un
+  mensaje que lo explica.
+- La evaluación usa el valor por defecto (el servicio `api` del Compose no la define). La
+  API y la ingesta de demostración usan `2m`.
+- **El valor de 1 h lo eligió el código. El perfil deja la «[ventana definida]» pendiente
+  de que la decida el autor.** Tampoco está decidido qué hace «relacionada» a una alerta
+  (hoy basta compartir IP de origen o activo, sin mirar el tipo de regla).
+- **Efecto observado con ±1 h:** casi todo caso sube a «Alta». En la base de la demo,
+  con los escenarios lanzados seguidos sobre los mismos equipos, **22 de 29** casos
+  salieron en Alta (conteo del autor; coincide con los primeros 29 casos de esa base, que
+  tenía 22 en Alta de 30). Es una observación de la demostración, no un resultado de la
+  evaluación.
+- **[PENDIENTE — autor]:** definición de alerta relacionada y ventana para la
+  evaluación; fijarlas antes del piloto y no ajustarlas después de ver resultados.
+
 ## Entorno de demostración (`docs/demo.md`)
 
 - `SARA_ENTORNO=demo` impone la base `sara_demo`, diga lo que diga `POSTGRES_DB`. Vacío o

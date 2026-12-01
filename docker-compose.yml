@@ -68,6 +68,8 @@ services:
     environment: &entorno-demo
       SARA_ENTORNO: demo            # fuerza la base sara_demo, diga lo que diga POSTGRES_DB
       SARA_CATALOGO_DEMO: "1"
+      # Relacionadas en ±2 min SOLO en la demo (la evaluación sigue en ±1 h).
+      SARA_VENTANA_RELACIONADAS: "2m"
       # Alertas que no se vuelven casos. Por defecto, los 5760 de srv-web y srv-bd (el
       # ataque SSH daría 9 casos casi iguales). Vacía = no omitir nada.
       SARA_DEMO_OMITIR_REGLAS: ${SARA_DEMO_OMITIR_REGLAS-5760@001+002}

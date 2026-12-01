@@ -7,6 +7,7 @@ Credenciales por variables de entorno, nunca en el código:
   WAZUH_CA_CERT       ruta al certificado de la CA del indexador (recomendado)
   WAZUH_INDEXER_TLS_NOMBRE  nombre del certificado si difiere del host de la URL
                       (laboratorio: wazuh.indexer; ver tls.py)
+  SARA_VENTANA_RELACIONADAS  ventana ± de las alertas relacionadas (por defecto 1h)
 
 Solo usa _search (POST de consulta). No hay ninguna llamada de escritura.
 """
@@ -15,6 +16,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import re
 import urllib.request
 from typing import Any, Optional
 
@@ -27,11 +29,34 @@ from sara.dominio.models import VistaComun
 INDICE = "wazuh-alerts-*"
 CAMPOS_IP_ORIGEN = MAPA_CAMPOS["ip_origen"]
 
+# Ventana ± de las relacionadas. El valor por defecto lo eligió el código: el perfil deja
+# la «[ventana definida]» pendiente (backend/README.md).
+VARIABLE_VENTANA = "SARA_VENTANA_RELACIONADAS"
+VENTANA_POR_DEFECTO = "1h"
+VENTANA_MAXIMA_S = 24 * 3600
+_SEGUNDOS = {"s": 1, "m": 60, "h": 3600}
+
+
+def ventana_valida(texto: Optional[str]) -> str:
+    """Vacía = la de siempre. Si no, un entero positivo con s, m (minutos) u h, hasta
+    24 h. Cualquier otra cosa es un error: no se adivina ni se sustituye."""
+    valor = (texto or "").strip()
+    if not valor:
+        return VENTANA_POR_DEFECTO
+    m = re.fullmatch(r"([1-9][0-9]{0,5})([smh])", valor)
+    if not m or int(m.group(1)) * _SEGUNDOS[m.group(2)] > VENTANA_MAXIMA_S:
+        raise ValueError(f"{VARIABLE_VENTANA}={valor!r} no es válida: usa un número entero "
+                         "seguido de s, m (minutos) u h, como 2m o 1h, hasta 24h.")
+    return valor
+
 
 class IndexadorWazuh:
+    ventana: str = VENTANA_POR_DEFECTO
+
     def __init__(self, url: Optional[str] = None, usuario: Optional[str] = None,
                  clave: Optional[str] = None, ca_cert: Optional[str] = None,
-                 nombre_tls: Optional[str] = None, timeout_s: float = 10.0) -> None:
+                 nombre_tls: Optional[str] = None, timeout_s: float = 10.0,
+                 ventana: Optional[str] = None) -> None:
         self.url = (url or os.environ["WAZUH_INDEXER_URL"]).rstrip("/")
         usuario = usuario or os.environ["WAZUH_INDEXER_USER"]
         clave = clave or os.environ["WAZUH_INDEXER_PASS"]
@@ -40,6 +65,8 @@ class IndexadorWazuh:
         self._ctx = contexto_tls(ca)
         self._abrir = abridor(self._ctx, nombre_tls or os.environ.get("WAZUH_INDEXER_TLS_NOMBRE"))
         self.timeout_s = timeout_s
+        self.ventana = ventana_valida(os.environ.get(VARIABLE_VENTANA)
+                                      if ventana is None else ventana)
 
     def _buscar(self, cuerpo: dict[str, Any]) -> dict[str, Any]:
         req = urllib.request.Request(
@@ -83,10 +110,10 @@ class IndexadorWazuh:
             salida.append(d)
         return salida
 
-    def relacionadas(self, vista: VistaComun, ventana: str = "1h",
+    def relacionadas(self, vista: VistaComun, ventana: Optional[str] = None,
                      maximo: int = MAX_RELACIONADAS) -> AlertasRelacionadas:
-        """Alertas que comparten IP de origen o agente dentro de la ventana (la ventana
-        definitiva se fija y documenta en 4.5.2): hasta `maximo`, ordenadas por marca de
+        """Alertas que comparten IP de origen o agente dentro de ± la ventana configurada
+        (la definitiva se fija y documenta en 4.5.2): hasta `maximo`, ordenadas por marca de
         tiempo, con el total real. La propia alerta se excluye por su `_id` del índice."""
         if not vista.marca_tiempo:
             raise ValueError("No hay marca de tiempo para acotar la ventana.")
@@ -100,6 +127,7 @@ class IndexadorWazuh:
             compartidos.append({"term": {"agent.id": vista.agente_id}})
         if not compartidos:
             return AlertasRelacionadas(0)
+        ventana = ventana or self.ventana
         res = self._buscar({
             "size": maximo, "track_total_hits": True,
             "sort": [{"@timestamp": "asc"}],

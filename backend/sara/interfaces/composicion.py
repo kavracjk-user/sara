@@ -7,6 +7,7 @@ Escucha en 127.0.0.1:8000 salvo SARA_API_HOST / SARA_API_PORT.
 
 Variables: API_KEY_SARA (obligatoria para atender), SARA_CORS_ORIGEN,
 WAZUH_INDEXER_URL/USER/PASS, WAZUH_CA_CERT, WAZUH_INDEXER_TLS_NOMBRE, POSTGRES_*.
+SARA_VENTANA_RELACIONADAS (opcional, por defecto 1h): si no es válida, no arranca.
 Demostración: SARA_ENTORNO=demo (base sara_demo) y SARA_CATALOGO_DEMO=1 (docs/demo.md).
 """
 from __future__ import annotations
@@ -72,7 +73,8 @@ def dependencias_desde_entorno(env: Optional[Mapping[str, str]] = None):
 
     indexador = IndexadorWazuh(env["WAZUH_INDEXER_URL"], env["WAZUH_INDEXER_USER"],
                                env["WAZUH_INDEXER_PASS"], ruta_ca(env.get("WAZUH_CA_CERT")),
-                               nombre_tls=env.get("WAZUH_INDEXER_TLS_NOMBRE"))
+                               nombre_tls=env.get("WAZUH_INDEXER_TLS_NOMBRE"),
+                               ventana=env.get("SARA_VENTANA_RELACIONADAS") or "")
     deps = flows.Dependencias(
         indexador, CatalogoPostgres(conectar_pg), RepositorioPostgres(conectar_pg), normalizar,
         marcas=MarcasPostgres(conectar_pg), fallos=FallosPostgres(conectar_pg),
