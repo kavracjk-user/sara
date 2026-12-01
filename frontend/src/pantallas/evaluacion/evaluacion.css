@@ -1,0 +1,22 @@
+.evaluacion { max-width: 960px; }
+.evaluacion__carga { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; }
+.evaluacion__carga input[type="file"] { padding: 9px 12px; }
+.evaluacion__carga a { display: inline-flex; align-items: center; min-height: var(--control-min); font-size: 14px; }
+.evaluacion__formato { margin: -8px 0 0; font-size: 13px; }
+.evaluacion__errores { border: 1px solid var(--tinta); border-left-width: 5px; border-radius: var(--radio); padding: 10px 14px; font-size: 14px; }
+.evaluacion__errores ul { margin: 6px 0 0; padding-left: 18px; }
+.evaluacion__ejemplo { margin: 0; padding: 10px 14px; background: var(--aviso-fondo); border-left: 5px solid var(--aviso-borde); font-size: 14px; }
+.evaluacion__cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0; }
+.evaluacion__cifras > div { background: var(--hoja); border: 1px solid var(--linea-fina); border-radius: var(--radio); padding: 10px 14px; }
+.evaluacion__cifras dt { font-size: 12px; color: var(--secundario); }
+.evaluacion__cifras dd { margin: 2px 0 0; font-size: 24px; font-weight: 600; }
+.evaluacion__grafico { margin: 0; background: var(--hoja); border: 1px solid var(--linea-fina); border-radius: var(--radio); padding: 12px 16px; }
+.evaluacion__grafico figcaption { font-size: 12px; color: var(--secundario); margin-bottom: 8px; }
+.evaluacion__grafico svg { display: block; width: 100%; height: auto; }
+.evaluacion__etiqueta { fill: var(--secundario); font-size: 11px; font-family: var(--fuente-dato); }
+.evaluacion__union { stroke: var(--linea-gruesa); stroke-width: 1.5; }
+.evaluacion__manual { fill: var(--hoja); stroke: var(--tinta); stroke-width: 1.5; }
+.evaluacion__sara { fill: var(--tinta); }
+.evaluacion__tabla { width: 100%; border-collapse: collapse; font-size: 13px; }
+.evaluacion__tabla th { text-align: left; font-size: 12px; font-weight: 500; color: var(--secundario); padding: 6px 8px; border-bottom: 1px solid var(--linea-gruesa); }
+.evaluacion__tabla td { padding: 6px 8px; border-bottom: 1px solid var(--linea-fina); }

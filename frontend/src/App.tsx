@@ -6,6 +6,9 @@ import { API_URL, MODO_DEMO } from "./configuracion";
 import { ClienteDemo } from "./demo/clienteDemo";
 import { HerramientasDemo } from "./demo/HerramientasDemo";
 import { ProveedorDetalles } from "./datos/detalles";
+import { ComoFuncionaVista } from "./pantallas/como/ComoFuncionaVista";
+import { Evaluacion, ProveedorEvaluacion } from "./pantallas/evaluacion/Evaluacion";
+import { VistaEnVivo } from "./pantallas/mapa/VistaEnVivo";
 import { Entrada } from "./pantallas/Entrada";
 import { Exportacion } from "./pantallas/exportacion/Exportacion";
 import { ProveedorEnVivo } from "./pantallas/envivo/estado";
@@ -51,13 +54,18 @@ function Contenido({ modoDemo }: { modoDemo: boolean }) {
           {/* Por encima de las pantallas: abrir un expediente no olvida el modo en vivo. */}
           <ProveedorEnVivo key={version}>
           <ProveedorDetalles>
+          <ProveedorEvaluacion>
             <Routes>
               <Route path="/" element={<Navigate to="/casos" replace />} />
               <Route path="/casos" element={<ListaCasos />} />
               <Route path="/casos/:id" element={<RutaExpediente />} />
+              <Route path="/en-vivo" element={<VistaEnVivo />} />
+              <Route path="/como-funciona" element={<ComoFuncionaVista />} />
+              <Route path="/evaluacion" element={<Evaluacion />} />
               <Route path="/exportacion" element={<Exportacion />} />
               <Route path="*" element={<NoEncontrada />} />
             </Routes>
+          </ProveedorEvaluacion>
           </ProveedorDetalles>
           </ProveedorEnVivo>
           </AppShell>
