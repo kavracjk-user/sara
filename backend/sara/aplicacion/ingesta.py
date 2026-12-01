@@ -9,7 +9,12 @@ Reglas:
 - Si una alerta falla, se registra su error (filtrado con `ocultar`) y se sigue con las
   demás. La marca avanza solo hasta la última alerta ANTERIOR al primer fallo: la
   siguiente ejecución vuelve a intentarlo (las ya creadas se omiten por idempotencia).
-  Costo: una alerta que falle siempre detiene el avance de la marca.
+- Reintentos acotados (con `fallos`): tras `max_intentos` intentos fallidos la alerta
+  se anota como SALTADA en el registro de fallos y deja de frenar la marca. No se crea
+  caso: queda a la vista para revisarla.
+- Una caída del indexador o de la base NO cuenta como intento (si no, un corte breve
+  haría saltar alertas buenas): si `dependencias_ok` da falso, se detiene el lote y la
+  marca queda antes de esa alerta.
 - No cambia t0: lo fija la investigación (hoy, el momento en que se investiga).
 """
 from __future__ import annotations
@@ -21,10 +26,11 @@ from typing import Callable, Iterable, Optional
 from sara.aplicacion.pipeline import PASO_LECTURA
 from sara.dominio.models import Caso, Estado
 from sara.puertos import (FuenteIngesta, MarcaIngesta, RepositorioExpedientes,
-                          RepositorioMarcas)
+                          RepositorioFallos, RepositorioMarcas)
 
 NOMBRE_MARCA = "wazuh-alertas"
 LOTE_POR_DEFECTO = 100
+INTENTOS_POR_DEFECTO = 3
 MAX_ERROR = 300
 
 
@@ -40,15 +46,23 @@ class ResumenIngesta:
     errores: list[dict[str, str]] = field(default_factory=list)
     marca_inicial: Optional[str] = None
     marca_final: Optional[str] = None
+    saltadas: list[dict[str, str]] = field(default_factory=list)
+    dependencia_no_disponible: bool = False
 
 
 def ingerir(fuente: FuenteIngesta, marcas: RepositorioMarcas,
             repositorio: RepositorioExpedientes, investigar: Callable[[str], Caso],
             reglas: Iterable[str], lote: int = LOTE_POR_DEFECTO,
             nombre: str = NOMBRE_MARCA,
-            ocultar: Callable[[str], str] = lambda t: t) -> ResumenIngesta:
+            ocultar: Callable[[str], str] = lambda t: t,
+            fallos: Optional[RepositorioFallos] = None,
+            max_intentos: int = INTENTOS_POR_DEFECTO,
+            dependencias_ok: Callable[[], bool] = lambda: True) -> ResumenIngesta:
+    """Sin `fallos` no hay límite de reintentos: la alerta que falla frena la marca."""
     if lote < 1:
         raise ValueError("El lote debe ser al menos 1.")
+    if max_intentos < 1:
+        raise ValueError("El número de intentos debe ser al menos 1.")
     reglas = frozenset(str(r) for r in reglas)
     marca = marcas.leer_marca(nombre)
     resumen = ResumenIngesta(marca_inicial=marca.marca_tiempo if marca else None)
@@ -68,10 +82,21 @@ def ingerir(fuente: FuenteIngesta, marcas: RepositorioMarcas,
             if error is None:
                 resumen.creadas += 1
                 resumen.creados.append(alerta.id)
+                if fallos is not None:
+                    fallos.limpiar(nombre, alerta.id)
             else:
+                texto = ocultar(error)[:MAX_ERROR]
                 resumen.con_error += 1
-                resumen.errores.append({"id": alerta.id, "error": ocultar(error)[:MAX_ERROR]})
-                bloqueada = True
+                resumen.errores.append({"id": alerta.id, "error": texto})
+                if not _disponibles(dependencias_ok):
+                    resumen.dependencia_no_disponible = True
+                    break
+                if fallos is not None and \
+                        fallos.registrar(nombre, alerta.id, alerta.regla_id, texto) >= max_intentos:
+                    fallos.marcar_saltada(nombre, alerta.id)
+                    resumen.saltadas.append({"id": alerta.id, "error": texto})
+                else:
+                    bloqueada = True
         if not bloqueada:
             avance = MarcaIngesta(tuple(alerta.orden), alerta.marca_tiempo)
 
@@ -80,6 +105,24 @@ def ingerir(fuente: FuenteIngesta, marcas: RepositorioMarcas,
     resumen.omitidas_por_regla_detalle = dict(sorted(omitidas.items()))
     resumen.marca_final = (avance or marca).marca_tiempo if (avance or marca) else None
     return resumen
+
+
+def iniciar_desde_ahora(fuente: FuenteIngesta, marcas: RepositorioMarcas,
+                        nombre: str = NOMBRE_MARCA) -> Optional[MarcaIngesta]:
+    """Pone la marca en la última alerta que hay AHORA en el índice: solo entrarán las
+    posteriores. Se toma del índice (no del reloj local) para no depender de desfases.
+    None = el índice no tiene alertas; no hay nada viejo que saltar."""
+    ultima = fuente.ultima_marca()
+    if ultima is not None:
+        marcas.guardar_marca(nombre, ultima)
+    return ultima
+
+
+def _disponibles(comprobar: Callable[[], bool]) -> bool:
+    try:
+        return bool(comprobar())
+    except Exception:
+        return False
 
 
 def _investigar(id_alerta: str, investigar: Callable[[str], Caso]) -> Optional[str]:

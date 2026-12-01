@@ -31,3 +31,33 @@ class MarcasPostgres:
                    ON CONFLICT (nombre) DO UPDATE SET orden = EXCLUDED.orden,
                        marca_tiempo = EXCLUDED.marca_tiempo, actualizada_en = now()""",
                 (nombre, Jsonb(list(marca.orden)), marca.marca_tiempo))
+
+
+class FallosPostgres:
+    """Tabla ingesta_fallo (migración 005): alertas que no se pudieron investigar."""
+
+    def __init__(self, conectar: Conectar) -> None:
+        self._conectar = conectar
+
+    def registrar(self, nombre: str, id_alerta: str, regla_id: Optional[str],
+                  error: str) -> int:
+        with self._conectar() as con:
+            return con.execute(
+                """INSERT INTO ingesta_fallo (nombre, id_alerta, regla_id, ultimo_error)
+                   VALUES (%s, %s, %s, %s)
+                   ON CONFLICT (nombre, id_alerta) DO UPDATE SET
+                       intentos = ingesta_fallo.intentos + 1,
+                       ultimo_error = EXCLUDED.ultimo_error, ultima_vez = now()
+                   RETURNING intentos""",
+                (nombre, id_alerta, regla_id, error)).fetchone()[0]
+
+    def marcar_saltada(self, nombre: str, id_alerta: str) -> None:
+        with self._conectar() as con:
+            con.execute("UPDATE ingesta_fallo SET saltada = TRUE, ultima_vez = now() "
+                        "WHERE nombre = %s AND id_alerta = %s", (nombre, id_alerta))
+
+    def limpiar(self, nombre: str, id_alerta: str) -> None:
+        with self._conectar() as con:
+            con.execute("DELETE FROM ingesta_fallo WHERE nombre = %s AND id_alerta = %s",
+                        (nombre, id_alerta))
+

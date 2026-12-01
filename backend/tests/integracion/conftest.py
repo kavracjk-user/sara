@@ -1,6 +1,8 @@
 """Pruebas de integración: necesitan el laboratorio de lab/wazuh levantado.
 
 Se ejecutan aparte:  cd backend && python -m pytest -m integracion -q
+NUNCA usan la base de evaluación: trabajan en «sara_pruebas» (se crea sola), o en la que
+diga SARA_PRUEBAS_BASE, que debe terminar en «_pruebas». POSTGRES_DB se ignora.
 Si falta la configuración o el indexador no responde, se OMITEN con el motivo a la
 vista: una prueba omitida no es una prueba aprobada.
 """
@@ -9,6 +11,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -97,20 +100,54 @@ def indexador(lector):
                           nombre_tls=env.get("WAZUH_INDEXER_TLS_NOMBRE"))
 
 
-@pytest.fixture(scope="session")
-def conectar_pg():
-    """Conexión a la base de SARA (docker-compose.yml raíz). Se omite si no responde."""
-    from sara.adaptadores.postgres import conexion
+BASE_DE_PRUEBAS = "sara_pruebas"
 
-    env = _cargar_env()
-    for v in ("POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_DB", "POSTGRES_HOST",
-              "POSTGRES_PORT"):
+
+def base_de_pruebas() -> str:
+    nombre = os.environ.get("SARA_PRUEBAS_BASE", BASE_DE_PRUEBAS)
+    if not re.fullmatch(r"[a-z][a-z0-9_]*_pruebas", nombre):
+        pytest.fail("SARA_PRUEBAS_BASE debe terminar en «_pruebas»: las pruebas de "
+                    "integración borran datos y no pueden usar otra base.")
+    return nombre
+
+
+def _apuntar_a_pruebas(env) -> None:
+    for v in ("POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_HOST", "POSTGRES_PORT"):
         if os.environ.get(v):
             env[v] = os.environ[v]
+    env["POSTGRES_DB"] = base_de_pruebas()
+    env.pop("SARA_ENTORNO", None)
+
+
+def _asegurar_base(env) -> None:
+    """Crea la base de pruebas con el esquema y el catálogo si no existe, y aplica las
+    migraciones (idempotentes). Solo se conecta a «postgres» y a la base de pruebas."""
+    from sara.adaptadores.postgres import conexion
+
+    nombre = env["POSTGRES_DB"]
+    with conexion.conectar({**env, "POSTGRES_DB": "postgres"}, autocommit=True) as con:
+        existe = con.execute("SELECT 1 FROM pg_database WHERE datname = %s",
+                             (nombre,)).fetchone()
+        if not existe:
+            con.execute(f'CREATE DATABASE "{nombre}"')
+    sql = RAIZ_REPO / "backend" / "sql"
+    archivos = [sql / "schema.sql", *sorted((sql / "migraciones").glob("*.sql")),
+                sql / "seed_catalogo_anexo_c.sql"]
+    with conexion.conectar(env, autocommit=True) as con:
+        for archivo in archivos:
+            con.execute(archivo.read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="session")
+def conectar_pg():
+    """Conexión a la base de PRUEBAS en el PostgreSQL del Compose raíz. Se omite si no
+    responde."""
+    env = EntornoOculto(_cargar_env())
+    _apuntar_a_pruebas(env)
     try:
-        conexion.conectar(env).close()
+        _asegurar_base(env)
     except Exception as e:  # sin contenedor, sin credenciales...
-        pytest.skip(f"PostgreSQL de SARA no responde: {e}")
+        pytest.skip(f"PostgreSQL de SARA no responde: {type(e).__name__}")
     return _ConectarPG(env)
 
 
@@ -150,9 +187,6 @@ def entorno_lab(lector, conectar_pg):
     import secrets
 
     env = EntornoOculto(_cargar_env())
-    for v in ("POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_DB", "POSTGRES_HOST",
-              "POSTGRES_PORT"):
-        if os.environ.get(v):
-            env[v] = os.environ[v]
+    _apuntar_a_pruebas(env)
     env["API_KEY_SARA"] = "prueba-" + secrets.token_urlsafe(24)
     return env

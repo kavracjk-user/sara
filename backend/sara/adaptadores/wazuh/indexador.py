@@ -117,6 +117,17 @@ class IndexadorWazuh:
         total = total.get("value", len(golpes)) if isinstance(total, dict) else int(total or 0)
         return AlertasRelacionadas(total, tuple(_resumen(h) for h in golpes))
 
+    def ultima_marca(self) -> Optional[MarcaIngesta]:
+        """Ingesta: valores de orden de la alerta más reciente (mismo orden que
+        alertas_despues_de). Solo lectura."""
+        golpes = self._buscar({"size": 1, "sort": [{"timestamp": "desc"}, {"id": "desc"}],
+                               "_source": ["timestamp"],
+                               "query": {"match_all": {}}}).get("hits", {}).get("hits", [])
+        if not golpes:
+            return None
+        return MarcaIngesta(tuple(golpes[0]["sort"]),
+                            (golpes[0].get("_source") or {}).get("timestamp"))
+
     def alertas_despues_de(self, marca: Optional[MarcaIngesta],
                            lote: int) -> list[AlertaNueva]:
         """Ingesta: alertas posteriores a la marca, en orden ascendente de marca de

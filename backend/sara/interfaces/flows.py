@@ -46,9 +46,10 @@ from sara.aplicacion.steps import ejecutar_paso  # noqa: E402
 from sara.dominio.models import (Activo, Caso, Estado, Importancia, Nivel,  # noqa: E402
                                  PrioridadSugerida, RegistroPaso, VistaComun)
 from sara.aplicacion.casos import TiempoAgotado  # noqa: E402
-from sara.aplicacion.ingesta import ResumenIngesta, ingerir  # noqa: E402
+from sara.aplicacion.ingesta import (INTENTOS_POR_DEFECTO, ResumenIngesta,  # noqa: E402
+                                     ingerir)
 from sara.puertos import (CatalogoActivos, FuenteAlertas, RepositorioCasos,  # noqa: E402
-                          RepositorioMarcas)
+                          RepositorioFallos, RepositorioMarcas)
 
 PASO_GUARDADO = "P_guardado_caso"
 
@@ -61,6 +62,7 @@ class Dependencias:
     normalizar: Callable[[dict[str, Any], Optional[str]], VistaComun]
     marcas: Optional[RepositorioMarcas] = None          # solo para la ingesta
     ocultar: Callable[[str], str] = lambda texto: texto
+    fallos: Optional[RepositorioFallos] = None          # solo para la ingesta
 
 
 class _CatalogoComoDiccionario:
@@ -204,13 +206,21 @@ def investigacion_inicial(id_alerta: str, limite_epoch: Optional[float] = None) 
                                releer=releer_caso_t, limite_epoch=limite_epoch)
 
 
+def _indexador_disponible(deps: Dependencias) -> bool:
+    comprobar = getattr(deps.fuente, "disponible", None)
+    return comprobar is None or bool(comprobar())
+
+
 @flow(name="sara-ingesta-alertas", persist_result=False)
-def ingesta_alertas(reglas: list[str], lote: int) -> ResumenIngesta:
+def ingesta_alertas(reglas: list[str], lote: int,
+                    max_intentos: int = INTENTOS_POR_DEFECTO) -> ResumenIngesta:
     """Lee las alertas nuevas del índice (solo consulta) y abre `investigacion_inicial`
     para cada una de las reglas elegidas (aplicacion/ingesta.py tiene las reglas)."""
     deps = _proveedor()
     if deps.marcas is None:
         raise RuntimeError("Falta el repositorio de la marca de avance de la ingesta.")
     return ingerir(deps.fuente, deps.marcas, deps.repositorio,  # type: ignore[arg-type]
-                   investigacion_inicial, reglas, lote, ocultar=deps.ocultar)
+                   investigacion_inicial, reglas, lote, ocultar=deps.ocultar,
+                   fallos=deps.fallos, max_intentos=max_intentos,
+                   dependencias_ok=lambda: _indexador_disponible(deps))
 

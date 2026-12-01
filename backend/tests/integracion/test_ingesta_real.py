@@ -1,4 +1,4 @@
-"""Ingesta (fase 4b) con las alertas REALES del índice y la base real.
+"""Ingesta (fase 4b) con las alertas REALES del índice y la base de pruebas.
 
 La marca de prueba empieza justo antes de la corrida del 2026-11-18 para acotar el
 trabajo. Al terminar se borran los casos creados y la marca: la base queda con 0 casos
@@ -9,10 +9,10 @@ import secrets
 import pytest
 
 from sara.adaptadores.postgres.catalogo import CatalogoPostgres
-from sara.adaptadores.postgres.marcas import MarcasPostgres
+from sara.adaptadores.postgres.marcas import FallosPostgres, MarcasPostgres
 from sara.adaptadores.postgres.repositorio import RepositorioPostgres
 from sara.adaptadores.wazuh.normalizer import normalizar
-from sara.aplicacion.ingesta import NOMBRE_MARCA, ingerir
+from sara.aplicacion.ingesta import NOMBRE_MARCA, ingerir, iniciar_desde_ahora
 from sara.dominio.models import Nivel
 from sara.puertos import MarcaIngesta
 
@@ -114,3 +114,53 @@ def test_flujo_de_prefect_de_ingesta(entorno, indexador, conectar_pg):
         r = flows.ingesta_alertas(["5760"], 5)
     creados.extend(r.creados)
     assert r.leidas == 5 and r.creadas >= 1 and r.con_error == 0
+
+
+def test_con_alertas_reales_una_que_falla_siempre_se_salta(entorno, indexador, conectar_pg):
+    deps, nombre, creados = entorno
+    fallos = FallosPostgres(conectar_pg)
+    inicio = _marca_antes_de(indexador, {"range": {"timestamp": {"gte": INICIO_CORRIDA}}})
+    deps.marcas.guardar_marca(nombre, inicio)
+    mala = []
+
+    def investigar(id_alerta):
+        if not mala:
+            mala.append(id_alerta)
+        if id_alerta == mala[0]:
+            raise RuntimeError("falla permanente simulada")
+        return flows.flujo_investigacion(id_alerta, deps)
+
+    def pasada():
+        r = ingerir(deps.fuente, deps.marcas, deps.repositorio, investigar,
+                    ["5760", "5763"], 10, nombre=nombre, fallos=fallos, max_intentos=3,
+                    dependencias_ok=indexador.disponible)
+        creados.extend(r.creados)
+        return r
+
+    try:
+        for _ in range(2):
+            assert pasada().saltadas == []
+            assert deps.marcas.leer_marca(nombre).orden == inicio.orden \
+                or mala[0] in [a.id for a in indexador.alertas_despues_de(
+                    deps.marcas.leer_marca(nombre), 10)]
+        r = pasada()
+        assert [s["id"] for s in r.saltadas] == mala
+        assert mala[0] not in [a.id for a in indexador.alertas_despues_de(
+            deps.marcas.leer_marca(nombre), 10)]
+        with conectar_pg() as con:
+            fila = con.execute("SELECT intentos, saltada, ultimo_error FROM ingesta_fallo "
+                               "WHERE nombre = %s", (nombre,)).fetchone()
+        assert fila == (3, True, "RuntimeError: falla permanente simulada")
+    finally:
+        with conectar_pg() as con:
+            con.execute("DELETE FROM ingesta_fallo WHERE nombre = %s", (nombre,))
+
+
+def test_desde_ahora_ignora_las_alertas_viejas_del_indice(entorno, indexador):
+    deps, nombre, creados = entorno
+    marca = iniciar_desde_ahora(indexador, deps.marcas, nombre=nombre)
+    assert marca is not None and deps.marcas.leer_marca(nombre).orden == marca.orden
+    # Puede haber llegado alguna alerta entre ambas consultas, pero ninguna anterior.
+    nuevas = indexador.alertas_despues_de(marca, 100)
+    assert all(a.marca_tiempo >= marca.marca_tiempo for a in nuevas) and len(nuevas) < 100
+

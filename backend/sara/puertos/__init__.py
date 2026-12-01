@@ -137,6 +137,25 @@ class FuenteIngesta(Protocol):
     def alertas_despues_de(self, marca: Optional[MarcaIngesta],
                            lote: int) -> list[AlertaNueva]: ...
 
+    def ultima_marca(self) -> Optional[MarcaIngesta]:
+        """La marca de la alerta más reciente del índice; None si no hay ninguna."""
+        ...
+
+
+class RepositorioFallos(Protocol):
+    """Alertas que la ingesta no pudo investigar. Los textos llegan sin credenciales."""
+
+    def registrar(self, nombre: str, id_alerta: str, regla_id: Optional[str],
+                  error: str) -> int:
+        """Anota un intento fallido y devuelve cuántos van."""
+        ...
+
+    def marcar_saltada(self, nombre: str, id_alerta: str) -> None: ...
+
+    def limpiar(self, nombre: str, id_alerta: str) -> None:
+        """La alerta se investigó bien: se olvida su historial de fallos."""
+        ...
+
 
 class RepositorioMarcas(Protocol):
     def leer_marca(self, nombre: str) -> Optional[MarcaIngesta]: ...

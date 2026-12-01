@@ -1,12 +1,13 @@
 """Ingesta de alertas nuevas (fase 4b) sin servicios: fuente simulada con alertas reales
 del laboratorio (tests/fixtures) y repositorios en memoria."""
 import json
+import threading
 from pathlib import Path
 
 import pytest
 
 from sara.adaptadores.wazuh.normalizer import REGLAS_CATALOGADAS, normalizar
-from sara.aplicacion.ingesta import ingerir
+from sara.aplicacion.ingesta import ResumenIngesta, ingerir, iniciar_desde_ahora
 from sara.aplicacion.pipeline import PASO_LECTURA, investigar
 from sara.dominio.models import (Activo, Caso, Estado, Importancia, Nivel, RegistroPaso,
                                  VistaComun, ahora)
@@ -25,6 +26,11 @@ class FuenteFalsa:
     def __init__(self, docs):
         self.docs = docs                                 # en orden de marca de tiempo
         self.pedidos = []
+
+    def ultima_marca(self):
+        if not self.docs:
+            return None
+        return MarcaIngesta((len(self.docs) - 1,), self.docs[-1]["timestamp"])
 
     def alertas_despues_de(self, marca, lote):
         self.pedidos.append((marca, lote))
@@ -158,8 +164,149 @@ def test_reglas_catalogadas_son_las_confirmadas_en_la_corrida():
                                                    "40112", "86601"]
 
 
-def test_comando_exige_una_vez():
+def test_comando_exige_un_modo():
     ingesta = pytest.importorskip("sara.interfaces.ingesta")
     with pytest.raises(SystemExit):
         ingesta.main([])
+    with pytest.raises(SystemExit):
+        ingesta.main(["--una-vez", "--bucle"])
     assert ingesta.main(["--una-vez"], env={"SARA_INGESTA_LOTE": "0"}) == 2
+
+
+# ---------- reintentos acotados ----------
+class FallosMemoria:
+    def __init__(self):
+        self.filas = {}
+
+    def registrar(self, nombre, id_alerta, regla_id, error):
+        fila = self.filas.setdefault((nombre, id_alerta),
+                                     {"intentos": 0, "saltada": False, "regla": regla_id})
+        fila["intentos"] += 1
+        fila["error"] = error
+        return fila["intentos"]
+
+    def marcar_saltada(self, nombre, id_alerta):
+        self.filas[(nombre, id_alerta)]["saltada"] = True
+
+    def limpiar(self, nombre, id_alerta):
+        self.filas.pop((nombre, id_alerta), None)
+
+
+def _con_limite(docs, falla, **kw):
+    fuente, marcas, repo = FuenteFalsa(docs), MarcasMemoria(), RepoMemoria()
+    fallos = FallosMemoria()
+
+    def correr(sigue_fallando=True):
+        return ingerir(fuente, marcas, repo,
+                       investigador(docs, repo, falla if sigue_fallando else ()),
+                       REGLAS_CATALOGADAS, fallos=fallos,
+                       ocultar=lambda t: t.replace("secreta-xyz", "[oculto]"), **kw)
+
+    return correr, marcas, repo, fallos
+
+
+def test_tras_k_intentos_la_alerta_se_salta_y_la_marca_avanza(docs):
+    mala = docs[2]["_id"]
+    correr, marcas, repo, fallos = _con_limite(docs, {mala}, max_intentos=3)
+    for intento in (1, 2):
+        r = correr()
+        assert r.saltadas == [] and marcas.marcas["wazuh-alertas"].orden == (1,), intento
+    r = correr()
+    assert [s["id"] for s in r.saltadas] == [mala]
+    assert marcas.marcas["wazuh-alertas"].orden == (4,)          # ya no la frena
+    fila = fallos.filas[("wazuh-alertas", mala)]
+    assert fila["intentos"] == 3 and fila["saltada"] and fila["regla"] == "550"
+    assert "secreta-xyz" not in fila["error"] + r.saltadas[0]["error"]
+    assert mala not in repo.casos and correr().leidas == 0
+
+
+def test_si_se_recupera_antes_de_k_se_crea_y_se_olvida_el_fallo(docs):
+    mala = docs[2]["_id"]
+    correr, marcas, repo, fallos = _con_limite(docs, {mala}, max_intentos=3)
+    correr()
+    r = correr(sigue_fallando=False)
+    assert r.creadas == 1 and mala in repo.casos and fallos.filas == {}
+
+
+def test_con_un_intento_se_salta_a_la_primera(docs):
+    correr, marcas, _, _ = _con_limite(docs, {docs[0]["_id"]}, max_intentos=1)
+    assert len(correr().saltadas) == 1 and marcas.marcas["wazuh-alertas"].orden == (4,)
+
+
+@pytest.mark.parametrize("comprobar", [lambda: False, lambda: 1 / 0])
+def test_dependencia_caida_no_cuenta_como_intento(docs, comprobar):
+    mala = docs[2]["_id"]
+    correr, marcas, repo, fallos = _con_limite(docs, {mala}, max_intentos=1,
+                                               dependencias_ok=comprobar)
+    for _ in range(5):
+        r = correr()
+    assert r.dependencia_no_disponible and r.saltadas == [] and fallos.filas == {}
+    assert marcas.marcas["wazuh-alertas"].orden == (1,)
+    assert docs[3]["_id"] not in repo.casos                       # el lote se detuvo
+
+
+def test_desde_ahora_solo_entran_las_posteriores(docs):
+    fuente, marcas, repo = FuenteFalsa(docs[:3]), MarcasMemoria(), RepoMemoria()
+    iniciar_desde_ahora(fuente, marcas)
+    assert ingerir(fuente, marcas, repo, investigador(docs, repo), REGLAS_CATALOGADAS).leidas == 0
+    fuente.docs = docs                                            # llegan dos nuevas
+    r = ingerir(fuente, marcas, repo, investigador(docs, repo), REGLAS_CATALOGADAS)
+    assert r.creados == [docs[3]["_id"], docs[4]["_id"]]
+
+
+def test_desde_ahora_con_indice_vacio_no_toca_la_marca(docs):
+    marcas = MarcasMemoria()
+    assert iniciar_desde_ahora(FuenteFalsa([]), marcas) is None and marcas.marcas == {}
+
+
+# ---------- bucle ----------
+def test_bucle_resume_cada_ciclo_sigue_tras_un_error_y_para():
+    ingesta = pytest.importorskip("sara.interfaces.ingesta")
+    parar, lineas, ciclos = threading.Event(), [], []
+
+    def un_ciclo():
+        ciclos.append(1)
+        if len(ciclos) == 1:
+            raise ConnectionError("caída con secreta-xyz")
+        parar.set()
+        return ResumenIngesta(leidas=2, creadas=1, creados=["a1"],
+                              saltadas=[{"id": "mala", "error": "x"}])
+
+    assert ingesta.bucle(un_ciclo, 0, parar, lineas.append,
+                         lambda t: t.replace("secreta-xyz", "[oculto]")) == 2
+    assert "ERROR ConnectionError" in lineas[0] and "secreta-xyz" not in lineas[0]
+    assert "ciclo 2: leídas=2 creadas=1" in lineas[1] and "casos=a1" in lineas[1]
+    assert json.loads(lineas[2]) == {"evento": "alerta_saltada", "id": "mala", "error": "x"}
+
+
+def test_bucle_con_parada_ya_pedida_no_ejecuta_nada():
+    ingesta = pytest.importorskip("sara.interfaces.ingesta")
+    parar = threading.Event()
+    parar.set()
+    assert ingesta.bucle(lambda: 1 / 0, 5, parar, lambda _t: None) == 0
+
+
+def test_primera_senal_pide_parar_y_la_segunda_aborta(monkeypatch):
+    ingesta = pytest.importorskip("sara.interfaces.ingesta")
+    manejadores = {}
+    monkeypatch.setattr(ingesta.signal, "signal", lambda s, f: manejadores.__setitem__(s, f))
+    parar = threading.Event()
+    ingesta.instalar_parada(parar)
+    manejadores[ingesta.signal.SIGINT](None, None)
+    assert parar.is_set() and ingesta.signal.SIGTERM in manejadores
+    with pytest.raises(KeyboardInterrupt):
+        manejadores[ingesta.signal.SIGINT](None, None)
+
+
+def test_argumentos_del_bucle_y_limite_de_intentos():
+    ingesta = pytest.importorskip("sara.interfaces.ingesta")
+    a = ingesta.argumentos(["--bucle"])
+    assert (a.cada, a.desde_ahora) == (5, False)
+    assert ingesta.argumentos(["--bucle", "--cada", "2", "--desde-ahora"]).cada == 2
+    with pytest.raises(SystemExit):
+        ingesta.argumentos(["--bucle", "--cada", "1"])
+    assert ingesta.intentos({}) == 3 and ingesta.intentos({"SARA_INGESTA_INTENTOS": "5"}) == 5
+    for malo in ("0", "21", "x"):
+        with pytest.raises(ValueError):
+            ingesta.intentos({"SARA_INGESTA_INTENTOS": malo})
+

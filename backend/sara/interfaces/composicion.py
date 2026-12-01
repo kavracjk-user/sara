@@ -54,7 +54,7 @@ def dependencias_desde_entorno(env: Optional[Mapping[str, str]] = None):
     env = os.environ if env is None else env
     from sara.adaptadores.postgres.catalogo import CatalogoPostgres
     from sara.adaptadores.postgres.conexion import conectar
-    from sara.adaptadores.postgres.marcas import MarcasPostgres
+    from sara.adaptadores.postgres.marcas import FallosPostgres, MarcasPostgres
     from sara.adaptadores.postgres.repositorio import RepositorioPostgres
     from sara.adaptadores.wazuh.indexador import IndexadorWazuh
     from sara.adaptadores.wazuh.normalizer import normalizar
@@ -72,7 +72,7 @@ def dependencias_desde_entorno(env: Optional[Mapping[str, str]] = None):
                                nombre_tls=env.get("WAZUH_INDEXER_TLS_NOMBRE"))
     deps = flows.Dependencias(
         indexador, CatalogoPostgres(conectar_pg), RepositorioPostgres(conectar_pg), normalizar,
-        marcas=MarcasPostgres(conectar_pg),
+        marcas=MarcasPostgres(conectar_pg), fallos=FallosPostgres(conectar_pg),
         ocultar=ocultador(env.get(v) for v in VARIABLES_SECRETAS))
     flows.configurar_dependencias(deps)
     return deps, base_disponible
