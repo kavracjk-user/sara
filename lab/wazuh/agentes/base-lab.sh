@@ -15,11 +15,14 @@ set -e
 P="${SARA_RAIZ_PRUEBA:-}"
 R=/lab/respaldo
 
-mkdir -p "$P/var/log/lab" "$P/etc/nginx" "$P/etc/postgresql" \
+mkdir -p "$P/var/log/lab/web" "$P/etc/nginx" "$P/etc/postgresql" \
          "$P$R/etc/nginx" "$P$R/etc/postgresql" "$P$R/var/log"
 
 # Registros donde lab/eventos/ escribe los eventos sintéticos.
 touch "$P/var/log/lab/auth.log" "$P/var/log/lab/red.log" "$P/var/log/lab/eve.json"
+# Registro de acceso web (demostración). Solo srv-web recibe líneas; en los demás queda
+# vacío para que la configuración común no avise de un archivo que falta.
+touch "$P/var/log/lab/web/access.log"
 
 # Par 7: configuraciones que se modifican «en un cambio planificado».
 if [ ! -f "$P/etc/nginx/nginx.conf" ]; then

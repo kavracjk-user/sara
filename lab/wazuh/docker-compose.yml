@@ -148,6 +148,26 @@ services:
       - ./agentes/ossec.conf:/wazuh-config-mount/etc/ossec.conf:ro
       - ./claves-agentes/srv-web/client.keys:/wazuh-config-mount/etc/client.keys:ro
       - ./agentes/base-lab.sh:/entrypoint-scripts/10-base-lab.sh:ro
+      # Registro de acceso del servidor web de demostración (servicio web-demo).
+      - lab_web_logs:/var/log/lab/web
+
+  # ---- DEMOSTRACIÓN: servidor web mínimo de srv-web (perfil «demo») ----
+  # Comparte la red de srv-web (responde en 10.10.0.11:80, solo dentro del laboratorio;
+  # no publica puertos). Usa la imagen de Python que ya usa la API. Ver docs/demo.md.
+  #   docker compose --env-file .env -f lab/wazuh/docker-compose.yml --profile demo up -d --no-deps srv-web web-demo
+  # Si se recrea srv-web, hay que recrear también web-demo.
+  web-demo:
+    image: python:3.13.17-slim
+    profiles: ["demo"]
+    restart: unless-stopped
+    mem_limit: 128m
+    network_mode: "service:srv-web"
+    depends_on:
+      - srv-web
+    command: ["python", "/app/servidor.py"]
+    volumes:
+      - ../demo/web/servidor.py:/app/servidor.py:ro
+      - lab_web_logs:/logs
 
   srv-bd:   # id 002
     <<: *agente
@@ -217,6 +237,7 @@ networks:
           ip_range: 10.10.0.128/25
 
 volumes:
+  lab_web_logs:
   wazuh_api_configuration:
   wazuh_etc:
   wazuh_logs:
