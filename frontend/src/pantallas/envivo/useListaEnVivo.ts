@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { esErrorApi } from "../../api/errores";
 import type { ListaCasos } from "../../api/tipos";
+import { useVistas } from "../../datos/vistas";
 import { DURACION_NUEVO_MS, useEnVivo } from "./estado";
 import { useSondeo } from "./sondeo";
 
@@ -25,6 +26,7 @@ export function useListaEnVivo({ listaVisible, listo, pedir, aplicar }: {
   aplicar: (lista: ListaCasos) => void;
 }) {
   const enVivo = useEnVivo();
+  const { marcarLectura } = useVistas();
   const [retenida, setRetenida] = useState<ListaCasos | null>(null);
   const [actualizado, setActualizado] = useState<number | null>(null);
   const [fallo, setFallo] = useState<Fallo | null>(null);
@@ -68,6 +70,7 @@ export function useListaEnVivo({ listaVisible, listo, pedir, aplicar }: {
       }
     },
     alExito: () => {
+      marcarLectura();
       setActualizado(Date.now());
       setAhora(Date.now());
       setFallo(null);

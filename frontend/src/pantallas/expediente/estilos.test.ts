@@ -37,7 +37,7 @@ test("al imprimir se ocultan cabecera, navegación, banner y formulario; no el h
   const { dentro } = sinBloque(leer("impresion.css"), "@media print");
   const regla = /([^{}]+)\{\s*display: none !important;\s*\}/.exec(dentro)![1]!;
   const ocultos = regla.split(",").map((s) => s.trim());
-  for (const s of [".cabecera", ".cabecera__nav", ".banner-demo", ".decision", ".herramientas-demo"]) {
+  for (const s of [".cabecera", ".cabecera__nav", ".banner-demo", ".decision"]) {
     expect(ocultos).toContain(s);
   }
   expect(ocultos.some((s) => s.includes("historial"))).toBe(false);

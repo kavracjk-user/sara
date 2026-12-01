@@ -23,9 +23,9 @@ test("«/» redirige a /casos", async () => {
 
 test("se navega entre Casos, Exportación y un expediente", async () => {
   const u = await entrarEn("/casos");
-  await u.click(screen.getByRole("link", { name: "Exportación" }));
+  await u.click(await screen.findByRole("link", { name: "Exportar" }));
   expect(await screen.findByRole("heading", { name: "Exportar los casos" })).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Exportación" })).toHaveAttribute("aria-current", "page");
+  expect(screen.queryByRole("link", { name: "Exportación" })).not.toBeInTheDocument();
   await u.click(screen.getByRole("link", { name: "Casos" }));
   await u.click(await screen.findByRole("link", { name: "C-0003" }));
   expect(await screen.findByRole("article", { name: "Expediente C-0003" })).toBeInTheDocument();

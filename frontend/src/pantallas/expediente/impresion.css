@@ -8,7 +8,7 @@
   body { font-size: 11pt; }
 
   /* Fuera lo que es de la pantalla: cabecera, navegación, banner, ayudas y formulario. */
-  .cabecera, .cabecera__nav, .saltar, .banner-demo, .herramientas-demo, .recorrido,
+  .cabecera, .cabecera__nav, .saltar, .banner-demo, .recorrido,
   .expediente__volver, .expediente__saltar, .expediente__aviso, .ruta, .resumen,
   .decision, .no-imprimir {
     display: none !important;

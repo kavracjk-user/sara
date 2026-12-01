@@ -1,4 +1,6 @@
 .lista__titulo { margin: 0 0 0.25rem; font-size: 1.375rem; line-height: 1.2; }
+.lista__encabezado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.lista__exportar { display: inline-flex; align-items: center; text-decoration: none; }
 .lista__resumen { margin: 0; font-size: 0.875rem; }
 .lista__nota { margin: 0.25rem 0 0; font-size: 0.8125rem; color: var(--secundario); }
 

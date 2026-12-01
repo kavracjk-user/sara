@@ -7,6 +7,7 @@ import type { ExpedienteSalida } from "../../api/tipos";
 import { revisarExpediente } from "../../api/contrato";
 import { AvisoContrato } from "../../componentes/AvisoContrato";
 import { SelloPrioridad } from "../../componentes/SelloPrioridad";
+import { useVistas } from "../../datos/vistas";
 import { useSesionActiva } from "../../sesion/sesion";
 import { ETIQUETA_TIPO, fechaUtcSegundos } from "../formato";
 import { guardarBlob } from "../exportacion/archivo";
@@ -40,16 +41,22 @@ function Expediente({ id }: { id: string }) {
   const aviso = (useLocation().state as { aviso?: string } | null)?.aviso;
   const [carga, setCarga] = useState<Carga>({ estado: "cargando" });
   const [intento, setIntento] = useState(0);
+  const { recordarCaso, marcarLectura } = useVistas();
 
   useEffect(() => {
     let vigente = true;
     cliente.obtenerCaso(id)
-      .then((caso) => vigente && setCarga({ estado: "listo", caso }))
+      .then((caso) => {
+        if (!vigente) return;
+        recordarCaso(caso.id);
+        marcarLectura();
+        setCarga({ estado: "listo", caso });
+      })
       .catch((err: unknown) => vigente && setCarga(cargaDeError(err)));
     return () => {
       vigente = false;
     };
-  }, [cliente, id, intento]);
+  }, [cliente, id, intento, recordarCaso, marcarLectura]);
 
   const reintentar = useCallback(() => {
     setCarga({ estado: "cargando" });

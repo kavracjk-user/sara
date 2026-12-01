@@ -1,44 +1,51 @@
 /**
- * Estructura de la aplicación: menú lateral (desplegado, en rail o en cajón según la
- * anchura), barra superior en el teléfono y el área principal.
+ * Estructura de la aplicación (diseño Grafito): menú lateral solo de texto y área
+ * principal. Desde 1280 px el menú va desplegado y se puede ocultar del todo; por debajo
+ * es un cajón que abre el botón de la barra superior.
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Recorrido } from "../../demo/recorrido/Recorrido";
+import type { ClienteSara } from "../../api/cliente";
+import { useVistas } from "../../datos/vistas";
 import { useSesion, useSesionActiva } from "../../sesion/sesion";
-import {
-  IconoCasos, IconoCerrar, IconoComo, IconoContraer, IconoEnVivo, IconoEvaluacion,
-  IconoExportar, IconoMenu, IconoSalir,
-} from "./iconos";
+import { IconoMenu } from "./iconos";
 import { guardarPreferencia, leerPreferencia, type EstadoMenu } from "./preferenciaMenu";
-import { useAnchura } from "./useAnchura";
+import { useMenuAmplio } from "./useAnchura";
 import { useDialogo } from "./useDialogo";
 import "./shell.css";
 
 export const SECCIONES = [
-  { ruta: "/casos", nombre: "Casos", Icono: IconoCasos },
-  { ruta: "/en-vivo", nombre: "En vivo", Icono: IconoEnVivo },
-  { ruta: "/como-funciona", nombre: "Cómo funciona", Icono: IconoComo },
-  { ruta: "/evaluacion", nombre: "Evaluación", Icono: IconoEvaluacion },
-  { ruta: "/exportacion", nombre: "Exportación", Icono: IconoExportar },
+  { ruta: "/casos", nombre: "Casos", activa: (r: string) => r === "/casos" },
+  { ruta: "/detalle", nombre: "Detalle del caso", activa: (r: string) => r === "/detalle" || r.startsWith("/casos/") },
+  { ruta: "/en-vivo", nombre: "En vivo", activa: (r: string) => r === "/en-vivo" },
+  { ruta: "/como-funciona", nombre: "Cómo funciona", activa: (r: string) => r === "/como-funciona" },
+  { ruta: "/evaluacion", nombre: "Evaluación", activa: (r: string) => r === "/evaluacion" },
 ] as const;
 
 const ID_MENU = "menu-principal";
 
-export function AppShell({ herramientas, children }: { herramientas?: ReactNode; children: ReactNode }) {
-  const anchura = useAnchura();
-  const movil = anchura === "movil";
+type Restablecible = ClienteSara & { restablecer: () => void };
+
+export function AppShell({ modoDemo, alRestablecer, children }: {
+  modoDemo: boolean;
+  alRestablecer: () => void;
+  children: ReactNode;
+}) {
+  const amplio = useMenuAmplio();
   const [preferencia, setPreferencia] = useState<EstadoMenu | null>(leerPreferencia);
   const [cajon, setCajon] = useState(false);
+  const [recorriendo, setRecorriendo] = useState(false);
+  const [aviso, setAviso] = useState("");
   const menu = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
+  const navegar = useNavigate();
+  const { cliente } = useSesionActiva();
 
-  // La elección del analista manda; sin ella, desplegado en grande y rail en mediana.
-  const estado: EstadoMenu = preferencia ?? (anchura === "grande" ? "expandido" : "contraido");
-  const contraido = !movil && estado === "contraido";
-  const abierto = movil && cajon;
-
+  const desplegado = amplio && preferencia !== "contraido";
+  const abierto = !amplio && cajon;
   const [rutaVista, setRutaVista] = useState(pathname);
-  if (rutaVista !== pathname) { // al cambiar de sección se cierra el cajón
+  if (rutaVista !== pathname) { // al cambiar de vista se cierra el cajón
     setRutaVista(pathname);
     setCajon(false);
   }
@@ -51,88 +58,122 @@ export function AppShell({ herramientas, children }: { herramientas?: ReactNode;
     };
   }, [abierto]);
 
-  function alternar() {
-    const nuevo: EstadoMenu = contraido ? "expandido" : "contraido";
-    setPreferencia(nuevo);
-    guardarPreferencia(nuevo);
+  function fijar(estado: EstadoMenu) {
+    setPreferencia(estado);
+    guardarPreferencia(estado);
   }
+  const cerrarRecorrido = useCallback(() => setRecorriendo(false), []);
+
+  const restablecer = (cliente as Partial<Restablecible>).restablecer ? () => {
+    (cliente as Restablecible).restablecer();
+    setRecorriendo(false);
+    setCajon(false);
+    navegar("/casos");
+    alRestablecer();
+    setAviso("Datos de demostración restablecidos.");
+  } : null;
 
   return (
-    <div className={`shell${contraido ? " shell--rail" : ""}${movil ? " shell--movil" : ""}`}>
-      {movil && (
-        <header className="topbar">
-          <button type="button" className="topbar__boton" aria-expanded={cajon}
-                  aria-controls={ID_MENU} aria-label="Abrir el menú" onClick={() => setCajon(true)}>
-            <IconoMenu />
-          </button>
-          <span className="shell__marca">SARA</span>
-        </header>
-      )}
-      {abierto && <div className="shell__velo" data-testid="velo" onClick={() => setCajon(false)} />}
-      {(!movil || cajon) && (
+    <div className={`shell${desplegado ? " shell--menu" : ""}`}>
+      {(desplegado || abierto) && (
         <div id={ID_MENU} ref={menu} className={`menu${abierto ? " menu--cajon" : ""}`}
              {...(abierto ? { role: "dialog", "aria-modal": true, "aria-label": "Menú" } : {})}>
-          <Menu contraido={contraido} movil={movil} alAlternar={alternar}
-                alCerrar={() => setCajon(false)} />
+          <div className="menu__cabeza">
+            <span className="shell__marca">SARA</span>
+            {amplio ? (
+              <button type="button" className="menu__boton" aria-expanded="true" aria-controls={ID_MENU}
+                      aria-label="Contraer el menú" title="Contraer el menú"
+                      onClick={() => fijar("contraido")}>
+                <IconoMenu />
+              </button>
+            ) : (
+              <button type="button" className="menu__texto" onClick={() => setCajon(false)}>Cerrar</button>
+            )}
+          </div>
+          <nav className="menu__nav" aria-label="Secciones">
+            {SECCIONES.map((s) => {
+              const activa = s.activa(pathname);
+              return (
+                <Link key={s.ruta} to={s.ruta} className={activa ? "active" : undefined}
+                      aria-current={activa ? "page" : undefined}
+                      onClick={() => setCajon(false)}>
+                  {s.nombre}
+                </Link>
+              );
+            })}
+          </nav>
+          <Pie modoDemo={modoDemo} aviso={aviso} restablecer={restablecer}
+               recorrer={() => {
+                 setAviso("");
+                 setCajon(false);
+                 setRecorriendo(true);
+               }} />
         </div>
       )}
+      {abierto && <div className="shell__velo" data-testid="velo" onClick={() => setCajon(false)} />}
       <div className="shell__principal" inert={abierto}>
-        {herramientas}
+        {!desplegado && (
+          <header className="topbar">
+            <button type="button" className="menu__boton" aria-expanded={abierto} aria-controls={ID_MENU}
+                    aria-label={amplio ? "Expandir el menú" : "Abrir el menú"}
+                    onClick={() => (amplio ? fijar("expandido") : setCajon(true))}>
+              <IconoMenu />
+            </button>
+            <span className="shell__marca">SARA</span>
+          </header>
+        )}
         {children}
       </div>
+      {recorriendo && <Recorrido alCerrar={cerrarRecorrido} />}
     </div>
   );
 }
 
-function Menu({ contraido, movil, alAlternar, alCerrar }: {
-  contraido: boolean;
-  movil: boolean;
-  alAlternar: () => void;
-  alCerrar: () => void;
+function Pie({ modoDemo, aviso, recorrer, restablecer }: {
+  modoDemo: boolean;
+  aviso: string;
+  recorrer: () => void;
+  restablecer: (() => void) | null;
 }) {
   const sesion = useSesionActiva();
   const { salir } = useSesion();
   const caidas = Object.entries(sesion.salud.dependencias)
     .filter(([, estado]) => estado !== "disponible")
     .map(([nombre]) => nombre);
-  const oculto = contraido ? "visualmente-oculto" : undefined;
-
   return (
-    <>
-      <div className="menu__cabeza">
-        <span className={contraido ? "visualmente-oculto" : "shell__marca"}>SARA</span>
-        {movil ? (
-          <button type="button" className="menu__icono-boton" aria-label="Cerrar el menú"
-                  onClick={alCerrar}>
-            <IconoCerrar />
+    <div className="menu__pie">
+      <p>Wazuh · solo lectura</p>
+      <p>Sesión: {sesion.analista}</p>
+      <Reloj />
+      {caidas.length > 0 && <p>No disponible: {caidas.join(", ")}</p>}
+      {modoDemo && (
+        <div className="menu__demo" role="group" aria-label="Herramientas de demostración">
+          <p className="menu__ficticios">Datos ficticios de demostración</p>
+          <button type="button" className="menu__texto" aria-haspopup="dialog" onClick={recorrer}>
+            Recorrido de 2 minutos
           </button>
-        ) : (
-          <button type="button" className="menu__icono-boton" aria-expanded={!contraido}
-                  aria-controls={ID_MENU} aria-label={contraido ? "Expandir el menú" : "Contraer el menú"}
-                  title={contraido ? "Expandir el menú" : "Contraer el menú"} onClick={alAlternar}>
-            <IconoContraer contraido={contraido} />
-          </button>
-        )}
-      </div>
-      <nav className="menu__nav" aria-label="Secciones">
-        {SECCIONES.map(({ ruta, nombre, Icono }) => (
-          <NavLink key={ruta} to={ruta} title={contraido ? nombre : undefined}
-                   onClick={movil ? alCerrar : undefined}>
-            <Icono />
-            <span className={oculto}>{nombre}</span>
-          </NavLink>
-        ))}
-      </nav>
-      <div className="menu__pie">
-        <p className={contraido ? "visualmente-oculto" : "menu__estado mono"}>
-          Wazuh: solo lectura · Analista: {sesion.analista}
-          {caidas.length > 0 && <> · No disponible: {caidas.join(", ")}</>}
-        </p>
-        <button className="boton boton--secundario menu__salir" type="button" onClick={salir}
-                title={contraido ? "Salir" : undefined} aria-label="Salir">
-          {contraido ? <IconoSalir /> : "Salir"}
-        </button>
-      </div>
-    </>
+          {restablecer && (
+            <button type="button" className="menu__texto" onClick={restablecer}>
+              Restablecer datos de demostración
+            </button>
+          )}
+          <span role="status" className="menu__aviso">{aviso}</span>
+        </div>
+      )}
+      <button type="button" className="menu__texto" onClick={salir}>Salir</button>
+    </div>
+  );
+}
+
+function Reloj() {
+  const { ultimaLectura } = useVistas();
+  const [ahora, setAhora] = useState(() => Date.now());
+  useEffect(() => {
+    const reloj = setInterval(() => setAhora(Date.now()), 1000);
+    return () => clearInterval(reloj);
+  }, []);
+  return (
+    <p>{ultimaLectura === null ? "Sin lecturas todavía"
+      : `Actualizado hace ${Math.max(0, Math.floor((ahora - ultimaLectura) / 1000))} s`}</p>
   );
 }

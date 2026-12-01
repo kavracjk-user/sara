@@ -4,11 +4,12 @@ import { ClienteHttp } from "./api/cliente";
 import { AppShell } from "./componentes/shell/AppShell";
 import { API_URL, MODO_DEMO } from "./configuracion";
 import { ClienteDemo } from "./demo/clienteDemo";
-import { HerramientasDemo } from "./demo/HerramientasDemo";
 import { ProveedorDetalles } from "./datos/detalles";
 import { ComoFuncionaVista } from "./pantallas/como/ComoFuncionaVista";
 import { Evaluacion, ProveedorEvaluacion } from "./pantallas/evaluacion/Evaluacion";
 import { VistaEnVivo } from "./pantallas/mapa/VistaEnVivo";
+import { ProveedorVistas } from "./datos/vistas";
+import { DetalleReciente } from "./pantallas/DetalleReciente";
 import { Entrada } from "./pantallas/Entrada";
 import { Exportacion } from "./pantallas/exportacion/Exportacion";
 import { ProveedorEnVivo } from "./pantallas/envivo/estado";
@@ -48,9 +49,8 @@ function Contenido({ modoDemo }: { modoDemo: boolean }) {
       ) : (
         <>
           <a className="saltar" href="#contenido">Saltar al contenido</a>
-          <AppShell herramientas={modoDemo && (
-            <HerramientasDemo cliente={sesion.cliente} alRestablecer={() => setVersion((v) => v + 1)} />
-          )}>
+          <ProveedorVistas>
+          <AppShell modoDemo={modoDemo} alRestablecer={() => setVersion((v) => v + 1)}>
           {/* Por encima de las pantallas: abrir un expediente no olvida el modo en vivo. */}
           <ProveedorEnVivo key={version}>
           <ProveedorDetalles>
@@ -59,6 +59,7 @@ function Contenido({ modoDemo }: { modoDemo: boolean }) {
               <Route path="/" element={<Navigate to="/casos" replace />} />
               <Route path="/casos" element={<ListaCasos />} />
               <Route path="/casos/:id" element={<RutaExpediente />} />
+              <Route path="/detalle" element={<DetalleReciente />} />
               <Route path="/en-vivo" element={<VistaEnVivo />} />
               <Route path="/como-funciona" element={<ComoFuncionaVista />} />
               <Route path="/evaluacion" element={<Evaluacion />} />
@@ -69,6 +70,7 @@ function Contenido({ modoDemo }: { modoDemo: boolean }) {
           </ProveedorDetalles>
           </ProveedorEnVivo>
           </AppShell>
+          </ProveedorVistas>
         </>
       )}
     </>

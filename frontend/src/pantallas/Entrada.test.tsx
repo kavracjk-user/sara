@@ -48,7 +48,7 @@ test("entrada correcta: valida con /salud y un endpoint protegido; la clave no s
   const claves: string[] = [];
   render(<App modoDemo={false} crearCliente={(c) => { claves.push(c); return cliente; }} />);
   await entrar("analista-01", CLAVE);
-  expect(await screen.findByText(/Analista: analista-01/)).toBeInTheDocument();
+  expect(await screen.findByText(/Sesión: analista-01/)).toBeInTheDocument();
   expect(llamadas.slice(0, 2)).toEqual(["salud", "listarCasos"]); // validación; luego carga la lista
   expect(claves).toEqual([CLAVE]);
   expect(nadaGuardado()).toBe(true);

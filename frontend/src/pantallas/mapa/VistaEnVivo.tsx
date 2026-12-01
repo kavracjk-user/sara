@@ -7,6 +7,7 @@ import { numeroDeCaso } from "../../api/lectura";
 import type { ListaCasos } from "../../api/tipos";
 import { SelloPrioridad } from "../../componentes/SelloPrioridad";
 import { useDetalles } from "../../datos/detalles";
+import { useVistas } from "../../datos/vistas";
 import { useSesionActiva } from "../../sesion/sesion";
 import { DURACION_NUEVO_MS, useEnVivo } from "../envivo/estado";
 import { ultimasLlegadas } from "../envivo/PanelActividad";
@@ -21,6 +22,7 @@ import "./mapa.css";
 export function VistaEnVivo() {
   const { cliente, modoDemo } = useSesionActiva();
   const { intervaloS, mostrar, llegadas } = useEnVivo();
+  const { marcarLectura } = useVistas();
   const [lista, setLista] = useState<ListaCasos | null>(null);
   const [actualizado, setActualizado] = useState<number | null>(null);
   const [ahora, setAhora] = useState(() => Date.now());
@@ -35,7 +37,8 @@ export function VistaEnVivo() {
     setActualizado(Date.now());
     setAhora(Date.now());
     setFallo(null);
-  }, [cliente, modoDemo, mostrar]);
+    marcarLectura();
+  }, [cliente, modoDemo, mostrar, marcarLectura]);
 
   const alFallar = useCallback((error: unknown, esperaMs: number) => {
     if (esErrorApi(error) && error.tipo === "no_autorizado") {

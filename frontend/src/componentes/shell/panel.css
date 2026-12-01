@@ -1,0 +1,13 @@
+/* Rejilla de las vistas con panel derecho (Casos, En vivo, Evaluación). */
+.con-panel { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media screen and (min-width: 1360px) { .con-panel { grid-template-columns: minmax(0, 1fr) 26rem; } }
+.con-panel > .pagina { min-width: 0; width: 100%; }
+
+.panel { background: var(--hoja); border-left: 1px solid var(--linea-fina); padding: 1.25rem 1.5rem; overflow-y: auto; }
+.panel--fijo { position: sticky; top: 0; height: 100vh; }
+.panel--media { position: fixed; top: 0; right: 0; bottom: 0; width: min(28rem, 92vw); z-index: 18; border-left-color: var(--linea-gruesa); }
+.panel--movil { position: fixed; inset: 0; z-index: 18; border: 0; }
+.panel__velo { position: fixed; inset: 0; z-index: 17; background: rgb(0 0 0 / 0.55); }
+.panel__cerrar { float: right; min-height: var(--control-min); padding: 0 0.25rem; background: transparent; border: 0; cursor: pointer; color: var(--secundario); font-size: 0.8125rem; text-decoration: underline; text-underline-offset: 0.2em; }
+.panel__cerrar:hover { color: var(--tinta); }
+@media print { .panel, .panel__velo { display: none !important; } .con-panel { display: block; } }

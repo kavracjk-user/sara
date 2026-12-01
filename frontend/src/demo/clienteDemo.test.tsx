@@ -21,7 +21,7 @@ test("el banner de datos ficticios está siempre visible en demo, antes y despu�
   const u = userEvent.setup();
   await u.type(screen.getByLabelText("Seudónimo de analista"), "analista-demo");
   await u.click(screen.getByRole("button", { name: "Entrar" })); // sin clave: demo la acepta
-  expect(await screen.findByText(/Analista: analista-demo/)).toBeInTheDocument();
+  expect(await screen.findByText(/Sesión: analista-demo/)).toBeInTheDocument();
   expect(screen.getAllByRole("status")[0]).toHaveTextContent(ETIQUETA_DEMO);
 });
 

@@ -10,7 +10,8 @@ import { SelloPrioridad } from "../componentes/SelloPrioridad";
 import { useSesionActiva } from "../sesion/sesion";
 import { ETIQUETA_DECISION, ETIQUETA_TIPO, fechaUtc, motivoInsuficiencia } from "./formato";
 import { PanelLateral } from "../componentes/shell/PanelLateral";
-import { useAnchura } from "../componentes/shell/useAnchura";
+import { usePanelFijo } from "../componentes/shell/useAnchura";
+import { useVistas } from "../datos/vistas";
 import { leido, useAlmacenDetalles, useDetalles, type Detalle } from "../datos/detalles";
 import { enPeriodo, hace, PERIODOS, porEquipo, type Periodo } from "./casos/metricas";
 import { PanelCaso } from "./casos/PanelCaso";
@@ -56,7 +57,8 @@ export function ListaCasos() {
   const [periodo, setPeriodo] = useState<Periodo>("todo");
   const [elegido, setElegido] = useState<string | null>(null);
   const [ahora, setAhora] = useState(() => Date.now());
-  const anchura = useAnchura();
+  const panelFijo = usePanelFijo();
+  const { marcarLectura, recordarCaso } = useVistas();
   const { detalles: almacen } = useAlmacenDetalles();
   const [intento, setIntento] = useState(0);
 
@@ -107,6 +109,12 @@ export function ListaCasos() {
 
   useDetalles(carga.estado === "listo" ? carga.lista.casos : SIN_CASOS);
   useEffect(() => {
+    if (respuesta && "lista" in respuesta) marcarLectura();
+  }, [respuesta, marcarLectura]);
+  useEffect(() => {
+    if (elegido) recordarCaso(elegido);
+  }, [elegido, recordarCaso]);
+  useEffect(() => {
     const reloj = setInterval(() => setAhora(Date.now()), 30_000);
     return () => clearInterval(reloj);
   }, []);
@@ -123,7 +131,7 @@ export function ListaCasos() {
   }, [carga, estado, busqueda, orden, equipo, periodo, ahora]);
 
   // Atajos J / K: siguiente y anterior caso. No actúan mientras se escribe.
-  const abrirPanel = anchura === "grande";
+  const abrirPanel = panelFijo;
   useEffect(() => {
     function tecla(e: KeyboardEvent) {
       const en = e.target as HTMLElement | null;
@@ -148,10 +156,13 @@ export function ListaCasos() {
   const hayFiltros = prioridad !== null || estado !== "todos" || busqueda.trim() !== "";
 
   return (
-    <div className="vista-casos">
+    <div className="con-panel">
     <main className="pagina" id="contenido" tabIndex={-1}>
       <div>
-        <h1 className="lista__titulo">Casos investigados</h1>
+        <div className="lista__encabezado">
+          <h1 className="lista__titulo">Casos investigados</h1>
+          <Link className="boton boton--secundario lista__exportar" to="/exportacion">Exportar</Link>
+        </div>
         {carga.estado === "listo" && <Resumen lista={carga.lista} filtrado={hayFiltros} />}
         <p className="lista__nota">
           La prioridad es una sugerencia de SARA con sus motivos. La decisión es siempre del analista.
@@ -269,11 +280,11 @@ export function ListaCasos() {
       </div>
 
       {carga.estado === "listo" && <PanelActividad casos={carga.lista.casos} />}
-      {anchura === "grande" && (
+      {panelFijo && (
         <p className="lista__atajos"><kbd>J</kbd> / <kbd>K</kbd> caso siguiente / anterior.</p>
       )}
     </main>
-    <PanelLateral anchura={anchura} abierto={elegido !== null} titulo="Caso seleccionado"
+    <PanelLateral abierto={elegido !== null} titulo="Caso seleccionado"
                   alCerrar={() => setElegido(null)}>
       {elegido
         ? <PanelCaso key={elegido} id={elegido} alDecidir={actualizarLista} />

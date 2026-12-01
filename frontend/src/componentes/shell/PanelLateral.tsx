@@ -1,32 +1,33 @@
 /**
- * Panel derecho. En pantalla grande va fijo junto al contenido; en mediana se superpone
- * (Esc o tocar fuera lo cierran) y en el teléfono ocupa toda la pantalla.
+ * Panel derecho. Desde 1360 px va fijo junto al contenido; por debajo se superpone (Esc
+ * o tocar fuera lo cierran) y en el teléfono ocupa toda la pantalla.
  */
 import { useRef, type ReactNode } from "react";
-import { IconoCerrar } from "./iconos";
 import { useDialogo } from "./useDialogo";
-import type { Anchura } from "./useAnchura";
+import { useMovil, usePanelFijo } from "./useAnchura";
+import "./panel.css";
 
-export function PanelLateral({ anchura, abierto, titulo, alCerrar, children }: {
-  anchura: Anchura;
+export function PanelLateral({ abierto, titulo, alCerrar, children }: {
+  /** En panel superpuesto: si se está viendo. En panel fijo: si tiene algo elegido. */
   abierto: boolean;
   titulo: string;
   alCerrar: () => void;
   children: ReactNode;
 }) {
+  const fijo = usePanelFijo();
+  const movil = useMovil();
   const caja = useRef<HTMLElement>(null);
-  const superpuesto = anchura !== "grande";
-  useDialogo(superpuesto && abierto, caja, alCerrar);
-  if (superpuesto && !abierto) return null;
+  useDialogo(!fijo && abierto, caja, alCerrar);
+  if (!fijo && !abierto) return null;
+  const clase = fijo ? "fijo" : movil ? "movil" : "media";
   return (
     <>
-      {superpuesto && <div className="panel__velo" data-testid="velo-panel" onClick={alCerrar} />}
-      <aside ref={caja} tabIndex={-1}
-             className={`panel panel--${superpuesto ? anchura : "fijo"}`} aria-label={titulo}
-             {...(superpuesto ? { role: "dialog", "aria-modal": true } : {})}>
+      {!fijo && <div className="panel__velo" data-testid="velo-panel" onClick={alCerrar} />}
+      <aside ref={caja} tabIndex={-1} className={`panel panel--${clase}`} aria-label={titulo}
+             {...(!fijo ? { role: "dialog", "aria-modal": true } : {})}>
         {abierto && (
           <button type="button" className="panel__cerrar" aria-label="Cerrar el panel" onClick={alCerrar}>
-            <IconoCerrar />
+            Cerrar
           </button>
         )}
         {children}

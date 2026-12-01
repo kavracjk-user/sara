@@ -1,41 +1,51 @@
-.shell { display: grid; grid-template-columns: 13.75rem minmax(0, 1fr); min-height: 100vh; }
-.shell--rail { grid-template-columns: 3.5rem minmax(0, 1fr); }
-.shell--movil { display: block; }
+/* Menú de Grafito: solo texto. La entrada activa lleva una línea de 2px y fondo claro. */
+.shell { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100vh; }
+.shell--menu { grid-template-columns: 13.75rem minmax(0, 1fr); }
 .shell__principal { min-width: 0; }
-.shell__marca { font-weight: 700; font-size: 1.0625rem; letter-spacing: 0.08em; }
+.shell__marca { font-size: 1.0625rem; font-weight: 600; letter-spacing: 0.32em; }
 
 .menu {
   position: sticky; top: 0; align-self: start; height: 100vh; display: flex; flex-direction: column;
-  gap: 0.75rem; padding: 0.625rem 0.5rem; background: var(--hoja); border-right: 1px solid var(--linea-fina);
+  gap: 2rem; padding: 1.25rem 0; background: var(--fondo); border-right: 1px solid var(--linea-fina);
   overflow-y: auto; z-index: 15;
 }
-.menu__cabeza { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: var(--control-min); padding-left: 0.5rem; }
-.shell--rail .menu__cabeza { justify-content: center; padding-left: 0; }
-.menu__icono-boton, .topbar__boton {
-  display: inline-flex; align-items: center; justify-content: center; width: var(--control-min); min-height: var(--control-min);
-  background: transparent; border: 0; border-radius: var(--radio); cursor: pointer; color: var(--secundario);
+.menu__cabeza { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0 0.75rem 0 1.625rem; }
+.menu__boton {
+  display: inline-flex; align-items: center; justify-content: center; width: var(--control-min);
+  min-height: var(--control-min); background: transparent; border: 0; border-radius: var(--radio);
+  cursor: pointer; color: var(--secundario);
 }
-.menu__icono-boton:hover, .topbar__boton:hover { color: var(--tinta); background: var(--manila); }
-.menu__nav { display: flex; flex-direction: column; gap: 0.125rem; }
+.menu__boton:hover { color: var(--tinta); background: var(--manila); }
+.menu__nav { display: flex; flex-direction: column; }
 .menu__nav a {
-  display: flex; align-items: center; gap: 0.75rem; min-height: var(--control-min); padding: 0 0.625rem;
-  border-radius: var(--radio); color: var(--secundario); text-decoration: none; font-size: 0.875rem;
+  display: flex; align-items: center; min-height: 2.1875rem; padding: 0 1rem 0 1.5rem;
+  border-left: 2px solid transparent; color: var(--secundario); text-decoration: none; font-size: 0.875rem;
 }
-.menu__nav a:hover { background: var(--manila); color: var(--tinta); }
-.menu__nav a.active { background: var(--manila); color: var(--tinta); font-weight: 600; }
-.shell--rail .menu__nav a, .shell--rail .menu__salir { justify-content: center; padding: 0; }
-.menu__nav .icono { flex: 0 0 auto; }
-.menu__pie { margin-top: auto; display: flex; flex-direction: column; gap: 0.5rem; }
-.menu__estado { margin: 0; padding: 0 0.5rem; font-size: 0.6875rem; color: var(--secundario); line-height: 1.6; }
-.menu__salir { display: inline-flex; align-items: center; justify-content: center; }
+.menu__nav a:hover { color: var(--tinta); }
+.menu__nav a.active { border-left-color: var(--tinta); background: var(--manila); color: var(--tinta); }
+
+.menu__pie { margin-top: auto; padding: 0 1rem 0 1.625rem; font-size: 0.75rem; line-height: 1.7; color: var(--secundario); }
+.menu__pie p { margin: 0; }
+.menu__demo { display: flex; flex-direction: column; align-items: flex-start; margin-top: 0.25rem; }
+.menu__pie .menu__ficticios { color: var(--aviso-borde); }
+.menu__texto {
+  padding: 0; border: 0; background: transparent; cursor: pointer; font-size: 0.75rem; color: var(--secundario);
+  text-align: left; min-height: 1.75rem; text-decoration: underline; text-underline-offset: 0.2em;
+  text-decoration-color: var(--linea-gruesa);
+}
+.menu__texto:hover { color: var(--tinta); }
+.menu__aviso { color: var(--tinta); }
 
 .topbar {
-  position: sticky; top: 0; z-index: 12; display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.5rem;
-  background: var(--hoja); border-bottom: 1px solid var(--linea-fina);
+  position: sticky; top: 0; z-index: 12; display: flex; align-items: center; gap: 0.75rem; padding: 0.25rem 0.75rem;
+  background: var(--fondo); border-bottom: 1px solid var(--linea-fina);
 }
 .shell__velo { position: fixed; inset: 0; z-index: 14; background: rgb(0 0 0 / 0.55); }
-.menu--cajon { position: fixed; top: 0; left: 0; bottom: 0; width: min(17.5rem, 85vw); height: auto; }
+.menu--cajon { position: fixed; top: 0; left: 0; bottom: 0; width: min(18rem, 85vw); height: auto; }
 
+@media screen and (pointer: coarse), screen and (max-width: 767px) {
+  .menu__nav a, .menu__texto { min-height: max(2.75rem, 44px); }
+}
 @media screen and (prefers-reduced-motion: no-preference) {
   .shell { transition: grid-template-columns 180ms ease; }
   .menu--cajon { animation: cajon-entra 180ms ease-out; }
@@ -45,10 +55,11 @@
   to { translate: 0 0; }
 }
 
-/* En demo, el banner fijo ocupa la parte de arriba: menú y panel empiezan debajo. */
+/* En demo, el banner fijo ocupa la parte de arriba: menú, barra y panel van debajo. */
 .banner-demo ~ .shell .menu:not(.menu--cajon), .banner-demo ~ .shell .panel--fijo {
   top: 1.875rem; height: calc(100vh - 1.875rem);
 }
+.banner-demo ~ .shell .topbar { top: 1.875rem; }
 
 @media print {
   .shell { display: block; min-height: 0; }

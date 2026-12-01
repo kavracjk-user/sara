@@ -14,7 +14,7 @@ async function entrarCon(crear: () => ClienteSara) {
   await u.type(screen.getByLabelText("Seudónimo de analista"), "analista-01");
   await u.type(screen.getByLabelText("Clave de API"), "clave-de-prueba");
   await u.click(screen.getByRole("button", { name: "Entrar" }));
-  await screen.findByText(/Analista: analista-01/);
+  await screen.findByText(/Sesión: analista-01/);
   return u;
 }
 

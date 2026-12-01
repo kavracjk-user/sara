@@ -129,10 +129,6 @@ main:focus { outline: none; }
   }
 }
 
-.herramientas-demo { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; padding: 0.5rem 1.5rem; border-bottom: 1px solid var(--linea-fina); }
-.herramientas-demo .boton { min-height: 2.125rem; font-size: 0.8125rem; }
-.herramientas-demo__aviso { font-size: 0.8125rem; color: var(--secundario); }
-@media screen and (max-width: 767px) { .herramientas-demo { padding: 0.5rem 0.75rem; } .herramientas-demo .boton { min-height: var(--control-min); } }
 
 
 /* Transiciones cortas; sin ellas si se pidió reducir el movimiento (shell.css). */
