@@ -145,7 +145,7 @@ test("móvil: se cierra al tocar fuera y al elegir una sección", async () => {
   expect(screen.queryByRole("dialog", { name: "Menú" })).not.toBeInTheDocument();
   await u.click(boton("Abrir el menú"));
   await u.click(within(nav()).getByRole("link", { name: "Cómo funciona" }));
-  expect(await screen.findByRole("heading", { level: 1, name: "Cómo funciona" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { level: 1, name: "De la alerta a la decisión" })).toBeInTheDocument();
   expect(screen.queryByRole("dialog", { name: "Menú" })).not.toBeInTheDocument();
 });
 

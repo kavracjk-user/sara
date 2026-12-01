@@ -232,14 +232,17 @@ test("mapa: sin IP no hay orígenes; «Hoy» cuenta en UTC", () => {
 // ---------- Cómo funciona ----------
 test("Cómo funciona: diligencias, papeles, arquitectura, límites y 4 prioridades", async () => {
   await demo("/como-funciona", false);
-  await screen.findByRole("heading", { level: 1, name: "Cómo funciona" });
-  for (const titulo of ["Las 5 diligencias, todas de solo lectura", "Reparto de papeles",
-    "Arquitectura", "Lo que SARA no hace", "Las 4 prioridades sugeridas"]) {
+  await screen.findByRole("heading", { level: 1, name: "De la alerta a la decisión" });
+  for (const titulo of ["Las 5 diligencias, todas de solo lectura", "Cómo se reparten los papeles",
+    "Arquitectura", "Lo que SARA no hace", "Las cuatro prioridades"]) {
     expect(screen.getByRole("heading", { level: 2, name: titulo })).toBeInTheDocument();
   }
   expect(document.querySelectorAll(".como-vista__diligencias li")).toHaveLength(5);
   expect(document.querySelectorAll(".como-vista__prioridades > div")).toHaveLength(4);
   expect(screen.getByText(/No bloquea, no aísla/)).toBeInTheDocument();
+  expect(screen.getByText(/Arquitectura hexagonal/)).toBeInTheDocument();
+  expect([...document.querySelectorAll(".como-vista__numero")].map((n) => n.textContent!.slice(0, 2)))
+    .toEqual(["01", "02", "03", "04", "05"]);
 });
 
 // ---------- Evaluación ----------

@@ -1,5 +1,6 @@
 /** «Cómo funciona»: contenido fijo. Los ejemplos son ilustrativos, no datos del lab. */
-import { SelloPrioridad } from "../../componentes/SelloPrioridad";
+import { CLASE_PRIORIDAD } from "../mapa/modeloMapa";
+import "../mapa/mapa.css"; // puntos de prioridad
 import "./como.css";
 
 export const DILIGENCIAS_EXPLICADAS = [
@@ -17,6 +18,12 @@ const PRIORIDADES_EXPLICADAS = [
   { nivel: "Información insuficiente", texto: "Falta el nivel, el activo no está catalogado o la regla no se pudo clasificar. Nunca equivale a riesgo bajo." },
 ];
 
+const PAPELES = [
+  { quien: "Wazuh", que: "Detecta y genera la alerta. SARA no cambia nada en él." },
+  { quien: "SARA", que: "Investiga, sugiere una prioridad con sus motivos y guarda el expediente." },
+  { quien: "Analista", que: "Revisa, decide (escalar, descartar o pedir más información) y justifica." },
+];
+
 const ARQUITECTURA = [
   { nombre: "Wazuh", papel: "detecta y guarda las alertas" },
   { nombre: "Prefect", papel: "orquesta las diligencias" },
@@ -25,38 +32,46 @@ const ARQUITECTURA = [
   { nombre: "React", papel: "muestra y recoge la decisión" },
 ];
 
+const NO_HACE = [
+  "No bloquea, no aísla equipos ni responde de forma automática.",
+  "No escribe en Wazuh: lo lee con un usuario de solo consulta.",
+  "No decide por el analista.",
+  "No evalúa el riesgo: ordena la atención.",
+  "No rellena datos que faltan ni trata su ausencia como algo bueno.",
+];
+
 export function ComoFuncionaVista() {
   return (
     <main className="pagina como-vista" id="contenido" tabIndex={-1}>
-      <div>
-        <h1>Cómo funciona</h1>
-        <p className="secundario">
+      <header>
+        <h1>De la alerta a la decisión</h1>
+        <p className="como-vista__subtitulo">
           SARA apoya la investigación inicial de una alerta: reúne contexto, sugiere una
           prioridad y explica por qué. La decisión es siempre del analista.
         </p>
-      </div>
+      </header>
 
-      <section aria-labelledby="c-diligencias">
+      <section className="como-vista__diligencias-seccion" aria-labelledby="c-diligencias">
         <h2 id="c-diligencias">Las 5 diligencias, todas de solo lectura</h2>
-        <p className="secundario como-vista__nota">Los ejemplos son ilustrativos.</p>
         <ol className="como-vista__diligencias">
-          {DILIGENCIAS_EXPLICADAS.map((d) => (
+          {DILIGENCIAS_EXPLICADAS.map((d, i) => (
             <li key={d.nombre}>
-              <span className="mono secundario">{d.codigo}</span>
+              <span className="como-vista__numero mono">
+                {String(i + 1).padStart(2, "0")} · {d.codigo}
+              </span>
               <h3>{d.nombre}</h3>
               <p>{d.que}</p>
-              <p className="secundario">Ejemplo: {d.ejemplo}.</p>
+              <p className="como-vista__ejemplo">Ejemplo: {d.ejemplo}.</p>
             </li>
           ))}
         </ol>
+        <p className="como-vista__nota">Los ejemplos son ilustrativos.</p>
       </section>
 
       <section aria-labelledby="c-papeles">
-        <h2 id="c-papeles">Reparto de papeles</h2>
+        <h2 id="c-papeles">Cómo se reparten los papeles</h2>
         <dl className="como-vista__papeles">
-          <div><dt>Wazuh</dt><dd>Detecta y genera la alerta. SARA no cambia nada en él.</dd></div>
-          <div><dt>SARA</dt><dd>Investiga, sugiere una prioridad con sus motivos y guarda el expediente.</dd></div>
-          <div><dt>Analista</dt><dd>Revisa, decide (escalar, descartar o pedir más información) y justifica.</dd></div>
+          {PAPELES.map((p) => <div key={p.quien}><dt>{p.quien}</dt><dd>{p.que}</dd></div>)}
         </dl>
       </section>
 
@@ -64,27 +79,33 @@ export function ComoFuncionaVista() {
         <h2 id="c-arquitectura">Arquitectura</h2>
         <ol className="como-vista__flujo" aria-label="Wazuh, Prefect, PostgreSQL, FastAPI y React">
           {ARQUITECTURA.map((a) => (
-            <li key={a.nombre}><strong>{a.nombre}</strong><span className="secundario">{a.papel}</span></li>
+            <li key={a.nombre}><strong>{a.nombre}</strong><span>{a.papel}</span></li>
           ))}
         </ol>
+        <p className="como-vista__nota">
+          Arquitectura hexagonal: Wazuh, la base de datos y la interfaz son piezas
+          reemplazables; la lógica de prioridad no depende de ninguna.
+        </p>
       </section>
 
       <section aria-labelledby="c-no">
         <h2 id="c-no">Lo que SARA no hace</h2>
         <ul className="como-vista__no">
-          <li>No bloquea, no aísla equipos ni responde de forma automática.</li>
-          <li>No escribe en Wazuh: lo lee con un usuario de solo consulta.</li>
-          <li>No decide por el analista.</li>
-          <li>No evalúa el riesgo: ordena la atención.</li>
-          <li>No rellena datos que faltan ni trata su ausencia como algo bueno.</li>
+          {NO_HACE.map((t) => <li key={t}>{t}</li>)}
         </ul>
       </section>
 
       <section aria-labelledby="c-prioridades">
-        <h2 id="c-prioridades">Las 4 prioridades sugeridas</h2>
+        <h2 id="c-prioridades">Las cuatro prioridades</h2>
         <dl className="como-vista__prioridades">
           {PRIORIDADES_EXPLICADAS.map((p) => (
-            <div key={p.nivel}><dt><SelloPrioridad nivel={p.nivel} /></dt><dd>{p.texto}</dd></div>
+            <div key={p.nivel}>
+              <dt className={`como-vista__prioridad--${CLASE_PRIORIDAD[p.nivel]}`}>
+                <span className={`punto punto--${CLASE_PRIORIDAD[p.nivel]}`} aria-hidden="true" />
+                {p.nivel}
+              </dt>
+              <dd>{p.texto}</dd>
+            </div>
           ))}
         </dl>
       </section>
