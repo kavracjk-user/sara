@@ -7,8 +7,8 @@ export const MAX_GRUPOS = 5;
 
 /** Los códigos que se cambian por su nombre. Cualquier otro se imprime tal como llegó. */
 export const CODIGOS_CON_NOMBRE: readonly string[] = [
-  "P1_lectura_alerta", "P2_normalizacion", "P3_indicadores", "P4_catalogo_activos",
-  "P4_alertas_relacionadas",
+  "P1_lectura_alerta", "P2_normalizacion", "P2_validacion", "P3_indicadores",
+  "P4_catalogo_activos", "P4_alertas_relacionadas",
 ];
 
 /** El motivo de la API, con el nombre en español en lugar de cada código conocido. Se

@@ -155,13 +155,15 @@ test("papel: horas distintas van por fila, 5 grupos como máximo y sin decisión
 test("motivos en papel: códigos conocidos por su nombre", () => {
   expect(motivoEnPapel("Atención: hubo pasos fallidos (P4_alertas_relacionadas); no implica riesgo bajo."))
     .toBe("Atención: hubo pasos fallidos (Buscar alertas relacionadas); no implica riesgo bajo.");
+  expect(motivoEnPapel("Atención: hubo pasos fallidos (P2_validacion); no implica riesgo bajo."))
+    .toBe("Atención: hubo pasos fallidos (Validar los campos obligatorios); no implica riesgo bajo.");
   expect(motivoEnPapel("P1_lectura_alerta, P2_normalizacion, P3_indicadores y P4_catalogo_activos."))
     .toBe("Leer la alerta del índice, Normalizar la alerta, Extraer indicadores y Consultar el catálogo de activos.");
 });
 
 test("motivos en papel: un código desconocido o un texto sin códigos no cambian", () => {
   for (const motivo of [
-    "Falló (P9_otro_paso).", "Falló (P2_validacion).", "Falló (P4_alertas_relacionadas_v2).",
+    "Falló (P9_otro_paso).", "Falló (P4_alertas_relacionadas_v2).",
     "Falló XP1_lectura_alerta.", "Nivel de regla 12 => alerta de nivel Alto.", "",
   ]) expect(motivoEnPapel(motivo)).toBe(motivo);
 });
