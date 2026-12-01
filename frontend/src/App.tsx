@@ -5,6 +5,7 @@ import { AppShell } from "./componentes/shell/AppShell";
 import { API_URL, MODO_DEMO } from "./configuracion";
 import { ClienteDemo } from "./demo/clienteDemo";
 import { HerramientasDemo } from "./demo/HerramientasDemo";
+import { ProveedorDetalles } from "./datos/detalles";
 import { Entrada } from "./pantallas/Entrada";
 import { Exportacion } from "./pantallas/exportacion/Exportacion";
 import { ProveedorEnVivo } from "./pantallas/envivo/estado";
@@ -49,6 +50,7 @@ function Contenido({ modoDemo }: { modoDemo: boolean }) {
           )}>
           {/* Por encima de las pantallas: abrir un expediente no olvida el modo en vivo. */}
           <ProveedorEnVivo key={version}>
+          <ProveedorDetalles>
             <Routes>
               <Route path="/" element={<Navigate to="/casos" replace />} />
               <Route path="/casos" element={<ListaCasos />} />
@@ -56,6 +58,7 @@ function Contenido({ modoDemo }: { modoDemo: boolean }) {
               <Route path="/exportacion" element={<Exportacion />} />
               <Route path="*" element={<NoEncontrada />} />
             </Routes>
+          </ProveedorDetalles>
           </ProveedorEnVivo>
           </AppShell>
         </>

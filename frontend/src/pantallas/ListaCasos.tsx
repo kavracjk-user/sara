@@ -9,15 +9,23 @@ import { ComoFunciona } from "../componentes/ComoFunciona";
 import { SelloPrioridad } from "../componentes/SelloPrioridad";
 import { useSesionActiva } from "../sesion/sesion";
 import { ETIQUETA_DECISION, ETIQUETA_TIPO, fechaUtc, motivoInsuficiencia } from "./formato";
+import { PanelLateral } from "../componentes/shell/PanelLateral";
+import { useAnchura } from "../componentes/shell/useAnchura";
+import { leido, useAlmacenDetalles, useDetalles, type Detalle } from "../datos/detalles";
+import { enPeriodo, hace, PERIODOS, porEquipo, type Periodo } from "./casos/metricas";
+import { PanelCaso } from "./casos/PanelCaso";
+import { Graficos, Kpis } from "./casos/Resumenes";
 import { estadoDe, PASO_CATALOGO, textoValor } from "./expediente/modelo";
 import { BarraEnVivo } from "./envivo/BarraEnVivo";
 import { PanelActividad } from "./envivo/PanelActividad";
 import { useListaEnVivo } from "./envivo/useListaEnVivo";
 import { InvestigarAlerta } from "./InvestigarAlerta";
-import { contar, ordenar, ORDENES, type Orden } from "./orden";
+import { ordenar, ORDENES, type Orden } from "./orden";
 import "./lista.css";
+import "./casos/casos.css";
 
 const TAMANO = 100;
+const SIN_CASOS: ResumenCaso[] = [];
 type FiltroEstado = "todos" | "pendiente" | "escalar" | "descartar" | "solicitar_mas_informacion";
 const ESTADOS: { valor: FiltroEstado; texto: string }[] = [
   { valor: "todos", texto: "Todos" },
@@ -44,7 +52,12 @@ export function ListaCasos() {
   const [pagina, setPagina] = useState(1);
   const [respuesta, setRespuesta] = useState<Respuesta | null>(null);
   const [investigando, setInvestigando] = useState(false);
-  const [motivos, setMotivos] = useState<Record<string, string>>({});
+  const [equipo, setEquipo] = useState("");
+  const [periodo, setPeriodo] = useState<Periodo>("todo");
+  const [elegido, setElegido] = useState<string | null>(null);
+  const [ahora, setAhora] = useState(() => Date.now());
+  const anchura = useAnchura();
+  const { detalles: almacen } = useAlmacenDetalles();
   const [intento, setIntento] = useState(0);
 
   const consulta = JSON.stringify({ pagina, prioridad, estado, intento });
@@ -52,8 +65,6 @@ export function ListaCasos() {
     respuesta?.consulta !== consulta ? { estado: "cargando" }
       : "lista" in respuesta ? { estado: "listo", lista: respuesta.lista }
       : { estado: "error", mensaje: respuesta.error }), [respuesta, consulta]);
-  const pedidos = useRef(new Set<string>());
-
   // La misma consulta de siempre; la usan la carga normal y el modo «En vivo».
   const pedir = useCallback(() => cliente.listarCasos({
     pagina, tamano: TAMANO,
@@ -94,39 +105,51 @@ export function ListaCasos() {
     descartarRetenida();
   }, [consulta, descartarRetenida]);
 
-  // El listado no trae los motivos: para «Información insuficiente» se piden al expediente.
+  useDetalles(carga.estado === "listo" ? carga.lista.casos : SIN_CASOS);
   useEffect(() => {
-    if (carga.estado !== "listo") return;
-    const faltan = carga.lista.casos.filter(
-      (c) => c.prioridad_sugerida === "Información insuficiente" && !pedidos.current.has(c.id));
-    for (const c of faltan) {
-      pedidos.current.add(c.id);
-      cliente.obtenerCaso(c.id)
-        // Si el catálogo falló, la API igual dice «no figura»: se corrige la lectura.
-        .then((e) => estadoDe(e.pasos, PASO_CATALOGO) === "fallido"
-          ? "No se pudo consultar el catálogo de activos."
-          : motivoInsuficiencia(e.prioridad?.motivos ?? []))
-        .catch(() => null)
-        .then((m) => setMotivos((prev) => ({ ...prev, [c.id]: m ?? "Motivo no disponible." })));
-    }
-  }, [carga, cliente]);
+    const reloj = setInterval(() => setAhora(Date.now()), 30_000);
+    return () => clearInterval(reloj);
+  }, []);
 
   const visibles = useMemo(() => {
     if (carga.estado !== "listo") return [];
     const texto = busqueda.trim().toLowerCase();
     return ordenar(carga.lista.casos, orden)
       .filter((c) => estado === "todos" || estado === "pendiente" || c.decision === estado)
+      .filter((c) => !equipo || (c.agente_nombre ?? "Sin nombre") === equipo)
+      .filter((c) => enPeriodo(c, periodo, ahora))
       .filter((c) => !texto || [c.numero_caso, c.agente_nombre, c.agente_id]
         .some((v) => (v ?? "").toLowerCase().includes(texto)));
-  }, [carga, estado, busqueda, orden]);
+  }, [carga, estado, busqueda, orden, equipo, periodo, ahora]);
+
+  // Atajos J / K: siguiente y anterior caso. No actúan mientras se escribe.
+  const abrirPanel = anchura === "grande";
+  useEffect(() => {
+    function tecla(e: KeyboardEvent) {
+      const en = e.target as HTMLElement | null;
+      if (e.ctrlKey || e.metaKey || e.altKey || en?.closest("input, textarea, select, [role=dialog]")) return;
+      const paso = e.key === "j" ? 1 : e.key === "k" ? -1 : 0;
+      if (!paso || !abrirPanel || visibles.length === 0) return;
+      const i = visibles.findIndex((c) => c.id === elegido);
+      const siguiente = visibles[Math.min(visibles.length - 1, Math.max(0, i + paso))];
+      if (siguiente) setElegido(siguiente.id);
+    }
+    document.addEventListener("keydown", tecla);
+    return () => document.removeEventListener("keydown", tecla);
+  }, [visibles, elegido, abrirPanel]);
+
+  const actualizarLista = () => {
+    const actual = consultaActual.current;
+    pedir().then((lista) => setRespuesta({ consulta: actual, lista })).catch(() => undefined);
+  };
 
   const reintentar = useCallback(() => setIntento((i) => i + 1), []);
   const hayFiltros = prioridad !== null || estado !== "todos" || busqueda.trim() !== "";
 
   return (
+    <div className="vista-casos">
     <main className="pagina" id="contenido" tabIndex={-1}>
       <div>
-        <div className="etiqueta">Archivo de casos</div>
         <h1 className="lista__titulo">Casos investigados</h1>
         {carga.estado === "listo" && <Resumen lista={carga.lista} filtrado={hayFiltros} />}
         <p className="lista__nota">
@@ -141,7 +164,10 @@ export function ListaCasos() {
       <BarraEnVivo vivo={vivo} modoDemo={modoDemo} />
 
       {carga.estado === "listo" && (
-        <Contadores lista={carga.lista} filtrado={hayFiltros} />
+        <>
+          <Kpis lista={carga.lista} filtrado={hayFiltros} detalles={almacen} />
+          <Graficos lista={carga.lista} />
+        </>
       )}
 
       <div className="lista__herramientas">
@@ -157,6 +183,21 @@ export function ListaCasos() {
             setPagina(1);
           }}>
             {ESTADOS.map((s) => <option key={s.valor} value={s.valor}>{s.texto}</option>)}
+          </select>
+        </div>
+        <div className="campo">
+          <label htmlFor="equipo">Equipo</label>
+          <select id="equipo" value={equipo} onChange={(e) => setEquipo(e.target.value)}>
+            <option value="">Todos</option>
+            {(carga.estado === "listo" ? porEquipo(carga.lista.casos) : []).map((x) => (
+              <option key={x.equipo} value={x.equipo}>{x.equipo}</option>
+            ))}
+          </select>
+        </div>
+        <div className="campo">
+          <label htmlFor="periodo">Periodo</label>
+          <select id="periodo" value={periodo} onChange={(e) => setPeriodo(e.target.value as Periodo)}>
+            {PERIODOS.map((x) => <option key={x.valor} value={x.valor}>{x.texto}</option>)}
           </select>
         </div>
         <div className="campo">
@@ -217,7 +258,8 @@ export function ListaCasos() {
             </div>
           )}
           {carga.estado === "listo" && visibles.length > 0 && (
-            <Tabla casos={visibles} motivos={motivos} esNuevo={vivo.esNuevo} />
+            <Tabla casos={visibles} detalles={almacen} esNuevo={vivo.esNuevo} ahora={ahora}
+                   elegido={elegido} elegir={setElegido} />
           )}
         </section>
         {carga.estado === "listo" && carga.lista.total > TAMANO && (
@@ -226,7 +268,17 @@ export function ListaCasos() {
       </div>
 
       {carga.estado === "listo" && <PanelActividad casos={carga.lista.casos} />}
+      {anchura === "grande" && (
+        <p className="lista__atajos"><kbd>J</kbd> / <kbd>K</kbd> caso siguiente / anterior.</p>
+      )}
     </main>
+    <PanelLateral anchura={anchura} abierto={elegido !== null} titulo="Caso seleccionado"
+                  alCerrar={() => setElegido(null)}>
+      {elegido
+        ? <PanelCaso key={elegido} id={elegido} alDecidir={actualizarLista} />
+        : <p className="panel__vacio">Elige un caso de la lista (su resumen) para verlo aquí y registrar tu decisión.</p>}
+    </PanelLateral>
+    </div>
   );
 }
 
@@ -239,85 +291,97 @@ function Resumen({ lista, filtrado }: { lista: Lista; filtrado: boolean }) {
   );
 }
 
-/** Solo cuentan los casos cargados en esta página (hasta 100) con los filtros puestos. */
-function Contadores({ lista, filtrado }: { lista: Lista; filtrado: boolean }) {
-  const n = contar(lista.casos);
-  const parcial = lista.total > lista.casos.length;
-  return (
-    <section className="contadores" aria-label="Contadores de casos" data-recorrido="contadores">
-      <dl>
-        <div><dt>Pendientes de decisión</dt><dd className="mono">{n.pendientes}</dd></div>
-        <div><dt>Alta pendientes</dt><dd className="mono">{n.altaPendientes}</dd></div>
-        <div><dt>Con decisión</dt><dd className="mono">{n.conDecision}</dd></div>
-      </dl>
-      <p>
-        Calculados con {lista.casos.length} casos cargados
-        {filtrado ? ", con los filtros puestos" : ""}
-        {parcial ? ` (de ${lista.total}; faltan los de otras páginas)` : ""}.
-      </p>
-    </section>
-  );
+function motivoDe(d: Detalle | undefined): string {
+  if (d === undefined) return "Consultando el motivo…";
+  const e = leido(d);
+  if (!e) return "Motivo no disponible.";
+  // Si el catálogo falló, la API igual dice «no figura»: se corrige la lectura.
+  return estadoDe(e.pasos, PASO_CATALOGO) === "fallido"
+    ? "No se pudo consultar el catálogo de activos."
+    : motivoInsuficiencia(e.prioridad?.motivos ?? []) ?? "Motivo no disponible.";
 }
 
-function Tabla({ casos, motivos, esNuevo }: {
+function Tabla({ casos, detalles, esNuevo, ahora, elegido, elegir }: {
   casos: ResumenCaso[];
-  motivos: Record<string, string>;
+  detalles: ReadonlyMap<string, Detalle>;
   esNuevo: (id: string) => boolean;
+  ahora: number;
+  elegido: string | null;
+  elegir: (id: string) => void;
 }) {
   return (
     <table className="lista__tabla apilable">
       <thead>
         <tr>
+          <th scope="col">Prioridad</th>
           <th scope="col">Caso</th>
-          <th scope="col">Investigada por SARA</th>
-          <th scope="col">Agente / activo</th>
+          <th scope="col">Resumen</th>
+          <th scope="col">Activo</th>
           <th scope="col">Regla</th>
-          <th scope="col">Prioridad sugerida</th>
-          <th scope="col">Estado de revisión</th>
+          <th scope="col">IP origen</th>
+          <th scope="col">Investigada</th>
+          <th scope="col">Decisión</th>
         </tr>
       </thead>
       <tbody>
-        {casos.map((c) => (
-          <tr key={c.id} data-prioridad={c.prioridad_sugerida ?? ""}
-              className={esNuevo(c.id) ? "lista__fila--nueva" : undefined}>
-            <td data-etiqueta="Caso">
-              <Link className="mono lista__numero" to={"/casos/" + encodeURIComponent(c.id)}>
-                {numeroDeCaso(c) ?? "Sin número"}
-              </Link>
-              {esNuevo(c.id) && <span className="marca-nuevo">NUEVO</span>}
-              {!numeroDeCaso(c) && (
-                <span className="mono secundario lista__menor lista__id">alerta {c.id}</span>
-              )}
-            </td>
-            <td data-etiqueta="Investigada por SARA" className="mono">{fechaUtc(c.t0)}</td>
-            <td data-etiqueta="Agente / activo">
-              {c.agente_nombre ?? <span className="no-disponible">{textoValor(c.agente_nombre)}</span>}
-              <br /><span className="mono secundario lista__menor">agente {c.agente_id ?? "—"}</span>
-            </td>
-            <td data-etiqueta="Regla">
-              <span className="mono">{c.regla_id ?? "—"}</span>
-              <br /><span className="secundario lista__menor">
-                {ETIQUETA_TIPO[c.tipo_alerta] ?? c.tipo_alerta} · nivel{" "}
-                <span className="mono">{c.regla_nivel ?? "—"}</span>
-              </span>
-            </td>
-            <td data-etiqueta="Prioridad sugerida">
-              <SelloPrioridad nivel={c.prioridad_sugerida} />
-              {c.prioridad_sugerida === "Información insuficiente" && (
-                <span className="lista__motivo">
-                  {motivos[c.id] ?? "Consultando el motivo…"}
+        {casos.map((c) => {
+          const e = leido(detalles.get(c.id));
+          return (
+            <tr key={c.id} data-prioridad={c.prioridad_sugerida ?? ""}
+                aria-selected={elegido === c.id}
+                className={esNuevo(c.id) ? "lista__fila--nueva" : undefined}
+                onClick={(ev) => {
+                  if (!(ev.target as HTMLElement).closest("a, button")) elegir(c.id);
+                }}>
+              <td data-etiqueta="Prioridad">
+                <SelloPrioridad nivel={c.prioridad_sugerida} />
+                {c.prioridad_sugerida === "Información insuficiente" && (
+                  <span className="lista__motivo">{motivoDe(detalles.get(c.id))}</span>
+                )}
+              </td>
+              <td data-etiqueta="Caso">
+                <Link className="mono lista__numero" to={"/casos/" + encodeURIComponent(c.id)}>
+                  {numeroDeCaso(c) ?? "Sin número"}
+                </Link>
+                {esNuevo(c.id) && <span className="marca-nuevo">NUEVO</span>}
+                {!numeroDeCaso(c) && (
+                  <span className="mono secundario lista__menor lista__id">alerta {c.id}</span>
+                )}
+              </td>
+              <td data-etiqueta="Resumen">
+                <button type="button" className="lista__ver" onClick={() => elegir(c.id)}
+                        aria-label={`Ver en el panel el caso ${numeroDeCaso(c) ?? c.id}`}>
+                  <span className="lista__resumen-texto">
+                    {e?.alerta.regla_descripcion ?? ETIQUETA_TIPO[c.tipo_alerta] ?? c.tipo_alerta}
+                  </span>
+                </button>
+              </td>
+              <td data-etiqueta="Activo">
+                {c.agente_nombre ?? <span className="no-disponible">{textoValor(c.agente_nombre)}</span>}
+                <br /><span className="mono secundario lista__menor">agente {c.agente_id ?? "—"}</span>
+              </td>
+              <td data-etiqueta="Regla">
+                <span className="mono">{c.regla_id ?? "—"}</span>
+                <br /><span className="secundario lista__menor">
+                  {ETIQUETA_TIPO[c.tipo_alerta] ?? c.tipo_alerta} · nivel{" "}
+                  <span className="mono">{c.regla_nivel ?? "—"}</span>
                 </span>
-              )}
-            </td>
-            <td data-etiqueta="Estado de revisión">
-              {c.decision ? (
-                <span className="lista__decidido">Decidido: {ETIQUETA_DECISION[c.decision] ?? c.decision}</span>
-              ) : (
-                <span className="no-disponible">Pendiente de decisión</span>
-              )}
-            </td>
-          </tr>
-        ))}
+              </td>
+              <td data-etiqueta="IP origen" className="mono">{e?.alerta.ip_origen ?? "—"}</td>
+              <td data-etiqueta="Investigada">
+                {hace(c.t0, ahora)}
+                <br /><span className="mono secundario lista__menor">{fechaUtc(c.t0)}</span>
+              </td>
+              <td data-etiqueta="Decisión">
+                {c.decision ? (
+                  <span className="lista__decidido">Decidido: {ETIQUETA_DECISION[c.decision] ?? c.decision}</span>
+                ) : (
+                  <span className="no-disponible">Pendiente de decisión</span>
+                )}
+              </td>
+            </tr>
+          );
+        })}
       </tbody>
     </table>
   );

@@ -1,22 +1,17 @@
-.lista__titulo { margin: 8px 0 12px; font-size: 44px; line-height: 1.05; }
-.lista__resumen { margin: 0; font-family: var(--fuente-titulo); font-size: 21px; line-height: 1.4; max-width: 760px; }
-.lista__nota { margin: 10px 0 0; font-size: 14px; color: var(--secundario); }
-
-.contadores { background: var(--hoja); border: 1px solid var(--linea-borde); border-top: 3px solid var(--linea-gruesa); padding: 12px 20px; }
-.contadores dl { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.contadores dt { font-size: 11px; color: var(--secundario); text-transform: uppercase; letter-spacing: 0.08em; }
-.contadores dd { margin: 0; font-size: 32px; font-weight: 500; line-height: 1.2; }
-.contadores p { margin: 4px 0 0; font-size: 12px; color: var(--secundario); }
+.lista__titulo { margin: 0 0 4px; font-size: 22px; line-height: 1.2; }
+.lista__resumen { margin: 0; font-size: 14px; }
+.lista__nota { margin: 4px 0 0; font-size: 13px; color: var(--secundario); }
 
 .lista__herramientas { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
-.lista__busqueda { flex: 1 1 280px; }
+.lista__busqueda { flex: 1 1 240px; }
+.lista__herramientas .campo label { font-size: 12px; color: var(--secundario); }
 
 .lista__pestanas { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-end; padding-left: 8px; }
 .lista__pestana {
   cursor: pointer; min-height: var(--control-min); padding: 0 18px;
   border: 1px solid var(--linea-borde); border-bottom: 0; border-radius: 10px 10px 0 0;
   background: var(--manila); color: var(--secundario);
-  font-family: var(--fuente-dato); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+  font-size: 13px;
 }
 .lista__pestana--activa {
   background: var(--hoja); color: var(--tinta); font-weight: 500;
@@ -26,14 +21,14 @@
 .lista__hoja { background: var(--hoja); border: 1px solid var(--linea-borde); overflow-x: auto; }
 .lista__aviso { border: 0; }
 
-.lista__tabla { width: 100%; min-width: 960px; border-collapse: collapse; }
+.lista__tabla { width: 100%; min-width: 880px; border-collapse: collapse; font-size: 14px; }
 .lista__tabla th {
-  text-align: left; padding: 12px 20px; border-bottom: 2px solid var(--linea-gruesa);
-  font-family: var(--fuente-dato); font-size: 11px; font-weight: 400; letter-spacing: 0.08em;
-  text-transform: uppercase; color: var(--secundario);
+  text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--linea-gruesa);
+  font-size: 12px; font-weight: 500; color: var(--secundario);
 }
-.lista__tabla td { padding: 16px 20px; border-bottom: 1px solid var(--linea-fina); vertical-align: middle; }
-.lista__tabla tbody tr:hover { background: var(--fondo); }
+.lista__tabla td { padding: 10px; vertical-align: top; border-bottom: 1px solid var(--linea-fina); vertical-align: middle; }
+.lista__tabla tbody tr { cursor: pointer; }
+.lista__tabla tbody tr:hover { background: var(--manila); }
 .lista__numero { font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 .lista__menor { font-size: 12px; }
 .lista__motivo { display: block; margin-top: 6px; font-size: 12px; color: var(--secundario); max-width: 220px; }
@@ -52,9 +47,7 @@
 .investigar__acciones { display: flex; gap: 12px; }
 /* Números de caso y fechas no se parten en dos líneas. */
 .lista__numero, .lista__tabla td.mono { white-space: nowrap; }
-@media screen and (max-width: 720px) {
-  .lista__titulo { font-size: 32px; }
-  .lista__resumen { font-size: 18px; }
+@media screen and (max-width: 767px) {
   .lista__hoja { overflow-x: visible; }
   .lista__tabla { min-width: 0; }
   .lista__tabla tr { padding-left: 14px; padding-right: 14px; }
@@ -63,7 +56,6 @@
   .lista__pestanas { padding-left: 0; }
   .lista__herramientas .campo, .lista__herramientas .boton { flex: 1 1 100%; }
 }
-@media screen and (max-width: 520px) { .contadores { padding: 10px 12px; } .contadores dd { font-size: 24px; } .contadores dl { gap: 8px; } }
 
 /* Progreso de una investigación. En tinta. */
 .progreso { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
