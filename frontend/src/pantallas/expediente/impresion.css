@@ -2,10 +2,11 @@
 .solo-impresion { display: none; }
 
 @media print {
-  @page { margin: 14mm 12mm 16mm; }
+  /* El pie y la numeración van en los márgenes (ver reglasDePagina en impresionModelo). */
+  @page { size: A4; margin: 14mm 16mm; }
 
   html, body { background: #fff; }
-  body { font-size: 11pt; }
+  body { font-size: 9.5pt; line-height: 1.35; }
 
   /* Fuera lo que es de la pantalla: cabecera, navegación, banner, ayudas y formulario. */
   .cabecera, .cabecera__nav, .saltar, .banner-demo, .recorrido,
@@ -14,43 +15,91 @@
     display: none !important;
   }
   .solo-impresion { display: block; }
+  /* La versión de papel reemplaza a la pantalla. Si no llegara a montarse, se imprime la
+     pantalla: nunca una hoja en blanco. */
+  .pagina--expediente:has(> .papel) > .expediente { display: none !important; }
 
-  /* Una sola columna, sin alturas mínimas ni márgenes que creen una hoja en blanco. */
   .pagina, .pagina--expediente { padding: 0; max-width: none; margin: 0; gap: 0; min-height: 0; }
   .expediente, .expediente__rejilla, .expediente__documento, .expediente__panel,
   .expediente__secciones { display: block; }
   .expediente__panel { position: static; max-height: none; overflow: visible; padding: 0; margin-top: 18px; }
   .expediente__pestana, .expediente__barra { display: none; }
   .expediente__hoja { border: 0; background: #fff; padding: 0; }
-  .expediente__secciones > section { margin-top: 18px; }
-  .expediente__matriz-caja { overflow: visible; }
 
-  h1, h2, h3 { break-after: avoid; }
-  /* Solo bloques pequeños: la sección y la tabla de criterios pueden fluir entre páginas. */
-  .ficha, .evidencias tr, .historial li, .relacionadas li, .expediente__falta,
-  .expediente__matriz tr, .expediente__encabezado, .expediente__campos > div, .expediente__motivos li {
+  .papel p, .papel li { max-width: none; }
+  .papel section, .papel__prioridad > section { margin-top: 11pt; }
+  .papel__prioridad > section { break-inside: avoid; }
+  .papel h2 { margin: 0 0 4pt; font-size: 12.5pt; }
+  .papel h3 { margin: 6pt 0 2pt; font-size: 9pt; }
+  .papel h1, .papel h2, .papel h3 { break-after: avoid; }
+  .papel .etiqueta { font-size: 7.5pt; }
+  .papel p { margin: 0 0 3pt; }
+  .papel__nota { font-size: 8pt; color: var(--secundario); break-after: avoid; }
+  /* Bloques cortos: enteros en una página, así ningún título queda solo al pie. */
+  .papel__junto, .papel__cabecera, .papel tr, .papel li, .expediente__matriz-caja,
+  .expediente__falta, .papel__registro {
     break-inside: avoid;
   }
 
-  /* Encabezado compacto: el sello va al lado del título y no gasta una línea propia. */
-  .expediente__encabezado { flex-wrap: nowrap; gap: 16px; padding-bottom: 10px; }
-  .expediente__titulo { flex: 1 1 0; }
-  .expediente__titulo h1 { font-size: 20pt; margin: 4px 0 8px; }
-  .expediente__sello { max-width: 190px; padding-top: 0; gap: 12px; }
-  .expediente__sello .sello { font-size: 24px; padding: 6px 14px; }
-  .expediente__sello .sello--insuficiente { font-size: 15px; }
-  .expediente__secciones { margin-top: 0; }
-  .expediente__motivos { margin-bottom: 8px; line-height: 1.45; }
-  .expediente__motivos li { margin-bottom: 2px; }
-  .expediente__matriz th { padding: 4px; }
-  .expediente__matriz td { padding: 5px 4px; }
-  .evidencias thead { display: table-header-group; }
-  .historial { margin-bottom: 0; }
+  /* Cabecera: el sello va al lado del título y no gasta una línea propia. */
+  .papel .expediente__encabezado { flex-wrap: nowrap; gap: 16px; padding-bottom: 6pt; border-bottom: 0; }
+  .papel .expediente__titulo { flex: 1 1 0; }
+  .papel .expediente__titulo h1 { margin: 3pt 0 4pt; font-size: 14pt; line-height: 1.2; }
+  .papel__original { font-size: 8.5pt; }
+  .papel__original span:first-child { color: var(--secundario); }
+  .papel__original q { font-family: var(--fuente-dato); overflow-wrap: anywhere; }
+  .papel .expediente__sello { max-width: 150px; padding: 7px 0 0; gap: 10px; }
+  .papel .expediente__sello .sello { font-size: 22px; padding: 5px 14px; }
+  .papel .expediente__sello .sello--insuficiente { font-size: 13px; }
+
+  .papel__datos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4pt 10pt; margin: 0; }
+  .papel__cabecera .papel__datos { padding-bottom: 6pt; border-bottom: 1px solid var(--linea-gruesa); }
+  .papel__datos dt { font-size: 7pt; text-transform: uppercase; letter-spacing: 0.08em; color: var(--secundario); }
+  .papel__datos dd { margin: 0; font-size: 8.5pt; font-weight: 500; overflow-wrap: anywhere; }
+
+  /* Prioridad y matriz, compactas. */
+  .papel .expediente__ayuda { margin: 0 0 3pt; font-size: 8.5pt; }
+  .papel .expediente__motivos { margin: 0 0 5pt; padding-left: 14pt; font-size: 9pt; line-height: 1.35; }
+  .papel .expediente__motivos li { margin: 0; }
+  .papel .expediente__subida, .papel .expediente__advertencia { margin: 0 0 5pt; padding: 3pt 6pt; }
+  .papel .expediente__falta { margin-bottom: 5pt; padding: 4pt 8pt; }
+  .papel .expediente__falta ul { margin: 2pt 0; }
+  .papel .expediente__matriz-caja { overflow: visible; }
+  .papel .expediente__matriz { max-width: 120mm; font-size: 8pt; }
+  .papel .expediente__matriz caption { font-size: 7pt; padding-top: 2pt; }
+  .papel .expediente__matriz th { padding: 2pt; }
+  .papel .expediente__matriz td { padding: 2.5pt 2pt; }
+
+  .papel__registro { margin: 0; padding: 4pt 6pt; border: 1px solid var(--linea-borde); font-family: var(--fuente-dato); font-size: 7.5pt; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  .papel__tabla { width: 100%; border-collapse: collapse; font-size: 8pt; }
+  .papel__tabla thead { display: table-header-group; }
+  .papel__tabla th { padding: 2pt 5pt 2pt 0; border-bottom: 1.5px solid var(--linea-gruesa); text-align: left; font-size: 7pt; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--secundario); }
+  .papel__tabla td { padding: 2pt 5pt 2pt 0; border-bottom: 1px solid var(--linea-fina); vertical-align: top; }
+  .papel__tabla td.mono { font-size: 7.5pt; }
+  .papel__tabla:not(.papel__tabla--historial) :is(th, td):first-child { white-space: nowrap; padding-right: 8pt; }
+  .papel__valor { overflow-wrap: anywhere; }
+  .papel__tabla--historial td:first-child { width: 24%; }
+  .papel__tabla--historial td:nth-child(3), .papel__tabla--historial td:nth-child(4) { width: 18%; }
+  .papel__motivo { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  /* Diligencias: lista compacta con marca; la forma de la marca distingue el estado. */
+  .papel__pasos { list-style: none; margin: 0; padding: 0; }
+  .papel__pasos li { display: grid; grid-template-columns: 16pt minmax(0, 1fr); column-gap: 4pt; padding: 2.5pt 0; border-bottom: 1px solid var(--linea-fina); }
+  .papel__marca { grid-row: span 3; align-self: start; display: inline-flex; align-items: center; justify-content: center; width: 12pt; height: 12pt; border: 1px solid var(--tinta); font-family: var(--fuente-dato); font-size: 8pt; font-weight: 700; }
+  .papel__pasos li[data-estado="con_resultado"] .papel__marca { background: var(--tinta); color: #fff; }
+  .papel__pasos li[data-estado="sin_resultado"] .papel__marca { border-radius: 50%; }
+  .papel__pasos li[data-estado="fallido"] .papel__marca { border-width: 2.5px; }
+  .papel__pasos li[data-estado="no_aplicable"] .papel__marca { border-style: dashed; }
+  .papel__fuente { font-size: 7pt; color: var(--secundario); }
+  .papel__explica { font-size: 8pt; }
+
+  .papel__grupos { margin: 0; padding-left: 12pt; font-size: 8.5pt; }
+  .papel__grupos li { margin-bottom: 2pt; overflow-wrap: anywhere; }
 
   /* Los fondos que distinguen estados deben imprimirse. */
-  .ficha__marca, .ficha__estado, .sello { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .expediente__sello .sello { animation: none; }
+  .papel__marca, .papel .sello { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .papel .expediente__sello .sello { animation: none; }
 
-  .impresion__aviso { border: 2px solid #000; padding: 4px 10px; margin: 0 0 12px; text-align: center; font-family: var(--fuente-dato); letter-spacing: 0.1em; }
-  .impresion__pie { margin: 18px 0 0; padding-top: 6px; border-top: 1px solid #000; font-family: var(--fuente-dato); font-size: 9pt; break-inside: avoid; }
+  .impresion__aviso { border: 1.5px solid #000; padding: 2px 8px; margin: 0 0 6pt; text-align: center; font-family: var(--fuente-dato); font-size: 8pt; letter-spacing: 0.1em; }
 }

@@ -192,7 +192,7 @@ $env:VITE_MODO_DEMO="true"; npm --prefix frontend run build; Remove-Item Env:VIT
 
 ## Qué está probado y qué no
 
-- **Probado (Vitest, 174 pruebas, sin backend; las de contrato, en `src/test/fixtures/README.md`):** entrada; cliente de la API; lista
+- **Probado (Vitest, 181 pruebas, sin backend; las de contrato, en `src/test/fixtures/README.md`):** entrada; cliente de la API; lista
   (filtros, contadores, orden); expediente (estados de paso, motivos, información
   insuficiente, ruta del caso, panel, reglas en palabras simples); decisión;
   «Investigar» (simulación paso a paso, y modo real sin avance falso, 409 y 504);
@@ -221,6 +221,10 @@ $env:VITE_MODO_DEMO="true"; npm --prefix frontend run build; Remove-Item Env:VIT
   tema oscuro: 6 vistas a 2560, 1920, 1536, 1366, 1280, 1024, 768 y 390 px (y 360 solo
   para el ancho), sin desplazamiento horizontal ni errores de consola. Requiere Edge
   instalado y no descarga navegadores. No sustituye la revisión visual.
+
+- **Papel (2026-12-01):** `npm run imprimir` en Edge sin ventana: C-0001, C-0002 y C-0004
+  de la demo salen en 2 páginas A4. No probado con el diálogo de impresión ni en papel.
+  Ver `docs/demo.md` («Imprimir el expediente»).
 
 ## Límites conocidos
 

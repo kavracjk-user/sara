@@ -262,3 +262,19 @@ Referencias: los cinco mockups de `referencias/` (1920×1080).
   pestañas, expediente por secciones y ruta del caso.
 - **Franja «DATOS FICTICIOS DE DEMOSTRACIÓN»:** se mantiene arriba en demo.
 
+## Expediente impreso (2026-12-01, fase 7A-quater)
+Mismo estilo papel. Es una versión aparte (`expediente/Impresion.tsx`) que se monta al
+imprimir y reemplaza a la pantalla en la hoja; la pantalla no cambió. Orden: cabecera
+(resumen en español y, citada, la «Descripción original de Wazuh»), prioridad con la
+matriz, alerta original, evidencias, diligencias, relacionadas e historial.
+
+- Diligencias sin códigos internos. Las que no dieron resultado conservan su explicación:
+  fallo, sin resultado y no aplicable son cosas distintas (RNF-07).
+- Evidencias: la hora de obtención va una vez si todas la traen y coincide al segundo; si
+  no, por fila (RNF-05).
+- Relacionadas: grupos por regla, nivel, activo y descripción, con conteo y rango; máximo
+  5. **Sin IP:** la API no entrega la IP de cada relacionada.
+- Esto sustituye la nota anterior sobre el papel: la matriz ahora no se parte.
+- `npm run imprimir` genera los PDF de la demo y falla si alguno pasa de 3 páginas;
+  `herramientas/pdf_a_png.ps1` los convierte en imágenes.
+

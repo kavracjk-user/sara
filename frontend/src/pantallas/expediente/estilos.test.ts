@@ -42,7 +42,11 @@ test("al imprimir se ocultan cabecera, navegación, banner y formulario; no el h
   }
   expect(ocultos.some((s) => s.includes("historial"))).toBe(false);
   expect(ocultos).not.toContain(".expediente__panel");
-  expect(dentro).toMatch(/\.ficha,[^{]*\{\s*break-inside: avoid;/);
+  expect(dentro).toMatch(/\.papel tr, \.papel li, \.expediente__matriz-caja,[^{]*\{\s*break-inside: avoid;/);
+  expect(dentro).toMatch(/\.papel h1, \.papel h2, \.papel h3 \{ break-after: avoid; \}/);
+  expect(dentro).toContain("@page { size: A4; margin: 14mm 16mm; }");
+  // La pantalla solo se oculta si la versión de papel llegó a montarse.
+  expect(dentro).toContain(".pagina--expediente:has(> .papel) > .expediente { display: none !important; }");
   expect(dentro).toContain("@page");
 });
 

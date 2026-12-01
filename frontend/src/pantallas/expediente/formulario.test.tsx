@@ -159,11 +159,11 @@ test("el aviso es ámbar, con contraste AA y sin rojo", () => {
   expect(regla(hoja, ".decision__repetida")).toContain("border-left: 0.375rem solid var(--aviso-borde)");
 });
 
-test("al imprimir, la tabla de criterios puede fluir: solo no se parten sus filas", () => {
+test("al imprimir no se parten la matriz de criterios ni las filas", () => {
   const hoja = css("impresion.css");
-  const evitar = /\.ficha,[^{]*\{\s*break-inside: avoid;/.exec(hoja)![0];
+  const evitar = /\.papel__junto,[^{]*\{\s*break-inside: avoid;/.exec(hoja)![0];
   const selectores = evitar.slice(0, evitar.indexOf("{")).split(",").map((s) => s.trim());
-  expect(selectores).toContain(".expediente__matriz tr");
-  expect(selectores).not.toContain(".expediente__matriz");
-  expect(selectores).not.toContain(".expediente__secciones > section");
+  expect(selectores).toContain(".expediente__matriz-caja");
+  expect(selectores).toContain(".papel tr");
+  expect(selectores).not.toContain(".papel section");
 });

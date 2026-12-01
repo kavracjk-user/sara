@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
-import { flushSync } from "react-dom";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { esErrorApi } from "../../api/errores";
 import { numeroDeCaso } from "../../api/lectura";
@@ -13,6 +12,7 @@ import { ETIQUETA_TIPO, fechaUtcSegundos } from "../formato";
 import { guardarBlob } from "../exportacion/archivo";
 import { Indicadores, LineaDeTiempo } from "./Cronologia";
 import { PanelDecision } from "./Decision";
+import { useImpresion, VersionImpresa } from "./Impresion";
 import { textoValor } from "./modelo";
 import { AlertaOriginal, Evidencias, Relacionadas } from "./Evidencias";
 import { Pasos } from "./Pasos";
@@ -42,6 +42,7 @@ function Expediente({ id }: { id: string }) {
   const [carga, setCarga] = useState<Carga>({ estado: "cargando" });
   const [intento, setIntento] = useState(0);
   const { recordarCaso, marcarLectura } = useVistas();
+  const impresoEn = useImpresion();
 
   useEffect(() => {
     let vigente = true;
@@ -83,12 +84,9 @@ function Expediente({ id }: { id: string }) {
       )}
       {carga.estado === "listo" && (
         <>
-          {modoDemo && (
-            <p className="solo-impresion impresion__aviso">DATOS FICTICIOS DE DEMOSTRACIÓN</p>
-          )}
           <AvisoContrato faltan={revisarExpediente(carga.caso)} />
           <Hoja modoDemo={modoDemo} caso={carga.caso} alActualizar={(caso) => setCarga({ estado: "listo", caso })} />
-          <PieImpresion caso={carga.caso} modoDemo={modoDemo} />
+          {impresoEn && <VersionImpresa caso={carga.caso} modoDemo={modoDemo} impresoEn={impresoEn} />}
         </>
       )}
     </main>
@@ -231,24 +229,6 @@ function irAlPanel(e: MouseEvent) {
 
 function Volver() {
   return <p className="expediente__volver"><Link to="/casos">← Volver a la lista de casos</Link></p>;
-}
-
-/** Pie del papel: número de caso y fecha de impresión. */
-function PieImpresion({ caso, modoDemo }: { caso: ExpedienteSalida; modoDemo: boolean }) {
-  const [fecha, setFecha] = useState(() => new Date().toISOString());
-  // La fecha es la del momento de imprimir, no la de apertura de la pantalla.
-  useEffect(() => {
-    const actualizar = () => flushSync(() => setFecha(new Date().toISOString()));
-    window.addEventListener("beforeprint", actualizar);
-    return () => window.removeEventListener("beforeprint", actualizar);
-  }, []);
-  return (
-    <footer className="solo-impresion impresion__pie">
-      SARA · Caso {numeroDeCaso(caso) ?? `sin número (alerta ${caso.id})`} · impreso el{" "}
-      {fechaUtcSegundos(fecha)}
-      {modoDemo && " · datos ficticios de demostración"}
-    </footer>
-  );
 }
 
 function cargaDeError(err: unknown): Carga {

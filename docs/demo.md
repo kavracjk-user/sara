@@ -249,6 +249,24 @@ corrida sin ingesta vio un 553 en el índice a los 29,8 s. **Propuestas, no apli
 Estas tablas son de la fase anterior, sin reglas omitidas. Con la omisión, el SSH dio
 sus dos casos a los 11,1 s (una medición).
 
+## Imprimir el expediente
+
+En el expediente, «Imprimir expediente» (o Ctrl+P). En el diálogo de Edge o Chrome:
+
+1. Papel **A4**, escala predeterminada.
+2. **Más ajustes → desactivar «Encabezados y pies de página».** La hoja ya trae su pie
+   («Expediente C-xxxx · SARA sugiere; decide el analista») y «Página N de M»; los del
+   navegador añadirían la dirección y la fecha encima.
+3. Si el sello o las marcas salen sin color, activar «Gráficos de fondo».
+
+El pie y la numeración usan los márgenes de página de CSS (`@page`), que existen en Chrome
+y Edge **131 o posteriores**. Comprobado solo en Edge 158 sin ventana (PDF generado con
+`npm run imprimir`); en otros navegadores puede salir sin pie ni número.
+
+La hora de «Impreso» sale en hora de Bolivia (UTC-4, según el reloj del equipo) y en UTC.
+Las demás horas son UTC. Las alertas relacionadas se resumen por regla, nivel y activo
+(como mucho 5 grupos); el detalle completo está en la pantalla y en «Exportar JSON».
+
 ## No probado
 
 - La interfaz contra la API de demo del puerto 8001 con tu clave. Lo medido «en

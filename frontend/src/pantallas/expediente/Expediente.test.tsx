@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "../../App";
 import type { ClienteSara } from "../../api/cliente";
@@ -288,7 +288,7 @@ test("la ruta del caso marca la decisión hecha", async () => {
     .toHaveTextContent("Hecha: Escalar");
 });
 
-test("Imprimir expediente: llama a window.print y prepara aviso y pie de papel", async () => {
+test("Imprimir expediente: llama a window.print y prepara aviso y cabecera de papel", async () => {
   const imprimir = vi.spyOn(window, "print").mockImplementation(() => undefined);
   window.history.pushState({}, "", "/casos");
   render(<App modoDemo crearCliente={() => new ClienteDemo(sinEspera)} />);
@@ -300,10 +300,15 @@ test("Imprimir expediente: llama a window.print y prepara aviso y pie de papel",
   await u.click(screen.getByRole("button", { name: "Imprimir expediente" }));
   expect(imprimir).toHaveBeenCalledTimes(1);
   expect(screen.getByRole("button", { name: "Imprimir expediente" })).toHaveClass("no-imprimir");
-  const pie = document.querySelector(".impresion__pie")!;
-  expect(pie).toHaveClass("solo-impresion");
-  expect(pie).toHaveTextContent(/Caso C-0002 · impreso el \d{4}-\d{2}-\d{2} .*datos ficticios/);
+  // El navegador avisa antes de imprimir: ahí se monta la versión de papel.
+  act(() => {
+    window.dispatchEvent(new Event("beforeprint"));
+  });
   expect(document.querySelector(".impresion__aviso")).toHaveTextContent("DATOS FICTICIOS");
+  expect(document.querySelector(".papel")).toHaveClass("solo-impresion");
+  act(() => {
+    window.dispatchEvent(new Event("afterprint"));
+  });
   // El formulario queda dentro de .decision (oculto al imprimir); el historial, fuera.
   const formulario = screen.getByRole("button", { name: "Revisar y registrar" });
   expect(formulario.closest(".decision")).not.toBeNull();
