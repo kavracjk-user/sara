@@ -16,7 +16,8 @@ de alertas en un laboratorio SOC. **No ejecuta bloqueos, aislamiento ni contenci
 | Investigación P2–P5 y decisión P6 | `sara/aplicacion/pipeline.py` | Probado |
 | Lectura de Wazuh (P1) | `sara/adaptadores/wazuh/indexador.py` | Probado contra el indexador del laboratorio con el usuario de solo consulta (PR-10 y relacionadas) |
 | Persistencia (catálogo y casos) | `sara/adaptadores/postgres/` | Probado contra PostgreSQL 16 del Compose raíz: recorrido alerta real → investigar → guardar → releer → `v_exportacion` |
-| Ingesta de alertas nuevas (fase 4b) | `sara/aplicacion/ingesta.py`, `sara/interfaces/ingesta.py`, flujo `ingesta_alertas` | Probada sin servicios y con las alertas reales del índice (pruebas de integración); nunca ejecutada contra la base real fuera de ellas |
+| Ingesta de alertas nuevas | `sara/aplicacion/ingesta.py`, `sara/interfaces/ingesta.py`, flujo `ingesta_alertas` | Un lote y en bucle, con reintentos acotados. Probada sin servicios, con las alertas reales del índice y en bucle contra el laboratorio (base de demo) |
+| Demostración | `adaptadores/wazuh/catalogo_demo.py`, `interfaces/reiniciar_demo.py` | Probada sin servicios y contra el laboratorio (`docs/demo.md`) |
 | Flujo Prefect (fase 3) | `sara/interfaces/flows.py` | Probado con Prefect 3.9.5 en proceso (servidor temporal local) contra Wazuh y PostgreSQL reales: P1 leer → P2–P5 → guardar → releer |
 | API del analista (fases 4 y 4b) | `sara/interfaces/api.py`, `sara/aplicacion/casos.py`, `sara/interfaces/composicion.py` | Probada sin servicios y contra Wazuh y PostgreSQL reales. Fase 4b: hora de obtención de la evidencia, relacionadas con detalle, número de caso, tiempo máximo (504). Contrato: `docs/api.md` y `docs/api/openapi.json` |
 | Esquema PostgreSQL | `sql/schema.sql` + `sql/seed_catalogo_anexo_c.sql` (Compose los carga al crear el volumen); `sql/migraciones/001`–`004` para bases existentes (aplicadas a la del laboratorio) | Probado: se aplica al crear el volumen del contenedor. Fase 2 agregó a `caso` el resto de la vista común (IP, usuario, dominio, archivo, id del agente según la alerta) |
@@ -34,6 +35,15 @@ Con el Python global (sin Prefect) las pruebas del flujo se omiten con el motivo
 
 Las de integración se omiten (con el motivo) si falta Wazuh o PostgreSQL: una prueba
 omitida no es una prueba aprobada.
+
+**Base de las pruebas de integración:** trabajan en `sara_pruebas` (se crea sola con el
+esquema, las migraciones y el catálogo) e ignoran `POSTGRES_DB`. `SARA_PRUEBAS_BASE`
+permite otro nombre, que debe terminar en `_pruebas`. Antes de la fase de demostración
+escribían en la base de `POSTGRES_DB`; por eso la numeración de casos de la base del
+laboratorio ya está avanzada.
+
+Las pruebas del laboratorio (incluidas las de los scripts de la demo, con un «docker»
+falso; necesitan `pwsh`): `cd lab && python -m pytest -q`.
 
 ## Persistencia (fase 2)
 
@@ -91,27 +101,53 @@ docker compose --profile api up -d --build api
 - Contenedor: usuario uid 1000 sin privilegios; Wazuh por `host.docker.internal`
   validando el certificado contra `wazuh.indexer`; publicado solo en 127.0.0.1.
 
-## Ingesta de alertas nuevas (fase 4b)
+## Ingesta de alertas nuevas (fase 4b; bucle desde la demostración)
 
 ```
-.venv/Scripts/python -m sara.interfaces.ingesta --una-vez     # desde backend/
+.venv/Scripts/python -m sara.interfaces.ingesta --una-vez                    # desde backend/
+.venv/Scripts/python -m sara.interfaces.ingesta --bucle --cada 5 --desde-ahora
 ```
 
 - Lee el índice con el usuario de solo consulta, en orden ascendente de marca de tiempo
   (desempate por el `id` de Wazuh, con `search_after`), desde la marca guardada en
-  `ingesta_marca`. Máximo `SARA_INGESTA_LOTE` alertas (100 por defecto).
-- Solo las reglas de `SARA_REGLAS_INGESTA` (por defecto `REGLAS_CATALOGADAS`: las 8
-  reglas que dispararon en la corrida real). Las demás se omiten y se cuentan.
-- Idempotente: una alerta con caso se omite. Un fallo se registra (sin credenciales) y
-  el lote sigue; la marca se queda antes del primer fallo para reintentarlo.
-- Imprime un resumen JSON: leídas, creadas, omitidas por regla (con detalle), ya
-  existentes, con error. Código de salida 1 si hubo errores.
+  `ingesta_marca`. Máximo `SARA_INGESTA_LOTE` alertas (100 por defecto) por lote.
+- Solo las reglas de `SARA_REGLAS_INGESTA` (por defecto, las catalogadas: las 8 que
+  dispararon en la corrida real; con el catálogo de demo, además 100101). Las demás se
+  omiten y se cuentan.
+- Idempotente: una alerta con caso se omite.
+- `--bucle`: un lote cada `--cada` segundos (5 por defecto, mínimo 2) y una línea de
+  resumen por ciclo; un ciclo con error no detiene el bucle. Ctrl+C o SIGTERM termina el
+  ciclo en curso y sale; un segundo Ctrl+C aborta. Prepara Prefect antes de escuchar.
+- `--desde-ahora`: pone la marca en la última alerta que hay en el índice (no usa el
+  reloj local), así que solo entran las posteriores.
+- **Reintentos acotados:** un fallo se anota (sin credenciales) en `ingesta_fallo` y la
+  marca se queda antes de la alerta. Al llegar a `SARA_INGESTA_INTENTOS` (3) queda como
+  `saltada`, se escribe un registro `{"evento": "alerta_saltada", …}` y la marca avanza;
+  no se crea caso. Si el indexador o la base no responden, **no cuenta como intento** y
+  el lote se detiene.
+- **La ingesta necesita la migración `005_ingesta_fallo.sql`.** En esta fase no se
+  aplicó a la base de evaluación (no se tocó): aplícala antes de usar la ingesta en ella.
+  La API no la necesita.
+- `--una-vez` imprime un resumen JSON; código de salida 1 si hubo errores.
 - **t0 hoy:** es el momento en que SARA **investiga** la alerta (lo fija el pipeline al
   crear el caso), no la marca de tiempo de la alerta. Con la ingesta, t0 = momento de la
   ingesta; con `POST /investigaciones`, momento de la petición. **[PENDIENTE — autor y
   tutor]:** decidir si t0 debe ser la hora en que la alerta queda disponible para el
   analista (y cuál es esa hora). No se cambió el comportamiento.
-- No se ejecutó contra la base real fuera de las pruebas.
+
+## Entorno de demostración (`docs/demo.md`)
+
+- `SARA_ENTORNO=demo` impone la base `sara_demo`, diga lo que diga `POSTGRES_DB`. Vacío o
+  `evaluacion`: `POSTGRES_DB`. Cualquier otro valor es un error.
+- `SARA_CATALOGO_DEMO=1` activa `adaptadores/wazuh/catalogo_demo.py` (regla 100101 →
+  tipo `actividad_web`) y **solo** se admite con `SARA_ENTORNO=demo`. Apagado, todo es
+  como antes y una 100101 queda «Información insuficiente». La Tabla 3.5, los umbrales,
+  `t0` y `REGLAS_CATALOGADAS` no cambiaron. `TipoAlerta` ganó el valor `ACTIVIDAD_WEB`.
+- API de demo: servicio `api-demo` del Compose raíz (perfil `demo`, imagen `sara-demo`,
+  `127.0.0.1:8001`), con la misma clave `X-API-Key` (o `API_KEY_SARA_DEMO`), el mismo
+  CORS y la misma validación del certificado. El contrato de la API no cambió.
+- `python -m sara.interfaces.reiniciar_demo` vacía `sara_demo` (destructivo): exige
+  `SARA_ENTORNO=demo`, confirmación, y comprueba el nombre de la base en Python y en SQL.
 
 ## Lo que NO está probado
 
@@ -125,9 +161,11 @@ docker compose --profile api up -d --build api
 - `POST /investigaciones` tiene tiempo máximo (`SARA_TIMEOUT_INVESTIGACION`, 504), pero
   no hay cola: cada petición corre su flujo. Probado con un flujo simulado lento, no con
   un Wazuh realmente lento.
-- Ingesta: solo `--una-vez` (sin bucle ni programación); no se ejecutó contra la base
-  real fuera de las pruebas; una alerta que falle siempre detiene el avance de la marca;
-  rendimiento con miles de alertas por lote.
+- Ingesta: el bucle se probó unos minutos contra el laboratorio (base de demo), no
+  durante horas; Ctrl+C en una consola interactiva no se probó (sí SIGTERM); rendimiento
+  con miles de alertas por lote. Una alerta que apareciera en el índice con una marca
+  anterior a la ya leída se perdería (no observado).
+- La interfaz contra la API de demo en un navegador con una clave real.
 - Migraciones: probadas sobre bases temporales (nueva frente a migrada desde la fase 4),
   sin datos reales de un piloto. No hay herramienta de migraciones: se aplican a mano en
   orden.

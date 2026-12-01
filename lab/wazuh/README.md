@@ -115,6 +115,25 @@ docker compose --env-file .env -f lab/wazuh/docker-compose.yml stop      # conse
 docker compose --env-file .env -f lab/wazuh/docker-compose.yml down -v   # BORRA los datos
 ```
 
+## 6. Añadidos para la demostración (`docs/demo.md`)
+
+- **`web-demo`** (perfil `demo`): servidor web mínimo que comparte la red de `srv-web`
+  (10.10.0.11:80, sin puertos publicados). Escribe en el volumen `lab_web_logs`, montado
+  en `srv-web` en `/var/log/lab/web`. Imagen `python:3.13.17-slim`. Si recreas `srv-web`,
+  recrea también `web-demo`:
+  `docker compose --env-file .env -f lab/wazuh/docker-compose.yml --profile demo up -d --no-deps srv-web web-demo`
+- **Agentes:** `agentes/ossec.conf` lee además `/var/log/lab/web/access.log` y
+  `agentes/base-lab.sh` lo crea vacío en todos. Solo se recreó `srv-web`; los otros
+  cuatro toman la configuración cuando se reinicien. Comprobado el 2026-11-30: `srv-web`
+  conservó el id 001 y los cinco agentes quedaron `Active`.
+- **Regla local** (`reglas/local_rules.xml`, 100100 y 100101): se instala con
+  `pwsh lab/demo/instalar-regla.ps1`, que valida con `wazuh-analysisd -t` antes de
+  reiniciar el manager (restaura el archivo anterior si no valida). Conserva la regla de
+  ejemplo 100001 de Wazuh. El volumen `wazuh_etc` la guarda; tras `down -v` hay que
+  reinstalarla. Con ella, `verificar_logtest.py` dio lo mismo que en la corrida (solo
+  difieren 02A y 02B por la 5715).
+- **Escenarios:** `lab/demo/` (ver su README).
+
 ## Verificado y supuesto
 
 **Verificado en fuentes oficiales (leído, no ejecutado):**
