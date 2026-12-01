@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { revisarLista } from "../api/contrato";
 import { esErrorApi } from "../api/errores";
+import { numeroDeCaso } from "../api/lectura";
 import { PRIORIDADES, type ListaCasos as Lista, type Prioridad, type ResumenCaso } from "../api/tipos";
+import { AvisoContrato } from "../componentes/AvisoContrato";
 import { ComoFunciona } from "../componentes/ComoFunciona";
 import { SelloPrioridad } from "../componentes/SelloPrioridad";
 import { useSesionActiva } from "../sesion/sesion";
 import { ETIQUETA_DECISION, ETIQUETA_TIPO, fechaUtc, motivoInsuficiencia } from "./formato";
-import { estadoDe, PASO_CATALOGO } from "./expediente/modelo";
+import { estadoDe, PASO_CATALOGO, textoValor } from "./expediente/modelo";
 import { InvestigarAlerta } from "./InvestigarAlerta";
 import { contar, ordenar, ORDENES, type Orden } from "./orden";
 import "./lista.css";
@@ -103,6 +106,8 @@ export function ListaCasos() {
           La prioridad es una sugerencia de SARA con sus motivos. La decisión es siempre del analista.
         </p>
       </div>
+
+      {carga.estado === "listo" && <AvisoContrato faltan={revisarLista(carga.lista)} />}
 
       <ComoFunciona abiertaAlInicio={modoDemo} />
 
@@ -239,12 +244,15 @@ function Tabla({ casos, motivos }: { casos: ResumenCaso[]; motivos: Record<strin
           <tr key={c.id} data-prioridad={c.prioridad_sugerida ?? ""}>
             <td data-etiqueta="Caso">
               <Link className="mono lista__numero" to={"/casos/" + encodeURIComponent(c.id)}>
-                {c.numero_caso ?? c.id}
+                {numeroDeCaso(c) ?? "Sin número"}
               </Link>
+              {!numeroDeCaso(c) && (
+                <span className="mono secundario lista__menor lista__id">alerta {c.id}</span>
+              )}
             </td>
             <td data-etiqueta="Investigada por SARA" className="mono">{fechaUtc(c.t0)}</td>
             <td data-etiqueta="Agente / activo">
-              {c.agente_nombre ?? <span className="no-disponible">Dato no disponible</span>}
+              {c.agente_nombre ?? <span className="no-disponible">{textoValor(c.agente_nombre)}</span>}
               <br /><span className="mono secundario lista__menor">agente {c.agente_id ?? "—"}</span>
             </td>
             <td data-etiqueta="Regla">

@@ -77,3 +77,4 @@
 .progreso__estado { font-family: var(--fuente-dato); font-size: 11px; text-transform: uppercase; color: var(--secundario); }
 .progreso__lista li[data-marcada="si"] .progreso__estado { color: var(--tinta); font-weight: 500; }
 
+.lista__id { display: block; overflow-wrap: anywhere; }

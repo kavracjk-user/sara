@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
+import { revisarFilas } from "../../api/contrato";
 import { esErrorApi } from "../../api/errores";
+import { numeroDeCaso } from "../../api/lectura";
 import type { FilaExportacion, FormatoExportacion } from "../../api/tipos";
+import { AvisoContrato } from "../../componentes/AvisoContrato";
 import { useSesionActiva } from "../../sesion/sesion";
 import { ETIQUETA_DECISION, ETIQUETA_TIPO, fechaUtcSegundos } from "../formato";
 import { guardarBlob, nombreArchivo } from "./archivo";
@@ -80,6 +83,8 @@ export function Exportacion() {
         correspondan al piloto. No contiene resultados ni conclusiones de la evaluación.
       </p>
 
+      <AvisoContrato faltan={revisarFilas(filas)} />
+
       <div className="exportacion__hoja" data-recorrido="exportacion">
         {carga.estado === "listo" && (
           <dl className="exportacion__cuentas">
@@ -154,12 +159,12 @@ function TablaVista({ filas }: { filas: FilaExportacion[] }) {
       <tbody>
         {filas.map((f) => (
           <tr key={f.id}>
-            <td data-etiqueta="Caso" className="mono">{f.numero_caso ?? f.id}</td>
+            <td data-etiqueta="Caso" className="mono">{numeroDeCaso(f) ?? `Sin número (alerta ${f.id})`}</td>
             <td data-etiqueta="Tipo">{ETIQUETA_TIPO[f.tipo_alerta] ?? f.tipo_alerta}</td>
             <td data-etiqueta="t0" className="mono">{fechaUtcSegundos(f.t0)}</td>
             <td data-etiqueta="t1" className="mono">{f.t1 ? fechaUtcSegundos(f.t1) : "—"}</td>
             <td data-etiqueta="Minutos" className="mono">
-              {f.minutos_hasta_decision === null ? "—" : f.minutos_hasta_decision.toFixed(1)}
+              {typeof f.minutos_hasta_decision === "number" ? f.minutos_hasta_decision.toFixed(1) : "—"}
             </td>
             <td data-etiqueta="Prioridad sugerida">{f.prioridad_sugerida ?? "—"}</td>
             <td data-etiqueta="Primera decisión">
