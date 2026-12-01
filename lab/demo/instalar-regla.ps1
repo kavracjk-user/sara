@@ -12,8 +12,10 @@ $destino = '/var/ossec/etc/rules/local_rules.xml'
 if ((Get-EstadoContenedor $manager).Proyecto -cne 'sara-lab-wazuh') { throw "$manager no es el manager del laboratorio." }
 Assert-SubredDelLaboratorio
 
-$actual = & docker exec $manager cat $destino
-if (($actual -join "`n").Trim() -ceq ((Get-Content $origen -Raw) -replace "`r", '').Trim()) {
+$huellaLab = ((& docker exec $manager sha256sum $destino) -split ' ')[0]
+$bytes = [Text.Encoding]::UTF8.GetBytes(([IO.File]::ReadAllText($origen) -replace "`r", ''))
+$huellaRepo = -join ([Security.Cryptography.SHA256]::HashData($bytes) | ForEach-Object { $_.ToString('x2') })
+if ($huellaLab -ceq $huellaRepo) {
     Write-Output "La regla ya está instalada y es igual a la del repositorio. Nada que hacer."
     return
 }

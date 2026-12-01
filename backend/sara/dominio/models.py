@@ -27,6 +27,7 @@ class TipoAlerta(str, Enum):
     AUTENTICACION = "autenticacion"
     CAMBIO_ARCHIVOS = "cambio_archivos"
     ACTIVIDAD_RED = "actividad_red"
+    ACTIVIDAD_WEB = "actividad_web"  # solo lo asigna el catálogo de demostración
     DESCONOCIDO = "desconocido"
 
 

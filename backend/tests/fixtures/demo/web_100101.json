@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "ip": "10.10.0.11",
+    "name": "srv-web",
+    "id": "001"
+  },
+  "previous_output": "10.10.0.14 - - [01/Dec/2026:03:20:10 +0000] \"GET / HTTP/1.1\" 200 35 \"-\" \"curl/8.21.0\"\n10.10.0.14 - - [01/Dec/2026:03:20:10 +0000] \"GET / HTTP/1.1\" 200 35 \"-\" \"curl/8.21.0\"\n10.10.0.14 - - [01/Dec/2026:03:20:10 +0000] \"GET / HTTP/1.1\" 200 35 \"-\" \"curl/8.21.0\"\n10.10.0.14 - - [01/Dec/2026:03:20:09 +0000] \"GET / HTTP/1.1\" 200 35 \"-\" \"curl/8.21.0\"\n10.10.0.14 - - [01/Dec/2026:03:20:09 +0000] \"GET / HTTP/1.1\" 200 35 \"-\" \"curl/8.21.0\"\n10.10.0.14 - - [01/Dec/2026:03:20:09 +0000] \"GET / HTTP/1.1\" 200 35 \"-\" \"curl/8.21.0\"\n10.10.0.14 - - [01/Dec/2026:03:20:09 +0000] \"GET / HTTP/1.1\" 200 35 \"-\" \"curl/8.21.0\"\n10.10.0.14 - - [01/Dec/2026:03:20:09 +0000] \"GET / HTTP/1.1\" 200 35 \"-\" \"curl/8.21.0\"\n10.10.0.14 - - [01/Dec/2026:03:20:09 +0000] \"GET / HTTP/1.1\" 200 35 \"-\" \"curl/8.21.0\"\n10.10.0.14 - - [01/Dec/2026:03:20:09 +0000] \"GET / HTTP/1.1\" 200 35 \"-\" \"curl/8.21.0\"\n10.10.0.14 - - [01/Dec/2026:03:20:09 +0000] \"GET / HTTP/1.1\" 200 35 \"-\" \"curl/8.21.0\"",
+  "manager": {
+    "name": "wazuh.manager"
+  },
+  "data": {
+    "protocol": "GET",
+    "srcip": "10.10.0.14",
+    "id": "200",
+    "url": "/"
+  },
+  "rule": {
+    "firedtimes": 1,
+    "mail": false,
+    "level": 10,
+    "description": "Multiple web server requests from same source ip (possible HTTP flood).",
+    "groups": [
+      "local",
+      "web",
+      "accesslog",
+      "sara_demo",
+      "web_flood"
+    ],
+    "mitre": {
+      "technique": [
+        "Network Denial of Service"
+      ],
+      "id": [
+        "T1498"
+      ],
+      "tactic": [
+        "Impact"
+      ]
+    },
+    "id": "100101",
+    "frequency": 60
+  },
+  "decoder": {
+    "name": "web-accesslog"
+  },
+  "full_log": "10.10.0.14 - - [01/Dec/2026:03:20:10 +0000] \"GET / HTTP/1.1\" 200 35 \"-\" \"curl/8.21.0\"",
+  "input": {
+    "type": "log"
+  },
+  "@timestamp": "2026-12-01T03:20:11.695Z",
+  "location": "/var/log/lab/web/access.log",
+  "id": "1796095211.2750",
+  "timestamp": "2026-12-01T03:20:11.695+0000",
+  "_id": "plWeL6IBMnIohy9kCSqL"
+}

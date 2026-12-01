@@ -7,6 +7,7 @@ Escucha en 127.0.0.1:8000 salvo SARA_API_HOST / SARA_API_PORT.
 
 Variables: API_KEY_SARA (obligatoria para atender), SARA_CORS_ORIGEN,
 WAZUH_INDEXER_URL/USER/PASS, WAZUH_CA_CERT, WAZUH_INDEXER_TLS_NOMBRE, POSTGRES_*.
+Demostración: SARA_ENTORNO=demo (base sara_demo) y SARA_CATALOGO_DEMO=1 (docs/demo.md).
 """
 from __future__ import annotations
 
@@ -56,9 +57,11 @@ def dependencias_desde_entorno(env: Optional[Mapping[str, str]] = None):
     from sara.adaptadores.postgres.conexion import conectar
     from sara.adaptadores.postgres.marcas import FallosPostgres, MarcasPostgres
     from sara.adaptadores.postgres.repositorio import RepositorioPostgres
+    from sara.adaptadores.wazuh.catalogo_demo import normalizador
     from sara.adaptadores.wazuh.indexador import IndexadorWazuh
-    from sara.adaptadores.wazuh.normalizer import normalizar
     from sara.interfaces import flows
+
+    normalizar = normalizador(env)  # falla si se pide el catálogo de demo fuera de demo
 
     def conectar_pg():
         return conectar(env)

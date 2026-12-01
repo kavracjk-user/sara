@@ -11,7 +11,7 @@ conserva aparte, en la evidencia («id_wazuh»).
 """
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any, Mapping, Optional
 
 from sara.dominio.models import TipoAlerta, VistaComun
 
@@ -48,6 +48,10 @@ OBLIGATORIOS: dict[TipoAlerta, tuple[str, ...]] = {
     TipoAlerta.ACTIVIDAD_RED: (
         "marca_tiempo", "regla_id", "regla_nivel", "agente_id", "ip_origen",
     ),
+    # Solo con el catálogo de demostración (catalogo_demo.py).
+    TipoAlerta.ACTIVIDAD_WEB: (
+        "marca_tiempo", "regla_id", "regla_nivel", "agente_id", "ip_origen",
+    ),
     TipoAlerta.DESCONOCIDO: ("marca_tiempo", "regla_id", "regla_nivel", "agente_id"),
 }
 
@@ -82,6 +86,13 @@ EVIDENCIA: dict[TipoAlerta, dict[str, tuple[str, ...]]] = {
     TipoAlerta.ACTIVIDAD_RED: _EVIDENCIA_COMUN | _EVIDENCIA_RED | {
         "firma": ("data.alert.signature",),
         "dominio": MAPA_CAMPOS["dominio"],
+    },
+    # Decodificador web-accesslog: srcip, protocol (método), url e id (código HTTP).
+    TipoAlerta.ACTIVIDAD_WEB: _EVIDENCIA_COMUN | {
+        "ip_origen": MAPA_CAMPOS["ip_origen"],
+        "metodo_http": ("data.protocol",),
+        "url": ("data.url",),
+        "codigo_http": ("data.id",),
     },
     TipoAlerta.DESCONOCIDO: dict(_EVIDENCIA_COMUN),
 }
@@ -137,11 +148,13 @@ def _primero(doc: dict[str, Any], rutas: tuple[str, ...]) -> tuple[Any, Optional
     return None, None
 
 
-def clasificar_tipo(doc: dict[str, Any]) -> TipoAlerta:
-    """Tipo de alerta según reglas y grupos catalogados (ver REGLAS_CATALOGADAS)."""
+def clasificar_tipo(doc: dict[str, Any],
+                    reglas: Mapping[str, TipoAlerta] = REGLAS_CATALOGADAS) -> TipoAlerta:
+    """Tipo de alerta según reglas y grupos catalogados (ver REGLAS_CATALOGADAS).
+    `reglas` solo cambia con el catálogo de demostración."""
     regla = _get(doc, "rule.id")
-    if regla is not None and str(regla) in REGLAS_CATALOGADAS:
-        return REGLAS_CATALOGADAS[str(regla)]
+    if regla is not None and str(regla) in reglas:
+        return reglas[str(regla)]
     grupos = _get(doc, "rule.groups") or []
     if isinstance(grupos, str):
         grupos = [grupos]
@@ -174,11 +187,12 @@ def evidencia(doc: dict[str, Any], tipo: TipoAlerta) -> dict[str, Any]:
     return salida
 
 
-def normalizar(doc: dict[str, Any], id_alerta: Optional[str] = None) -> VistaComun:
+def normalizar(doc: dict[str, Any], id_alerta: Optional[str] = None,
+               reglas: Mapping[str, TipoAlerta] = REGLAS_CATALOGADAS) -> VistaComun:
     """`id_alerta` es el `_id` del índice; si no se pasa, se toma `doc["_id"]`.
     Nunca se usa el `id` de Wazuh como identificador de la alerta."""
     vista = VistaComun(id_alerta=id_alerta or doc.get("_id"))
-    vista.tipo_alerta = clasificar_tipo(doc)
+    vista.tipo_alerta = clasificar_tipo(doc, reglas)
 
     for campo, rutas in MAPA_CAMPOS.items():
         valor, _ = _primero(doc, rutas)

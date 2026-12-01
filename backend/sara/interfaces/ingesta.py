@@ -10,7 +10,8 @@ investigación por cada alerta de las reglas elegidas.
                  SIGTERM) termina el ciclo en curso y sale; un segundo Ctrl+C aborta.
   --desde-ahora  antes de empezar, pone la marca en la última alerta del índice.
 
-Variables: las de la API (WAZUH_INDEXER_*, WAZUH_CA_CERT, POSTGRES_*) y
+Variables: las de la API (WAZUH_INDEXER_*, WAZUH_CA_CERT, POSTGRES_*, SARA_ENTORNO,
+SARA_CATALOGO_DEMO) y
   SARA_REGLAS_INGESTA     reglas separadas por comas (por defecto, las catalogadas)
   SARA_INGESTA_LOTE       máximo de alertas leídas por lote (por defecto 100)
   SARA_INGESTA_INTENTOS   intentos antes de saltar una alerta que falla (por defecto 3)
@@ -41,11 +42,11 @@ log = logging.getLogger("sara.ingesta")
 
 
 def configuracion(env: Mapping[str, str]) -> tuple[list[str], int]:
-    from sara.adaptadores.wazuh.normalizer import REGLAS_CATALOGADAS
+    from sara.adaptadores.wazuh.catalogo_demo import reglas_catalogadas
 
     texto = (env.get("SARA_REGLAS_INGESTA") or "").strip()
     reglas = sorted({r.strip() for r in texto.split(",") if r.strip()}) if texto \
-        else sorted(REGLAS_CATALOGADAS)
+        else sorted(reglas_catalogadas(env))
     if not all(r.isdigit() for r in reglas):
         raise ValueError("SARA_REGLAS_INGESTA debe ser una lista de números de regla.")
     return reglas, _entero(env, "SARA_INGESTA_LOTE", LOTE_POR_DEFECTO, LOTE_MAXIMO)

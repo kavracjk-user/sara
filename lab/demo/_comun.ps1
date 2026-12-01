@@ -3,6 +3,8 @@
 # coincide exactamente, se detiene sin ejecutar nada.
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+try { [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false) } catch {}
+$OutputEncoding = [Text.UTF8Encoding]::new($false)
 
 $script:ProyectoLab = 'sara-lab-wazuh'
 $script:RedLab = 'sara-lab-wazuh_default'
