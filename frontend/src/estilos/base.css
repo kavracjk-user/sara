@@ -7,17 +7,17 @@ body {
   font-family: var(--fuente-texto);
   font-size: 16px;
   line-height: 1.45;
+  font-feature-settings: "tnum";
 }
 h1, h2, h3 { font-family: var(--fuente-titulo); font-weight: 700; margin: 0; }
 a { color: inherit; }
-button, input, select { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--sello); outline-offset: 2px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+select option { background: var(--hoja); color: var(--tinta); }
+/* El foco usa el acento (texto claro): el rojo es solo de Alta. */
+:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
 
 .mono { font-family: var(--fuente-dato); }
-.etiqueta {
-  font-family: var(--fuente-dato); font-size: 12px; letter-spacing: 0.08em;
-  text-transform: uppercase; color: var(--secundario);
-}
+.etiqueta { font-size: 12px; font-weight: 500; color: var(--secundario); }
 .secundario { color: var(--secundario); }
 .no-disponible { font-style: italic; color: var(--secundario); }
 .visualmente-oculto {
@@ -29,34 +29,50 @@ button, input, select { font: inherit; color: inherit; }
 .boton {
   min-height: var(--control-min); padding: 0 18px; cursor: pointer;
   background: var(--tinta); color: var(--hoja); border: 2px solid var(--tinta);
-  font-family: var(--fuente-dato); font-size: 13px; letter-spacing: 0.06em;
-  text-transform: uppercase;
+  border-radius: var(--radio); font-size: 14px; font-weight: 500;
 }
 .boton:disabled { opacity: 0.55; cursor: progress; }
-.boton--secundario { background: transparent; color: var(--tinta); border: 1px solid var(--secundario); }
+.boton--secundario { background: transparent; color: var(--tinta); border: 1px solid var(--control-borde); }
 .campo { display: flex; flex-direction: column; gap: 6px; }
 .campo input, .campo select {
   min-height: var(--control-min); padding: 0 12px; background: var(--formulario);
   /* Borde en tono secundario: las líneas claras no llegan a 3:1 en controles (WCAG 1.4.11). */
-  border: 1px solid var(--secundario); border-radius: 0; max-width: 100%; width: 100%;
+  border: 1px solid var(--control-borde); border-radius: var(--radio); max-width: 100%; width: 100%;
 }
 ::placeholder { color: var(--secundario); opacity: 1; }
 .campo input:focus-visible, .campo select:focus-visible { border-color: var(--tinta); }
 
-/* Sellos de prioridad (la prioridad nunca depende solo del color: siempre lleva texto) */
+/*
+ * Prioridad: en pantalla, un punto y el texto (la prioridad nunca depende solo del color).
+ * En papel, el sello de siempre.
+ */
 .sello {
-  display: inline-block; padding: 4px 12px; font-family: var(--fuente-titulo);
-  font-weight: 700; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 7px; font-weight: 500; font-size: 14px;
+  white-space: nowrap;
 }
-.sello--alta {
-  border: 3px solid var(--sello); outline: 1px solid var(--sello); outline-offset: 2px;
-  color: var(--sello); transform: rotate(-3deg);
-}
-.sello--media { border: 2px solid var(--tinta); color: var(--tinta); }
-.sello--baja { border: 1px solid var(--secundario); color: var(--secundario); font-weight: 600; }
-.sello--insuficiente {
-  border: 2px dashed var(--secundario); color: var(--secundario);
-  font-size: 13px; letter-spacing: 0.04em;
+.sello::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+.sello--alta { color: var(--sello); }
+.sello--media { color: var(--prio-media); }
+.sello--baja { color: var(--prio-baja); }
+.sello--insuficiente { color: var(--prio-insuf); white-space: normal; }
+.sello--insuficiente::before { background: transparent; border: 2px solid currentColor; }
+
+@media print {
+  .sello {
+    display: inline-block; padding: 4px 12px; font-family: var(--fuente-titulo);
+    font-weight: 700; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .sello::before { content: none; }
+  .sello--alta {
+    border: 3px solid var(--sello); outline: 1px solid var(--sello); outline-offset: 2px;
+    color: var(--sello); transform: rotate(-3deg);
+  }
+  .sello--media { border: 2px solid var(--tinta); color: var(--tinta); }
+  .sello--baja { border: 1px solid var(--secundario); color: var(--secundario); font-weight: 600; }
+  .sello--insuficiente {
+    border: 2px dashed var(--secundario); color: var(--secundario);
+    font-size: 13px; letter-spacing: 0.04em;
+  }
 }
 
 /* Avisos de estado (carga, vacío, error): papel con borde, sin sombra */
@@ -69,16 +85,16 @@ button, input, select { font: inherit; color: inherit; }
 
 /* Página */
 .pagina {
-  padding: 36px 40px 56px; max-width: 1200px; width: 100%; margin: 0 auto;
-  display: flex; flex-direction: column; gap: 28px;
+  padding: 24px 24px 48px; max-width: 1200px; width: 100%; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 18px;
 }
-@media screen and (max-width: 720px) { .pagina { padding: 24px 16px 40px; } }
+@media screen and (max-width: 767px) { .pagina { padding: 16px 12px 32px; } }
 
-/* Banner del modo demostración: fijo arriba, en tinta (el rojo es solo para el sello). */
+/* Banner del modo demostración: fijo arriba, aviso en ámbar tenue. */
 .banner-demo {
-  position: sticky; top: 0; z-index: 10; background: var(--tinta); color: var(--hoja);
-  padding: 8px 16px; text-align: center; font-family: var(--fuente-dato); font-size: 13px;
-  letter-spacing: 0.12em; font-weight: 500;
+  position: sticky; top: 0; z-index: 10; background: var(--aviso-fondo); color: var(--tinta);
+  border-bottom: 1px solid var(--aviso-borde); padding: 6px 16px; text-align: center;
+  font-family: var(--fuente-dato); font-size: 12px; letter-spacing: 0.1em; font-weight: 500;
 }
 
 /* Enlace para saltar la cabecera con el teclado: visible solo al recibir foco. */
@@ -94,7 +110,7 @@ main:focus { outline: none; }
 .no-encontrada a { display: inline-flex; align-items: center; min-height: var(--control-min); }
 
 /* En teléfono, las tablas .apilable pasan a ser una lista de fichas. */
-@media screen and (max-width: 720px) {
+@media screen and (max-width: 767px) {
   table.apilable, .apilable tbody, .apilable tr, .apilable td { display: block; width: 100%; min-width: 0; }
   .apilable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .apilable tr { padding: 10px 0; border-bottom: 2px solid var(--linea-borde); }
@@ -106,7 +122,11 @@ main:focus { outline: none; }
   }
 }
 
-.herramientas-demo { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 8px 40px; border-bottom: 1px dashed var(--linea-borde); }
+.herramientas-demo { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 8px 24px; border-bottom: 1px solid var(--linea-fina); }
+.herramientas-demo .boton { min-height: 34px; font-size: 13px; }
 .herramientas-demo__aviso { font-size: 13px; color: var(--secundario); }
-@media screen and (max-width: 720px) { .herramientas-demo { padding: 8px 16px; } }
+@media screen and (max-width: 767px) { .herramientas-demo { padding: 8px 12px; } .herramientas-demo .boton { min-height: var(--control-min); } }
 
+
+/* Transiciones cortas; sin ellas si se pidió reducir el movimiento (shell.css). */
+h1 { font-size: 22px; letter-spacing: -0.01em; }

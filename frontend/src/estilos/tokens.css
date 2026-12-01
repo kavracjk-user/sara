@@ -1,25 +1,60 @@
-/* Tokens del estilo «expediente forense» (docs/diseno/README.md). No inventar valores. */
+/*
+ * Tema «Grafito» (docs/diseno/README.md). Sin degradados, brillos ni sombras.
+ * Para añadir un tema claro basta con redefinir estas variables. Al imprimir se vuelve al
+ * papel del expediente (bloque @media print del final).
+ */
 :root {
-  --fondo: #f2ecdf;          /* papel de mesa */
-  --hoja: #fbf8f1;           /* hoja del documento */
-  --formulario: #fffdf8;     /* hoja del formulario */
-  --manila: #e4d9bc;         /* pestaña / carpeta manila */
-  --tinta: #1c1a17;
-  --secundario: #5e574b;
-  --linea-fina: #cfc6b2;
-  --linea-borde: #b9ae96;
-  --linea-gruesa: #1c1a17;
-  /* Único acento. Se usa SOLO como sello: prioridad Alta (o la acción principal cuando no
-     hay sello Alta). Nunca como decoración. */
-  --sello: #b3261e;
+  color-scheme: dark;
 
-  /* Aviso ámbar: solo para «decisión repetida». */
-  --aviso-fondo: #fbefd0;
-  --aviso-borde: #c58a1b;
+  --fondo: #131518;
+  --hoja: #17191d;           /* panel */
+  --formulario: #17191d;
+  --manila: #1d2025;         /* realce: fila elegida, pestaña */
+  --tinta: #d9dce1;          /* texto y único acento */
+  --secundario: #8a909b;
+  --tenue: #5d636e;          /* solo adornos: no llega a 4.5:1 para texto */
+  --linea-fina: #25282e;
+  --linea-borde: #25282e;
+  --linea-gruesa: #3a3f47;
+  --control-borde: #6b717c;  /* bordes de campos: llega a 3:1 (WCAG 1.4.11) */
 
-  --fuente-titulo: "Fraunces", Georgia, serif;
-  --fuente-texto: "IBM Plex Sans", system-ui, sans-serif;
+  /* Prioridad: solo en el punto o en el texto. El rojo es SOLO para Alta. */
+  --sello: #c26b6b;
+  --prio-media: #b59a62;
+  --prio-baja: #6f90b3;
+  --prio-insuf: #7c828d;
+
+  /* Ámbar tenue: solo avisos (decisión repetida y datos ficticios). */
+  --aviso-fondo: #26221a;
+  --aviso-borde: #9c8449;
+
+  --fuente-titulo: "Inter", system-ui, sans-serif;
+  --fuente-texto: "Inter", system-ui, sans-serif;
   --fuente-dato: "IBM Plex Mono", ui-monospace, monospace;
 
+  --radio: 6px;
   --control-min: 44px;       /* objetivo táctil mínimo */
+}
+
+/* Papel: el expediente se imprime como siempre. */
+@media print {
+  :root {
+    color-scheme: light;
+    --fondo: #f2ecdf;
+    --hoja: #fbf8f1;
+    --formulario: #fffdf8;
+    --manila: #e4d9bc;
+    --tinta: #1c1a17;
+    --secundario: #5e574b;
+    --tenue: #5e574b;
+    --linea-fina: #cfc6b2;
+    --linea-borde: #b9ae96;
+    --linea-gruesa: #1c1a17;
+    --control-borde: #5e574b;
+    --sello: #b3261e;
+    --aviso-fondo: #fbefd0;
+    --aviso-borde: #c58a1b;
+    --fuente-titulo: "Fraunces", Georgia, serif;
+    --fuente-texto: "IBM Plex Sans", system-ui, sans-serif;
+  }
 }

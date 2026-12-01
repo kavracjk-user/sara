@@ -148,10 +148,10 @@ function contraste(a: string, b: string): number {
 test("el aviso es ámbar, con contraste AA y sin rojo", () => {
   const tokens = css("../../estilos/tokens.css");
   const color = (n: string) => new RegExp(`--${n}: (#[0-9a-f]{6})`).exec(tokens)![1]!;
-  expect(color("aviso-fondo")).toBe("#fbefd0");
-  expect(color("aviso-borde")).toBe("#c58a1b");
+  expect(color("aviso-fondo")).toBe("#26221a"); // ámbar tenue (tema oscuro)
+  expect(color("aviso-borde")).toBe("#9c8449");
   expect(contraste(color("tinta"), color("aviso-fondo"))).toBeGreaterThanOrEqual(4.5);
-  expect(contraste(color("tinta"), color("aviso-borde"))).toBeGreaterThanOrEqual(4.5); // el «!»
+  expect(contraste(color("fondo"), color("aviso-borde"))).toBeGreaterThanOrEqual(4.5); // el «!»
   const hoja = css("expediente.css");
   for (const selector of [".decision__repetida", ".decision__icono"]) {
     expect(regla(hoja, selector)).not.toContain("--sello");

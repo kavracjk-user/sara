@@ -48,7 +48,7 @@ test("al imprimir se ocultan cabecera, navegación, banner y formulario; no el h
 
 test("las reglas de teléfono no se aplican al papel", () => {
   for (const n of ["expediente.css", "ruta.css", "../lista.css", "../../estilos/base.css",
-    "../exportacion/exportacion.css", "../../componentes/cabecera.css"]) {
+    "../exportacion/exportacion.css", "../../componentes/shell/shell.css"]) {
     expect(leer(n), n).not.toMatch(/@media \(max-width/);
   }
 });

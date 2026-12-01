@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { ClienteHttp } from "./api/cliente";
-import { Cabecera } from "./componentes/Cabecera";
+import { AppShell } from "./componentes/shell/AppShell";
 import { API_URL, MODO_DEMO } from "./configuracion";
 import { ClienteDemo } from "./demo/clienteDemo";
 import { HerramientasDemo } from "./demo/HerramientasDemo";
@@ -44,10 +44,9 @@ function Contenido({ modoDemo }: { modoDemo: boolean }) {
       ) : (
         <>
           <a className="saltar" href="#contenido">Saltar al contenido</a>
-          <Cabecera />
-          {modoDemo && (
+          <AppShell herramientas={modoDemo && (
             <HerramientasDemo cliente={sesion.cliente} alRestablecer={() => setVersion((v) => v + 1)} />
-          )}
+          )}>
           {/* Por encima de las pantallas: abrir un expediente no olvida el modo en vivo. */}
           <ProveedorEnVivo key={version}>
             <Routes>
@@ -58,6 +57,7 @@ function Contenido({ modoDemo }: { modoDemo: boolean }) {
               <Route path="*" element={<NoEncontrada />} />
             </Routes>
           </ProveedorEnVivo>
+          </AppShell>
         </>
       )}
     </>

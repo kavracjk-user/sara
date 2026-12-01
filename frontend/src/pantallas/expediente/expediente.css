@@ -175,7 +175,7 @@
 }
 .decision__icono {
   flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--tinta);
-  background: var(--aviso-borde); display: inline-flex; align-items: center; justify-content: center;
+  background: var(--aviso-borde); color: var(--fondo); display: inline-flex; align-items: center; justify-content: center;
   font-family: var(--fuente-dato); font-weight: 700; font-size: 13px; line-height: 1;
 }
 .decision__ayuda { margin: 0; font-size: 13px; color: var(--secundario); }
