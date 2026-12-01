@@ -79,6 +79,99 @@ $env:VITE_API_URL="http://127.0.0.1:8001"; npm --prefix frontend run dev
 
 Para volver a la API de evaluación: `Remove-Item Env:VITE_API_URL` y reinicia el servidor.
 
+## Demo pública para teléfonos (sitio estático)
+
+Para que el tribunal o los compañeros abran la interfaz en su teléfono **sin laboratorio,
+sin API y sin clave**: el build de demostración (`VITE_MODO_DEMO=true`) es un sitio
+estático con **datos ficticios** y el banner «DATOS FICTICIOS DE DEMOSTRACIÓN». Cualquier
+seudónimo y cualquier clave entran (la clave no se envía a ningún sitio). No hay nada
+publicado: estos pasos los hace el autor.
+
+**Solo se publica este build.** El de uso real (`npm run build`, que habla con la API)
+**no se publica nunca**. Por eso la demo sale en otra carpeta, `frontend/dist-demo/`
+(`dist/` es el del uso real) y `npm run build:demo` la marca con `DEMO.txt`.
+
+### 1. Compilar y verificar
+
+```powershell
+cd frontend
+npm ci
+npm run build:demo
+```
+
+`build:demo` comprueba los tipos, compila con `VITE_MODO_DEMO=true` y `VITE_API_URL`
+vacía (las variables del proceso mandan sobre `.env.local`: ninguna dirección de la API
+real entra en el paquete) y ejecuta `herramientas/verificar-dist.mjs`. Falla si encuentra:
+
+- que la carpeta no sea la demo (falta `DEMO.txt`) o falte el rótulo de datos ficticios;
+- archivos que no se publican (`.env*`, `.map`, `.py`, `.md`, `.pem`, `.key`, `.sql`);
+- direcciones de la API real (`localhost` o `127.0.0.1` con puerto 8001 a 8099),
+  conexiones a PostgreSQL o rutas del repositorio (`docs/evidencias`, `lab/wazuh`);
+- patrones de credenciales: claves privadas, AWS, JWT, tokens de GitHub, `sk-…`,
+  asignaciones `password/secret/apiKey/token = "…"` con valor largo y cadenas
+  hexadecimales de 40 caracteres o más.
+
+Avisa, sin fallar, de las IP que no están en `src/demo/` y de los correos que halle, para
+que se revisen a mano. **Las IP de la demo son las ficticias de `src/demo/`**
+(`192.0.2.x`, `198.51.100.x` y `203.0.113.x`, reservadas para documentación, y
+`10.10.0.x`, del laboratorio sintético). La comprobación es de patrones: no prueba que no
+haya otro dato; los datos de la demo salen solo de `src/demo/` y de ahí no entra nada de
+`docs/evidencias`, `lab/` ni de la base de evaluación.
+
+Para verla antes de subirla: `npm run preview:demo` (http://localhost:5173) y comprobar
+que aparece el banner. Para repetir solo la verificación: `npm run verificar:demo`.
+
+### 2. Publicar
+
+Los dos servicios sirven archivos estáticos y necesitan devolver `index.html` para
+cualquier ruta (si no, abrir `/en-vivo` directamente da 404). Ambos ya están configurados
+en el repositorio, dentro de `frontend/`: `vercel.json`, `netlify.toml` y
+`public/_redirects` + `public/_headers` (cabeceras `nosniff`, `no-referrer`,
+`X-Frame-Options: DENY` y `noindex`).
+
+**Vercel** (cuenta gratuita):
+
+1. *Add New → Project* e importar el repositorio. Rama `sara`.
+2. **Root Directory: `frontend`**. El resto lo toma de `vercel.json`
+   (Install `npm ci`, Build `npm run build:demo`, Output `dist-demo`; sin framework).
+3. *Deploy*. La dirección queda como `https://<proyecto>.vercel.app`.
+
+Con la CLI, desde `frontend/`: `npx vercel` (vista previa) y `npx vercel --prod`.
+
+**Netlify**:
+
+1. *Add new site → Import an existing project*, el repositorio y la rama `sara`.
+2. **Base directory: `frontend`**; Build command `npm run build:demo`; Publish directory
+   `dist-demo` (coincide con `netlify.toml`).
+3. *Deploy*.
+
+Con la CLI, desde `frontend/`: `npm run build:demo` y `npx netlify deploy --dir=dist-demo`
+(y `--prod` para la dirección definitiva).
+
+Si el servicio construye con otro comando que no sea `build:demo`, **no publicar**: la
+página mostraría la pantalla de entrada real. Tras publicar, abrir la dirección en el
+teléfono y comprobar el banner antes de repartirla. Para retirarla, borrar el proyecto en
+el panel del servicio.
+
+### 3. Código QR
+
+Con la dirección pública ya conocida (nada en este repositorio la genera por ti). La
+herramienta `qrcode` de npm trae una línea de comandos que guarda el QR como PNG:
+
+```powershell
+npx qrcode -o sara-demo-qr.png "https://<tu-dirección>"
+```
+
+(Se instala al vuelo con `npx`; también existe `npm install -g qrcode`. El formato sale de
+la extensión: `.png`, `.svg` o `.txt`.) Alternativa sin instalar nada: el generador
+de códigos QR de Chrome (icono de compartir de la barra de direcciones; no lo verifiqué
+en esta versión). Imprime o proyecta el QR junto a
+la dirección escrita, y comprueba que lo lee un teléfono real antes de la defensa.
+
+La demo pública es distinta de la demostración en vivo con el laboratorio: no ingesta
+alertas, «Investigar alerta» y «En vivo» simulan llegadas rotuladas como ficticias y los
+cambios se pierden al recargar.
+
 ## Ventana de relacionadas en la demo: 2 minutos
 
 La API y la ingesta de demo usan `SARA_VENTANA_RELACIONADAS=2m` (la evaluación sigue en
@@ -171,8 +264,8 @@ llegadas rotuladas como ficticias (la primera, a unos 9 s de activar «En vivo»
   (503, 506) que también cuentan.
 - Con muchas relacionadas, el motivo dice como mucho 50 (la lista guardada se corta en
   50) aunque el total sea mayor.
-- El caso web se ve como «Actividad web»; no tiene «En palabras simples» (su regla no
-  está entre las ocho catalogadas).
+- El caso web se ve como «Actividad web» y trae «En palabras simples» (regla 100101, del
+  catálogo de demo; `frontend/src/pantallas/expediente/reglas.ts`).
 
 ### Reiniciar, detener
 
@@ -269,6 +362,8 @@ Las demás horas son UTC. Las alertas relacionadas se resumen por regla, nivel y
 
 ## No probado
 
+- La demo pública en un teléfono físico y publicada en Vercel o Netlify (no se publicó nada;
+  los archivos de configuración y los pasos están sin ejecutar en el servicio).
 - La interfaz contra la API de demo del puerto 8001 con tu clave. Lo medido «en
   pantalla» usó una instancia temporal de esa API en el 8002 con una clave de prueba.
 - `demo-completa.ps1` mirándola en el navegador: sus prioridades se leyeron de

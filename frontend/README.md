@@ -38,7 +38,14 @@ puerto o el host, cambia también `SARA_CORS_ORIGEN` del backend.
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Vitest (una pasada) |
-| `npm run build` | Comprobación de tipos y compilación a `dist/` |
+| `npm run build` | Comprobación de tipos y compilación a `dist/` (uso real: **no se publica**) |
+| `npm run build:demo` | Demostración pública (datos ficticios) en `dist-demo/`, con verificación |
+| `npm run preview:demo` | Sirve `dist-demo/` en `localhost:5173` para revisarla |
+| `npm run verificar:demo` | Solo la verificación de `dist-demo/` (sin claves ni datos reales) |
+| `npm run capturas` | Capturas de las cinco vistas en ambos temas y comprobaciones (ver abajo) |
+| `npm run imprimir` | PDF de expedientes de demo y comprobación de que el papel no depende del tema |
+| `npm run api-real` | Prueba **manual** de las vistas contra la API de demo del 8001 (pide la clave) |
+| `npm run verificar` | Todo lo anterior en un solo comando, con informe en `docs/diseno/capturas/` |
 
 ## Variables
 
@@ -97,10 +104,10 @@ abierto, ciérralo antes.)
   **cargados** (hasta 100 por página, con los filtros puestos); la nota dice cuántos.
 - **Orden por defecto:** pendientes primero; Alta, Media, Baja, Información
   insuficiente; luego los más recientes. Se puede cambiar; ordena los casos cargados.
-- **«En palabras simples»** bajo el título, solo para las 8 reglas catalogadas
-  (`src/pantallas/expediente/reglas.ts`; una prueba compara los ids con
-  `REGLAS_CATALOGADAS`). Si el backend cataloga otra regla, la prueba falla hasta que
-  se escriba y verifique su texto.
+- **«En palabras simples»** bajo el título, para las 8 reglas catalogadas
+  más la regla local 100101 del catálogo de demo (`src/pantallas/expediente/reglas.ts`;
+  una prueba compara los ids con `REGLAS_CATALOGADAS` y `REGLAS_DEMO`). Si el backend
+  cataloga otra regla, la prueba falla hasta que se escriba y verifique su texto.
 - **Ruta del caso:** alerta → 5 diligencias con su estado → prioridad sugerida →
   decisión. Las 5 son las que registra el backend (P1, P2, P3 y dos P4); P5 es la
   sugerencia. Si hubo un paso extra de validación y falló, se avisa en la misma franja.
@@ -159,21 +166,22 @@ Para la API de demostración solo cambia `VITE_API_URL` (`docs/demo.md`).
 ## Build de demostración (el único publicable)
 
 ```
-VITE_MODO_DEMO=true npm --prefix frontend run build   # genera frontend/dist
-npm --prefix frontend run preview                     # revisar en http://localhost:5173
+npm --prefix frontend run build:demo      # genera frontend/dist-demo y la verifica
+npm --prefix frontend run preview:demo    # revisar en http://localhost:5173
 ```
 
-En PowerShell:
-
-```
-$env:VITE_MODO_DEMO="true"; npm --prefix frontend run build; Remove-Item Env:VITE_MODO_DEMO
-```
+Sirve igual en PowerShell. No hace falta fijar variables: el script pone
+`VITE_MODO_DEMO=true` y `VITE_API_URL` vacía (mandan sobre `.env.local`), deja la marca
+`DEMO.txt` y ejecuta `herramientas/verificar-dist.mjs` (sin claves, sin archivos de
+entorno ni mapas de código, sin direcciones de la API real ni IP fuera de las de la demo).
+Los pasos para Vercel o Netlify y el QR están en `docs/demo.md` («Demo pública para
+teléfonos»); `vercel.json`, `netlify.toml` y `public/` ya traen la configuración.
 
 - **SOLO este build, con datos ficticios y el banner «DATOS FICTICIOS DE
   DEMOSTRACIÓN», puede publicarse.** El build de uso real (`npm run build` sin la
   variable, con backend) **no se publica**: es para el equipo del laboratorio.
-- Antes de publicar, abre `npm run preview` y comprueba que aparece el banner:
-  `dist/` guarda solo el último build, sea cual sea.
+- Antes de publicar, abre `npm run preview:demo` y comprueba que aparece el banner. La
+  demo vive en `dist-demo/`, aparte de `dist/` (el build real), para no mezclarlas.
 - Si el alojamiento es estático, necesita devolver `index.html` para cualquier ruta (si
   no, abrir directamente `/exportacion` da 404 del servidor). No se configuró ningún
   servicio de alojamiento ni se hizo ningún despliegue.
@@ -192,7 +200,7 @@ $env:VITE_MODO_DEMO="true"; npm --prefix frontend run build; Remove-Item Env:VIT
 
 ## Qué está probado y qué no
 
-- **Probado (Vitest, 189 pruebas, sin backend; las de contrato, en `src/test/fixtures/README.md`):** entrada; cliente de la API; lista
+- **Probado (Vitest, 208 pruebas, sin backend; las de contrato, en `src/test/fixtures/README.md`):** entrada; cliente de la API; lista
   (filtros, contadores, orden); expediente (estados de paso, motivos, información
   insuficiente, ruta del caso, panel, reglas en palabras simples); decisión;
   «Investigar» (simulación paso a paso, y modo real sin avance falso, 409 y 504);
@@ -225,6 +233,35 @@ $env:VITE_MODO_DEMO="true"; npm --prefix frontend run build; Remove-Item Env:VIT
 - **Papel (2026-12-01):** `npm run imprimir` en Edge sin ventana: C-0002, C-0006, C-0004 y
   C-0005 de la demo (una por prioridad) salen en 2 páginas A4. No probado con el diálogo de impresión ni en papel.
   Ver `docs/demo.md` («Imprimir el expediente»).
+
+## Tema claro y oscuro
+
+Selector en el pie del menú, solo texto: «Tema: Oscuro · Claro · Sistema». Se recuerda en
+`localStorage` (`sara.tema`, con try/catch) y por defecto es «Sistema». Código en
+`src/tema/` (`tema.ts`, `SelectorTema.tsx`); los colores, en `src/estilos/tokens.css`
+(`:root[data-tema="claro"]`). El papel del expediente no depende del tema. Detalle y
+contrastes en `docs/diseno/README.md` («Tema claro, hora local y demo pública»).
+
+## Capturas y revisión de pantallas pequeñas
+
+`npm run capturas` compila la demo en una carpeta temporal (no toca `dist/`), recorre las
+cinco vistas en **ambos temas** y deja en `docs/diseno/capturas/` (fuera de Git) las
+imágenes `vista-tema-ANCHOxALTO.png` y el informe `_informe-capturas.txt`. Comprueba, y
+sale con código 1 si falla: sin desplazamiento horizontal (dice qué elemento sobra), sin
+errores de consola, contraste del texto ≥ 4,5:1 (3:1 si es grande), y por debajo de
+1280 px que el menú plegable abre, cabe en la pantalla, muestra el selector de tema y
+cierra con Esc. Opciones: nombres de vista, `--tema=claro|oscuro`, `--rapido` (solo 390,
+768 y 1280 px). Requiere Edge instalado. **No sustituye la revisión visual.**
+
+## Prueba contra la API real (manual)
+
+`npm run api-real` levanta la interfaz en `http://localhost:5173` contra la API de demo
+(`http://127.0.0.1:8001`, o `-- --api=...`), pide la clave en el terminal sin mostrarla y
+recorre casos, un expediente, «En vivo», «Cómo funciona» y «Evaluación» en ambos temas y
+tres anchuras. Informa de errores de consola, de página, solicitudes fallidas y
+respuestas ≥ 400, y deja el informe en `docs/diseno/capturas/real/`. La clave no se
+guarda ni se escribe en el informe. Las capturas llevan datos de la base de demo: no las
+compartas. Requiere la API de `docs/demo.md` en marcha y Edge instalado.
 
 ## Límites conocidos
 

@@ -249,8 +249,9 @@ Referencias: los cinco mockups de `referencias/` (1920×1080).
   valores favorables (26 → 6 min, 10 de 12) que no son mediciones: se mantienen los
   valores de ejemplo mezclados y rotulados.
 - **En vivo:** el subtítulo dice cuántos casos hay cargados (no se filtra a 24 h);
-  «alertas investigadas» en lugar de «alertas de Wazuh»; «Hoy (UTC)» cuenta los cargados
-  con `t0` de hoy.
+  «alertas investigadas» en lugar de «alertas de Wazuh»; «Hoy» cuenta los cargados
+  con `t0` de hoy **en hora local del navegador** (las horas UTC que ya se muestran como
+  UTC, como el gráfico por hora y las del expediente, siguen en UTC).
 - **Cómo funciona:** se conservan textos y ejemplos de la aplicación (cinco límites en
   lugar de cuatro, códigos P1–P4 junto a 01–05).
 - **Evaluación:** «Manual» dice **[PENDIENTE autor]** (el procedimiento no está
@@ -281,12 +282,52 @@ matriz, alerta original, evidencias, diligencias, relacionadas e historial.
 ### Prioridad en papel (fase 7A-quinquies)
 Sustituye al sello en la impresión: la palabra sola, recta, sin borde ni fondo, en la
 serif de títulos y mayúsculas, con la leyenda debajo en una línea. Colores: Alta `--sello`
-(`#B3261E` en papel); Media, Baja e Insuficiente, los tokens `--prio-*` de Grafito. La
-pantalla no cambia. En blanco y negro la palabra sigue diciendo el nivel. Sobre blanco,
-el contraste calculado es 6,5:1 (Alta), 2,7:1 (Media), 3,3:1 (Baja) y 3,9:1
-(Insuficiente): Media queda por debajo de 3:1.
+(`#B3261E` en papel). **Media, Baja e Insuficiente se oscurecen solo en papel**, con el
+mismo tono (HSL) que en pantalla, hasta 4,5:1 o más sobre blanco (fase 7C): Media
+`#7E683B` (5,3:1), Baja `#4D6E92` (5,3:1) e Insuficiente `#666B75` (5,4:1); Alta no
+cambia (6,5:1). También superan 4,5:1 sobre la hoja `#FBF8F1` y el fondo `#F2ECDF` del
+papel. La pantalla no cambia. En blanco y negro la palabra sigue diciendo el nivel.
 
-En los motivos impresos, los códigos P1_lectura_alerta, P2_normalizacion, P3_indicadores,
-P4_catalogo_activos y P4_alertas_relacionadas se escriben con su nombre en español; los
-demás quedan como llegan. Pantalla, exportación y backend no cambian.
+En los motivos impresos, los códigos P1_lectura_alerta, P2_normalizacion, P2_validacion,
+P3_indicadores, P4_catalogo_activos y P4_alertas_relacionadas se escriben con su nombre en
+español (P2_validacion: «Validar los campos obligatorios»); los demás quedan como llegan.
+Pantalla, exportación y backend no cambian.
 
+## Tema claro, hora local y demo pública (2026-12-01, fase 7C)
+
+**Tema.** Selector de texto en el pie del menú: «Tema: Oscuro · Claro · Sistema» (sin
+iconos; la elección va en negrita y con `aria-pressed`). Se guarda en `localStorage`
+(`sara.tema`) con try/catch; por defecto, «Sistema» (sigue `prefers-color-scheme` y sus
+cambios). El tema se pone en `<html data-tema="oscuro|claro">` antes de dibujar la
+página (`src/tema/tema.ts`, llamado desde `main.tsx`). El selector está en el menú: la
+pantalla de entrada usa el tema guardado, pero no lo ofrece.
+
+**Tokens del tema claro** (mismos nombres que el oscuro; `:root[data-tema="claro"]` en
+`src/estilos/tokens.css`). Contrastes calculados con la fórmula de WCAG 2.x sobre fondo,
+hoja y realce (el mínimo de cada fila):
+
+| Token | Valor | Contraste mínimo |
+|---|---|---|
+| `--fondo` / `--hoja` / `--manila` | `#F0F1F3` / `#FFFFFF` / `#E6E8EC` | — |
+| `--tinta` | `#1B1E23` | 13,6:1 |
+| `--secundario` | `#575D68` | 5,4:1 |
+| `--sello` (Alta, rojo) | `#B3261E` | 5,3:1 |
+| `--prio-media` (ocre) | `#735F36` | 5,0:1 |
+| `--prio-baja` (azul grisáceo) | `#466484` | 5,0:1 |
+| `--prio-insuf` (gris) | `#5C616A` | 5,1:1 |
+| `--aviso-borde` sobre `--aviso-fondo` `#F5ECD2` | `#705F35` | 5,3:1 |
+| `--control-borde` (bordes de campos) | `#7A818D` | 3,2:1 (mínimo de 3:1) |
+
+`--tenue` (`#9AA0AA`) sigue siendo solo para adornos. El rojo es solo de Alta, como en el
+oscuro. Sin degradados ni sombras. Lo comprueban `tokens.test.ts` (los valores) y
+`npm run capturas` (el texto ya dibujado, en las cinco vistas).
+
+**Papel.** El bloque `@media print` fija los mismos tokens con `:root, :root[data-tema]`:
+la hoja impresa no cambia con el tema. `npm run imprimir` lo comprueba.
+
+**Hora.** «Hoy» de En vivo cuenta los casos del día en hora local del navegador. Las
+horas que ya se muestran en UTC (gráfico por hora, expediente, exportación) siguen en UTC.
+
+**Demo pública.** `npm run build:demo` → `dist-demo/` (datos ficticios, sin API ni
+inicio de sesión real), verificada con `npm run verificar:demo`. Pasos de publicación en
+`docs/demo.md`.
