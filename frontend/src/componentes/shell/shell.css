@@ -45,6 +45,11 @@
   to { translate: 0 0; }
 }
 
+/* En demo, el banner fijo ocupa la parte de arriba: menú y panel empiezan debajo. */
+.banner-demo ~ .shell .menu:not(.menu--cajon), .banner-demo ~ .shell .panel--fijo {
+  top: 30px; height: calc(100vh - 30px);
+}
+
 @media print {
   .shell { display: block; min-height: 0; }
   .menu, .topbar, .shell__velo { display: none !important; }

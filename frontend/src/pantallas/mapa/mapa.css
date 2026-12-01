@@ -12,6 +12,7 @@
 .mapa__linea { stroke: var(--linea-gruesa); stroke-width: 1; }
 .mapa__arco { fill: none; stroke: var(--secundario); stroke-width: 1; stroke-dasharray: 4 4; }
 .mapa__centro { fill: var(--manila); stroke: var(--linea-gruesa); }
+.leyenda__punto { width: 12px; height: 12px; border-radius: 50%; border: 3px solid transparent; }
 .mapa__equipo { fill: var(--hoja); stroke-width: 3; stroke: var(--linea-gruesa); border: 3px solid var(--linea-gruesa); }
 .mapa__equipo--alta { stroke: var(--sello); border-color: var(--sello); }
 .mapa__equipo--media { stroke: var(--prio-media); border-color: var(--prio-media); }
@@ -22,7 +23,6 @@
 .mapa__ip { fill: var(--secundario); font-size: 12px; font-family: var(--fuente-dato); }
 .leyenda { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; padding: 0; font-size: 12px; color: var(--secundario); }
 .leyenda li { display: flex; align-items: center; gap: 6px; }
-.leyenda__punto { width: 12px; height: 12px; border-radius: 50%; background: transparent; }
 .ultimos { list-style: none; margin: 0; padding: 0; font-size: 13px; }
 .ultimos li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 8px 6px; border-top: 1px solid var(--linea-fina); }
 .ultimos li.lista__fila--nueva { background: var(--manila); }

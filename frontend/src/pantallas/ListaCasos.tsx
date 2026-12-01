@@ -127,7 +127,8 @@ export function ListaCasos() {
   useEffect(() => {
     function tecla(e: KeyboardEvent) {
       const en = e.target as HTMLElement | null;
-      if (e.ctrlKey || e.metaKey || e.altKey || en?.closest("input, textarea, select, [role=dialog]")) return;
+      if (e.ctrlKey || e.metaKey || e.altKey
+          || (en instanceof Element && en.closest("input, textarea, select, [role=dialog]"))) return;
       const paso = e.key === "j" ? 1 : e.key === "k" ? -1 : 0;
       if (!paso || !abrirPanel || visibles.length === 0) return;
       const i = visibles.findIndex((c) => c.id === elegido);
@@ -355,6 +356,10 @@ function Tabla({ casos, detalles, esNuevo, ahora, elegido, elegir }: {
                     {e?.alerta.regla_descripcion ?? ETIQUETA_TIPO[c.tipo_alerta] ?? c.tipo_alerta}
                   </span>
                 </button>
+                {/* Solo en columnas estrechas, donde se ocultan «Regla» e «IP origen». */}
+                <span className="lista__compacto mono secundario">
+                  regla {c.regla_id ?? "—"}{e?.alerta.ip_origen ? ` · ${e.alerta.ip_origen}` : ""}
+                </span>
               </td>
               <td data-etiqueta="Activo">
                 {c.agente_nombre ?? <span className="no-disponible">{textoValor(c.agente_nombre)}</span>}

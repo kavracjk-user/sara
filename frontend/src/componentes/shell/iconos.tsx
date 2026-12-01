@@ -26,6 +26,9 @@ export const IconoEvaluacion = () => (
 export const IconoExportar = () => (
   <Icono><path d="M10 3v9M6.5 8.5 10 12l3.5-3.5M4 14v3h12v-3" /></Icono>
 );
+export const IconoSalir = () => (
+  <Icono><path d="M8 4H4v12h4M12 6.5 15.5 10 12 13.5M15 10H8" /></Icono>
+);
 export const IconoMenu = () => <Icono><path d="M3 5h14M3 10h14M3 15h14" /></Icono>;
 export const IconoCerrar = () => <Icono><path d="M5 5l10 10M15 5 5 15" /></Icono>;
 export const IconoContraer = ({ contraido }: { contraido: boolean }) => (

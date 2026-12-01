@@ -185,3 +185,45 @@ Pedido por el autor. Usa `GET /casos` como siempre: no hay rutas ni campos nuevo
 - **Demo ficticia:** simula hasta cinco llegadas con prioridades distintas, con
   «(llegada simulada, ficticia)» en la descripción y una nota junto al interruptor.
 - `actividad_web` (demostración) se muestra como «Actividad web».
+
+## Tema «Grafito» y cinco vistas (2026-12-01, fase 7A)
+Pedido por el autor. **Sustituye en pantalla al estilo B «expediente forense»**, que queda
+**solo para el papel** (`@media print` restaura colores, fuentes y sellos). Las secciones
+anteriores de este documento describen ese estilo y las pantallas previas.
+
+| Token | Pantalla | Papel |
+|---|---|---|
+| fondo / panel / líneas | `#131518` / `#17191D` / `#25282E` | los de la tabla de tokens de arriba |
+| texto / secundario / tenue | `#D9DCE1` / `#8A909B` / `#5D636E` | |
+| Alta / Media / Baja / Insuficiente | `#C26B6B` / `#B59A62` / `#6F90B3` / `#7C828D` | sello rojo y tinta |
+| aviso (409 y datos ficticios) | `#26221A` con borde `#9C8449` | |
+
+- Variables en `:root`: un tema claro solo tiene que redefinirlas.
+- **Tenue solo como adorno** (no llega a 4,5:1). Bordes de campos en `#6B717C` (3:1).
+- Prioridad: punto y texto, sin etiquetas de color. El rojo es solo de Alta (el foco usa
+  el color del texto). Insuficiente lleva punto hueco: no depende solo del color.
+- Fuentes: Inter (`@fontsource/inter`, nueva dependencia) e IBM Plex Mono; cifras tabulares.
+- **Menú:** ≥1280 px desplegado (220 px) y panel fijo (440 px); 768–1279 px rail de 56 px
+  y panel superpuesto; <768 px barra con hamburguesa, cajón, tarjetas, panel a pantalla
+  completa y KPIs en 2 columnas. El botón de contraer lleva `aria-expanded` y
+  `aria-controls`; la elección se guarda en `localStorage` (`sara.menu`, nada más) y manda
+  sobre la anchura. Foco dentro al abrir; Esc cierra y lo devuelve. Transiciones de 180 ms
+  solo sin «reducir movimiento».
+- **Vistas:** Casos, Detalle, En vivo, Cómo funciona y Evaluación; Exportación se conserva
+  como entrada propia del menú.
+- **Datos:** la lista de la API no trae resumen, IP de origen ni importancia: cada
+  expediente se pide una vez por sesión (de 4 en 4) con `GET /casos/{id}`.
+  - «Casos por hora» usa `t0` (hora en que SARA investigó), no la hora de la alerta.
+  - «Tiempo a decisión» es la media de `t1 − t0` de los casos cargados con decisión.
+  - «Sin catalogar» cuenta activos fuera del catálogo (no los fallos de consulta).
+  - Tabla en columnas estrechas: regla e IP pasan a una segunda línea del resumen; en el
+    teléfono solo se ven en el expediente.
+- **En vivo:** arco punteado solo para IP de origen **externas** (fuera de los rangos
+  privados RFC 1918); si el caso no trae IP, no hay arco. Máximo 6 IP.
+- **Evaluación:** JSON local (lista de 12 o `{"pares": [...]}`), validado en el navegador y
+  solo en memoria. Sin archivo no hay cifras. La reducción es la de las medias; si SARA
+  tarda más se muestra «Aumento». En demo, «Valores de ejemplo» (no son mediciones).
+  Esta vista reemplaza la regla anterior de no mostrar cifras de SARA frente a manual.
+  **[PENDIENTE — autor]:** registrar en el perfil estas vistas y el cambio de estilo.
+- Atajos: `J`/`K` recorren los casos (pantalla grande). No se hicieron `E`/`D`: la
+  decisión exige elegirla y justificarla a mano.

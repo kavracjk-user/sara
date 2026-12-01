@@ -49,16 +49,35 @@
 .panel .decision h2, .panel #s-historial { font-size: 15px; margin-bottom: 4px; }
 .aviso-linea { border-left: 3px solid var(--aviso-borde); padding-left: 10px; }
 
+/* Con menú y panel la columna es estrecha: la tabla se compacta en vez de desplazarse. */
+.lista__hoja { container-type: inline-size; }
+.lista__compacto { display: none; font-size: 11px; overflow-wrap: anywhere; }
+@container (max-width: 720px) {
+  .lista__tabla :is(th:nth-child(5), th:nth-child(6), td[data-etiqueta="Regla"], td[data-etiqueta="IP origen"]) { display: none; }
+  .lista__compacto { display: block; }
+}
+@container (max-width: 900px) {
+  .lista__tabla { min-width: 0; font-size: 13px; }
+  .lista__tabla th { padding: 8px 5px; font-size: 11px; }
+  .lista__tabla td { padding: 9px 5px; }
+  .lista__tabla td .lista__menor:not(.lista__id) { display: none; }
+  .lista__tabla td[data-etiqueta="IP origen"] { font-size: 12px; overflow-wrap: anywhere; }
+  .lista__tabla .lista__motivo { font-size: 11px; max-width: 120px; }
+  .lista__tabla .sello { font-size: 13px; }
+}
 @media screen and (max-width: 1023px) { .graficos { grid-template-columns: minmax(0, 1fr); } }
 @media screen and (max-width: 1100px) and (min-width: 768px) { .contadores dl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media screen and (max-width: 767px) {
   .contadores dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .contadores dd { font-size: 22px; }
   /* Tarjetas: prioridad, resumen, activo y hace; el resto está en el expediente. */
-  table.lista__tabla tr { display: flex; flex-direction: column; padding: 12px 14px; }
+  table.lista__tabla tr { display: flex; flex-wrap: wrap; column-gap: 14px; align-items: center; padding: 10px 12px; }
+  table.lista__tabla td { width: auto; }
+  table.lista__tabla :is(td[data-etiqueta="Prioridad"], td[data-etiqueta="Resumen"]) { width: 100%; }
   table.lista__tabla td[data-etiqueta="Prioridad"] { order: -2; }
   table.lista__tabla td[data-etiqueta="Resumen"] { order: -1; }
   table.lista__tabla td[data-etiqueta="Regla"], table.lista__tabla td[data-etiqueta="IP origen"] { display: none; }
   table.lista__tabla td::before { content: none; }
+  table.lista__tabla .lista__compacto { display: none; }
 }
 @media print { .panel, .panel__velo, .graficos { display: none !important; } .vista-casos { display: block; } }

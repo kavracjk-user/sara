@@ -18,6 +18,9 @@ select option { background: var(--hoja); color: var(--tinta); }
 
 .mono { font-family: var(--fuente-dato); }
 .etiqueta { font-size: 12px; font-weight: 500; color: var(--secundario); }
+@media print {
+  .etiqueta { font-family: var(--fuente-dato); font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; }
+}
 .secundario { color: var(--secundario); }
 .no-disponible { font-style: italic; color: var(--secundario); }
 .visualmente-oculto {

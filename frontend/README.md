@@ -192,7 +192,7 @@ $env:VITE_MODO_DEMO="true"; npm --prefix frontend run build; Remove-Item Env:VIT
 
 ## Qué está probado y qué no
 
-- **Probado (Vitest, 133 pruebas, sin backend; las de contrato, en `src/test/fixtures/README.md`):** entrada; cliente de la API; lista
+- **Probado (Vitest, 167 pruebas, sin backend; las de contrato, en `src/test/fixtures/README.md`):** entrada; cliente de la API; lista
   (filtros, contadores, orden); expediente (estados de paso, motivos, información
   insuficiente, ruta del caso, panel, reglas en palabras simples); decisión;
   «Investigar» (simulación paso a paso, y modo real sin avance falso, 409 y 504);
@@ -226,3 +226,25 @@ $env:VITE_MODO_DEMO="true"; npm --prefix frontend run build; Remove-Item Env:VIT
 - El listado de la API no trae el motivo ni la importancia del activo: para «Información
   insuficiente» se pide el expediente de esos casos para mostrar su motivo.
 - La vista previa de exportación pide el archivo en JSON y en CSV al abrir la pantalla.
+
+## Tema y vistas (fase 7A)
+
+Detalle en `docs/diseno/README.md` («Tema Grafito»). Código nuevo en `src/componentes/shell/`
+(menú, panel, anchuras, foco), `src/datos/detalles.tsx`, `src/pantallas/casos/`,
+`mapa/` («En vivo»), `como/` y `evaluacion/`. Archivo de la evaluación:
+
+```json
+{"pares": [{"caso": "P01", "tiempo_manual_min": 1, "tiempo_sara_min": 1,
+            "prioridad_sara": "Media", "prioridad_experto": "Media"}]}
+```
+
+(12 pares; los números de arriba solo muestran el formato.)
+
+### Verificación manual
+
+| Anchura | Comprobar |
+|---|---|
+| 1920 | Menú desplegado y panel fijo; elegir un caso, registrar una decisión; contraer y recargar |
+| 1280 | La tabla no se desplaza de lado con el panel; detalle: «Revisar y registrar»; imprimir |
+| 1024 | Rail con nombres al pasar el ratón; el panel se superpone; Esc y tocar fuera lo cierran |
+| 390 | Hamburguesa y cajón; tarjetas; panel a pantalla completa; KPIs en 2 columnas; mapa legible |

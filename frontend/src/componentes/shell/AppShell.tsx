@@ -7,7 +7,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import { useSesion, useSesionActiva } from "../../sesion/sesion";
 import {
   IconoCasos, IconoCerrar, IconoComo, IconoContraer, IconoEnVivo, IconoEvaluacion,
-  IconoExportar, IconoMenu,
+  IconoExportar, IconoMenu, IconoSalir,
 } from "./iconos";
 import { guardarPreferencia, leerPreferencia, type EstadoMenu } from "./preferenciaMenu";
 import { useAnchura } from "./useAnchura";
@@ -130,7 +130,7 @@ function Menu({ contraido, movil, alAlternar, alCerrar }: {
         </p>
         <button className="boton boton--secundario menu__salir" type="button" onClick={salir}
                 title={contraido ? "Salir" : undefined} aria-label="Salir">
-          {contraido ? <IconoCerrar /> : "Salir"}
+          {contraido ? <IconoSalir /> : "Salir"}
         </button>
       </div>
     </>
