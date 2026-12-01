@@ -1,8 +1,22 @@
 /** Cómo se resume el expediente en papel. Solo agrupa y ordena lo que entrega la API. */
 import type { DatoEvidencia, RelacionadaSalida } from "../../api/tipos";
 import { fechaUtcSegundos } from "../formato";
+import { NOMBRE_PASO } from "./modelo";
 
 export const MAX_GRUPOS = 5;
+
+/** Los códigos que se cambian por su nombre. Cualquier otro se imprime tal como llegó. */
+export const CODIGOS_CON_NOMBRE: readonly string[] = [
+  "P1_lectura_alerta", "P2_normalizacion", "P3_indicadores", "P4_catalogo_activos",
+  "P4_alertas_relacionadas",
+];
+
+/** El motivo de la API, con el nombre en español en lugar de cada código conocido. Se
+ * compara el código completo: uno más largo o distinto no se toca. */
+export function motivoEnPapel(motivo: string): string {
+  return motivo.replace(/\bP\d+_\w+/g, (codigo) =>
+    (CODIGOS_CON_NOMBRE.includes(codigo) ? NOMBRE_PASO[codigo] ?? codigo : codigo));
+}
 
 export interface GrupoRelacionadas {
   regla_id: string | null;

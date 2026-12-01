@@ -48,9 +48,10 @@
   .papel__original { font-size: 8.5pt; }
   .papel__original span:first-child { color: var(--secundario); }
   .papel__original q { font-family: var(--fuente-dato); overflow-wrap: anywhere; }
-  .papel .expediente__sello { max-width: 150px; padding: 7px 0 0; gap: 10px; }
-  .papel .expediente__sello .sello { font-size: 22px; padding: 5px 14px; }
-  .papel .expediente__sello .sello--insuficiente { font-size: 13px; }
+  .papel .expediente__sello { align-items: flex-end; text-align: right; max-width: none; padding: 0; gap: 4px; }
+  .papel .expediente__sello .sello { font-size: 22px; padding: 0; line-height: 1.15; }
+  .papel .expediente__sello .sello--insuficiente { max-width: 200px; font-size: 15px; }
+  .papel .expediente__sello .etiqueta { white-space: nowrap; }
 
   .papel__datos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4pt 10pt; margin: 0; }
   .papel__cabecera .papel__datos { padding-bottom: 6pt; border-bottom: 1px solid var(--linea-gruesa); }

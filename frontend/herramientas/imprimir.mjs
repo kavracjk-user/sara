@@ -1,7 +1,9 @@
 /**
  * PDF de expedientes de la demostración (datos ficticios) con el Edge instalado.
  *
- *   npm run imprimir                       # C-0002 (Alta), C-0004 (Baja) y C-0001
+ *   npm run imprimir                       # un caso de cada prioridad: C-0002 (Alta),
+ *                                          # C-0006 (Media), C-0004 (Baja) y C-0005
+ *                                          # (Información insuficiente)
  *   npm run imprimir -- demo-0007 --prefijo antes
  *
  * Deja los PDF en docs/diseno/capturas/ (fuera de Git) y dice cuántas páginas tiene cada
@@ -23,7 +25,7 @@ const puerto = 5180;
 const argumentos = process.argv.slice(2);
 const i = argumentos.indexOf("--prefijo");
 const prefijo = i >= 0 ? argumentos.splice(i, 2)[1] : "expediente";
-const casos = argumentos.length ? argumentos : ["demo-0002", "demo-0004", "demo-0001"];
+const casos = argumentos.length ? argumentos : ["demo-0002", "demo-0006", "demo-0004", "demo-0005"];
 
 process.env.VITE_MODO_DEMO = "true";
 await build({ root: raiz, logLevel: "warn" });

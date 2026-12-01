@@ -51,7 +51,7 @@ select option { background: var(--hoja); color: var(--tinta); }
 
 /*
  * Prioridad: en pantalla, un punto y el texto (la prioridad nunca depende solo del color).
- * En papel, el sello de siempre.
+ * En papel, solo la palabra, con el color del nivel.
  */
 .sello {
   display: inline-flex; align-items: center; gap: 0.4375rem; font-weight: 500; font-size: 0.875rem;
@@ -64,22 +64,19 @@ select option { background: var(--hoja); color: var(--tinta); }
 .sello--insuficiente { color: var(--prio-insuf); white-space: normal; }
 .sello--insuficiente::before { background: transparent; border: 0.125rem solid currentColor; }
 
+/* En papel: la palabra sola, recta, sin borde ni fondo. El color es el del nivel; la
+   palabra ya lo dice, así que en blanco y negro no se pierde nada. */
 @media print {
   .sello {
-    display: inline-block; padding: 4px 12px; font-family: var(--fuente-titulo);
-    font-weight: 700; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase;
+    display: inline-block; font-family: var(--fuente-titulo); font-weight: 700; font-size: 15px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
   .sello::before { content: none; }
-  .sello--alta {
-    border: 3px solid var(--sello); outline: 1px solid var(--sello); outline-offset: 2px;
-    color: var(--sello); transform: rotate(-3deg);
-  }
-  .sello--media { border: 2px solid var(--tinta); color: var(--tinta); }
-  .sello--baja { border: 1px solid var(--secundario); color: var(--secundario); font-weight: 600; }
-  .sello--insuficiente {
-    border: 2px dashed var(--secundario); color: var(--secundario);
-    font-size: 13px; letter-spacing: 0.04em;
-  }
+  .sello--alta { color: var(--sello); }
+  .sello--media { color: var(--prio-media); }
+  .sello--baja { color: var(--prio-baja); }
+  .sello--insuficiente { color: var(--prio-insuf); font-size: 13px; letter-spacing: 0.04em; }
 }
 
 /* Avisos de estado (carga, vacío, error): papel con borde, sin sombra */

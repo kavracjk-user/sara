@@ -4,7 +4,11 @@ import {
   subidaPorRelacionadas, ETIQUETA_DATO,
 } from "./modelo";
 
-export function SugerenciaPrioridad({ caso }: { caso: ExpedienteSalida }) {
+export function SugerenciaPrioridad({ caso, textoMotivo = (m) => m }: {
+  caso: ExpedienteSalida;
+  /** Cómo se escribe cada motivo (el papel cambia códigos por nombres). */
+  textoMotivo?: (motivo: string) => string;
+}) {
   const p = caso.prioridad;
   if (!p) {
     return (
@@ -58,7 +62,7 @@ export function SugerenciaPrioridad({ caso }: { caso: ExpedienteSalida }) {
       )}
 
       <ol className="expediente__motivos">
-        {p.motivos.map((m, i) => <li key={`${i}-${m}`}>{m}</li>)}
+        {p.motivos.map((m, i) => <li key={`${i}-${m}`}>{textoMotivo(m)}</li>)}
       </ol>
 
       <div className="expediente__matriz-caja">

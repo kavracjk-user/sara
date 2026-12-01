@@ -257,7 +257,7 @@ En el expediente, «Imprimir expediente» (o Ctrl+P). En el diálogo de Edge o C
 2. **Más ajustes → desactivar «Encabezados y pies de página».** La hoja ya trae su pie
    («Expediente C-xxxx · SARA sugiere; decide el analista») y «Página N de M»; los del
    navegador añadirían la dirección y la fecha encima.
-3. Si el sello o las marcas salen sin color, activar «Gráficos de fondo».
+3. Si la prioridad o las marcas salen sin color, activar «Gráficos de fondo».
 
 El pie y la numeración usan los márgenes de página de CSS (`@page`), que existen en Chrome
 y Edge **131 o posteriores**. Comprobado solo en Edge 158 sin ventana (PDF generado con

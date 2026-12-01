@@ -278,3 +278,15 @@ matriz, alerta original, evidencias, diligencias, relacionadas e historial.
 - `npm run imprimir` genera los PDF de la demo y falla si alguno pasa de 3 páginas;
   `herramientas/pdf_a_png.ps1` los convierte en imágenes.
 
+### Prioridad en papel (fase 7A-quinquies)
+Sustituye al sello en la impresión: la palabra sola, recta, sin borde ni fondo, en la
+serif de títulos y mayúsculas, con la leyenda debajo en una línea. Colores: Alta `--sello`
+(`#B3261E` en papel); Media, Baja e Insuficiente, los tokens `--prio-*` de Grafito. La
+pantalla no cambia. En blanco y negro la palabra sigue diciendo el nivel. Sobre blanco,
+el contraste calculado es 6,5:1 (Alta), 2,7:1 (Media), 3,3:1 (Baja) y 3,9:1
+(Insuficiente): Media queda por debajo de 3:1.
+
+En los motivos impresos, los códigos P1_lectura_alerta, P2_normalizacion, P3_indicadores,
+P4_catalogo_activos y P4_alertas_relacionadas se escriben con su nombre en español; los
+demás quedan como llegan. Pantalla, exportación y backend no cambian.
+

@@ -9,7 +9,8 @@ import type { ExpedienteSalida, RelacionadaSalida } from "../../api/tipos";
 import { SelloPrioridad } from "../../componentes/SelloPrioridad";
 import { ETIQUETA_DECISION, ETIQUETA_TIPO, fechaUtc, fechaUtcSegundos } from "../formato";
 import {
-  agruparRelacionadas, fechaBolivia, horaUnica, MAX_GRUPOS, rangoHoras, reglasDePagina,
+  agruparRelacionadas, fechaBolivia, horaUnica, MAX_GRUPOS, motivoEnPapel, rangoHoras,
+  reglasDePagina,
 } from "./impresionModelo";
 import {
   camposDeLaAlerta, esNoDisponible, ESTADO_PASO, ETIQUETA_DATO, NOMBRE_PASO, textoValor,
@@ -52,7 +53,9 @@ export function VersionImpresa({ caso, modoDemo, impresoEn }: {
       <style>{reglasDePagina(pie)}</style>
       {modoDemo && <p className="impresion__aviso">DATOS FICTICIOS DE DEMOSTRACIÓN</p>}
       <Cabecera caso={caso} nombre={nombre} impresoEn={impresoEn} />
-      <div className="papel__prioridad"><SugerenciaPrioridad caso={caso} /></div>
+      <div className="papel__prioridad">
+        <SugerenciaPrioridad caso={caso} textoMotivo={motivoEnPapel} />
+      </div>
       <AlertaEnPapel caso={caso} />
       <EvidenciasEnPapel caso={caso} />
       <DiligenciasEnPapel caso={caso} />

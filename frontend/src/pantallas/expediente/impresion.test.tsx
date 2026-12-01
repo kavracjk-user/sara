@@ -1,12 +1,15 @@
 /** El expediente en papel: agrupado de relacionadas, hora única de evidencias y la
  * versión que se monta al imprimir. */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "../../App";
 import type { DatoEvidencia, RelacionadaSalida } from "../../api/tipos";
 import { ClienteDemo } from "../../demo/clienteDemo";
 import {
-  agruparRelacionadas, cadenaCss, fechaBolivia, horaUnica, rangoHoras, reglasDePagina,
+  agruparRelacionadas, cadenaCss, fechaBolivia, horaUnica, motivoEnPapel, rangoHoras,
+  reglasDePagina,
 } from "./impresionModelo";
 
 const rel = (id: number, cambios: Partial<RelacionadaSalida> = {}): RelacionadaSalida => ({
@@ -148,3 +151,74 @@ test("papel: horas distintas van por fila, 5 grupos como máximo y sin decisión
   expect(relacionadas).toHaveTextContent("y 2 grupos más (ver pantalla o exportación)");
   expect(bloque("Historial de decisiones")).toHaveTextContent("Sin decisión registrada del analista");
 });
+
+test("motivos en papel: códigos conocidos por su nombre", () => {
+  expect(motivoEnPapel("Atención: hubo pasos fallidos (P4_alertas_relacionadas); no implica riesgo bajo."))
+    .toBe("Atención: hubo pasos fallidos (Buscar alertas relacionadas); no implica riesgo bajo.");
+  expect(motivoEnPapel("P1_lectura_alerta, P2_normalizacion, P3_indicadores y P4_catalogo_activos."))
+    .toBe("Leer la alerta del índice, Normalizar la alerta, Extraer indicadores y Consultar el catálogo de activos.");
+});
+
+test("motivos en papel: un código desconocido o un texto sin códigos no cambian", () => {
+  for (const motivo of [
+    "Falló (P9_otro_paso).", "Falló (P2_validacion).", "Falló (P4_alertas_relacionadas_v2).",
+    "Falló XP1_lectura_alerta.", "Nivel de regla 12 => alerta de nivel Alto.", "",
+  ]) expect(motivoEnPapel(motivo)).toBe(motivo);
+});
+
+test("el nombre reemplaza al código solo en el papel", async () => {
+  await abrir("C-0006");
+  imprimir();
+  const motivos = (raiz: Element) => raiz.querySelector(".expediente__motivos")!.textContent;
+  expect(motivos(papel())).toContain("(Buscar alertas relacionadas)");
+  expect(motivos(papel())).not.toContain("P4_alertas_relacionadas");
+  expect(motivos(screen.getByRole("article"))).toContain("P4_alertas_relacionadas");
+});
+
+/** Los bloques @media print de una hoja, sin comentarios. */
+function reglasDePapel(...ruta: string[]): string[] {
+  const css = readFileSync(join(__dirname, ...ruta), "utf-8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const bloques: string[] = [];
+  for (let i = css.indexOf("@media print"); i >= 0; i = css.indexOf("@media print", i + 1)) {
+    let nivel = 0;
+    for (let j = css.indexOf("{", i); j < css.length; j++) {
+      if (css[j] === "{") nivel++;
+      if (css[j] === "}" && --nivel === 0) {
+        bloques.push(css.slice(css.indexOf("{", i) + 1, j));
+        break;
+      }
+    }
+  }
+  return bloques.join("\n").match(/[^{}]+\{[^{}]*\}/g) ?? [];
+}
+
+const HOJAS = [["..", "..", "estilos", "base.css"], ["impresion.css"], ["expediente.css"]];
+
+test.each([
+  ["C-0002", "sello--alta", "Alta", "--sello"],
+  ["C-0006", "sello--media", "Media", "--prio-media"],
+  ["C-0004", "sello--baja", "Baja", "--prio-baja"],
+  ["C-0005", "sello--insuficiente", "Información insuficiente", "--prio-insuf"],
+])("%s en papel: clase %s, palabra y color de su token", async (numero, clase, palabra, token) => {
+  await abrir(numero);
+  imprimir();
+  const sellos = papel().querySelectorAll(".sello");
+  expect(sellos).toHaveLength(1);
+  expect(sellos[0]).toHaveClass(clase);
+  expect(sellos[0]).toHaveTextContent(palabra);
+  expect(papel()).toHaveTextContent("Prioridad sugerida por SARA");
+  const colores = HOJAS.flatMap((h) => reglasDePapel(...h))
+    .filter((r) => r.split("{")[0]!.includes(`.${clase}`) && /(^|[{;\s])color\s*:/.test(r));
+  expect(colores).toHaveLength(1);
+  expect(colores[0]).toContain(`color: var(${token})`);
+});
+
+test("la prioridad en papel no lleva caja, giro ni fondo", () => {
+  const delSello = HOJAS.flatMap((h) => reglasDePapel(...h))
+    .filter((r) => /\.sello(?!\w)/.test(r.split("{")[0]!));
+  expect(delSello.length).toBeGreaterThan(5);
+  for (const regla of delSello) {
+    expect(regla).not.toMatch(/[{;\s](border|outline|transform|rotate|background)[\w-]*\s*:/);
+  }
+});
+

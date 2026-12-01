@@ -27,8 +27,7 @@
 .expediente__sello .sello::before { width: 0.75rem; height: 0.75rem; }
 .expediente__sello .sello--insuficiente { font-size: 1.0625rem; max-width: 16.25rem; }
 @media print {
-  .expediente__sello .sello { font-size: 40px; padding: 8px 26px; line-height: 1.05; }
-  .expediente__sello .sello--alta { border-width: 4px; outline-width: 2px; outline-offset: 3px; transform: rotate(-5deg); }
+  .expediente__sello .sello { font-size: 40px; line-height: 1.05; }
   .expediente__sello .sello--insuficiente { font-size: 22px; max-width: 300px; }
 }
 
