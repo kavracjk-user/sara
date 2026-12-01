@@ -38,7 +38,7 @@ interface Semilla {
   id: string;
   numero: number;
   t0: string;
-  tipo: "autenticacion" | "cambio_archivos" | "actividad_red" | "desconocido";
+  tipo: "autenticacion" | "cambio_archivos" | "actividad_red" | "actividad_web" | "desconocido";
   regla: string;
   descripcion: string;
   nivel: number | null;
@@ -142,6 +142,51 @@ const SEMILLAS: Semilla[] = [
       MOTIVO_INSUFICIENTE],
     estados: ["con_resultado", "con_resultado", "no_aplicable", "con_resultado", "sin_resultado"],
   },
+];
+
+/**
+ * Modo «En vivo» en la demo: casos que «van llegando» para ensayar sin Docker. Son
+ * ficticios y lo dicen en la descripción. El primero llega a los 6 s y luego uno cada
+ * 9 s, hasta agotar la lista.
+ */
+export const PRIMERA_LLEGADA_MS = 6000;
+export const ENTRE_LLEGADAS_MS = 9000;
+export const MARCA_SIMULADA = "(llegada simulada, ficticia)";
+
+const llegada = (s: Omit<Semilla, "id" | "numero" | "t0" | "estados">): Omit<Semilla, "id" | "numero" | "t0"> => ({
+  ...s,
+  descripcion: `${s.descripcion} ${MARCA_SIMULADA}`,
+  estados: ["con_resultado", "con_resultado", "con_resultado", "con_resultado", "sin_resultado"],
+});
+
+export const LLEGADAS_SIMULADAS = [
+  llegada({ tipo: "autenticacion", regla: "5760", descripcion: "sshd: authentication failed.",
+    nivel: 5, agenteId: "004", agente: "pc-lab-01", ip: "192.0.2.101", prioridad: "Baja",
+    nivelAlerta: "Bajo", importancia: "Baja",
+    motivos: ["Nivel de regla 5 => alerta de nivel Bajo.", "Importancia del activo: Baja.",
+      "Matriz de prioridad: Baja."] }),
+  llegada({ tipo: "cambio_archivos", regla: "550", descripcion: "Integrity checksum changed.",
+    nivel: 7, agenteId: "003", agente: "pc-analista", ip: null, prioridad: "Media",
+    nivelAlerta: "Medio", importancia: "Media",
+    motivos: ["Nivel de regla 7 => alerta de nivel Medio.", "Importancia del activo: Media.",
+      "Matriz de prioridad: Media."] }),
+  llegada({ tipo: "actividad_red", regla: "86601", descripcion: "Suricata: Alert - conexión de prueba.",
+    nivel: 3, agenteId: "099", agente: "pc-nuevo", ip: "192.0.2.103",
+    prioridad: "Información insuficiente", nivelAlerta: "Bajo", importancia: "No catalogado",
+    motivos: ["Nivel de regla 3 => alerta de nivel Bajo.",
+      "El activo no figura en el catálogo local.", MOTIVO_INSUFICIENTE] }),
+  llegada({ tipo: "autenticacion", regla: "40112",
+    descripcion: "Multiple authentication failures followed by a success.", nivel: 12,
+    agenteId: "002", agente: "srv-bd", ip: "10.10.0.14", prioridad: "Alta", nivelAlerta: "Alto",
+    importancia: "Alta",
+    motivos: ["Nivel de regla 12 => alerta de nivel Alto.", "Importancia del activo: Alta.",
+      "Matriz de prioridad: Alta."] }),
+  llegada({ tipo: "actividad_web", regla: "100101",
+    descripcion: "Multiple web server requests from same source ip (possible HTTP flood).",
+    nivel: 10, agenteId: "001", agente: "srv-web", ip: "10.10.0.13", prioridad: "Media",
+    nivelAlerta: "Medio", importancia: "Alta",
+    motivos: ["Nivel de regla 10 => alerta de nivel Medio.", "Importancia del activo: Alta.",
+      "Matriz de prioridad: Media."] }),
 ];
 
 const PASOS = ["P1_lectura_alerta", "P2_normalizacion", "P3_indicadores", "P4_catalogo_activos",
@@ -251,10 +296,28 @@ export class ClienteDemo implements ClienteSara {
   private siguiente = SEMILLAS.length + 1;
   private readonly espera: (ms: number) => Promise<void>;
 
+  private llegadas = 0;
+  private proximaLlegada: number | null = null;
+
   /** Vuelve al estado inicial: decisiones y casos creados durante la demostración. */
   restablecer(): void {
     this.casos = SEMILLAS.map(expediente);
     this.siguiente = SEMILLAS.length + 1;
+    this.llegadas = 0;
+    this.proximaLlegada = null;
+  }
+
+  /** Lo llama cada consulta del modo «En vivo»: añade un caso ficticio cuando toca. */
+  simularLlegada(ahora: number = Date.now()): void {
+    this.proximaLlegada ??= ahora + PRIMERA_LLEGADA_MS;
+    const plantilla = LLEGADAS_SIMULADAS[this.llegadas];
+    if (!plantilla || ahora < this.proximaLlegada) return;
+    this.llegadas += 1;
+    this.proximaLlegada = ahora + ENTRE_LLEGADAS_MS;
+    this.casos.push(expediente({
+      ...plantilla, id: `demo-vivo-${this.llegadas}`, numero: this.siguiente++,
+      t0: new Date(ahora).toISOString(),
+    }));
   }
 
   constructor(espera: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))) {

@@ -9,6 +9,7 @@ export const ETIQUETA_TIPO: Record<string, string> = {
   autenticacion: "Autenticación",
   cambio_archivos: "Cambio de archivos",
   actividad_red: "Actividad de red",
+  actividad_web: "Actividad web", // solo en la demostración
   desconocido: "Tipo no determinado",
 };
 
