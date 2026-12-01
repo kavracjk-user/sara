@@ -9,6 +9,8 @@ import { AvisoContrato } from "../../componentes/AvisoContrato";
 import { SelloPrioridad } from "../../componentes/SelloPrioridad";
 import { useSesionActiva } from "../../sesion/sesion";
 import { ETIQUETA_TIPO, fechaUtcSegundos } from "../formato";
+import { guardarBlob } from "../exportacion/archivo";
+import { Indicadores, LineaDeTiempo } from "./Cronologia";
 import { PanelDecision } from "./Decision";
 import { textoValor } from "./modelo";
 import { AlertaOriginal, Evidencias, Relacionadas } from "./Evidencias";
@@ -78,7 +80,7 @@ function Expediente({ id }: { id: string }) {
             <p className="solo-impresion impresion__aviso">DATOS FICTICIOS DE DEMOSTRACIÓN</p>
           )}
           <AvisoContrato faltan={revisarExpediente(carga.caso)} />
-          <Hoja caso={carga.caso} alActualizar={(caso) => setCarga({ estado: "listo", caso })} />
+          <Hoja modoDemo={modoDemo} caso={carga.caso} alActualizar={(caso) => setCarga({ estado: "listo", caso })} />
           <PieImpresion caso={carga.caso} modoDemo={modoDemo} />
         </>
       )}
@@ -86,8 +88,15 @@ function Expediente({ id }: { id: string }) {
   );
 }
 
-function Hoja({ caso, alActualizar }: {
+/** El caso tal como lo entrega la API, descargado desde memoria (sin pedir nada más). */
+export function exportarCaso(caso: ExpedienteSalida, modoDemo: boolean) {
+  const nombre = `sara_${modoDemo ? "DEMO-FICTICIO_" : ""}caso_${numeroDeCaso(caso) ?? caso.id}.json`;
+  guardarBlob(new Blob([JSON.stringify(caso, null, 2) + "\n"], { type: "application/json" }), nombre);
+}
+
+function Hoja({ caso, alActualizar, modoDemo }: {
   caso: ExpedienteSalida;
+  modoDemo: boolean;
   alActualizar: (caso: ExpedienteSalida) => void;
 }) {
   const a = caso.alerta;
@@ -111,6 +120,10 @@ function Hoja({ caso, alActualizar }: {
             <button type="button" className="boton boton--secundario no-imprimir"
                     onClick={() => window.print()}>
               Imprimir expediente
+            </button>
+            <button type="button" className="boton boton--secundario no-imprimir"
+                    onClick={() => exportarCaso(caso, modoDemo)}>
+              Exportar JSON
             </button>
           </div>
           <div className="expediente__hoja">
@@ -158,10 +171,12 @@ function Hoja({ caso, alActualizar }: {
             </header>
 
             <div className="expediente__secciones">
+              <LineaDeTiempo caso={caso} />
               <SugerenciaPrioridad caso={caso} />
               <AlertaOriginal caso={caso} />
               <Evidencias caso={caso} />
               <Pasos caso={caso} />
+              <Indicadores caso={caso} />
               <Relacionadas caso={caso} />
             </div>
           </div>

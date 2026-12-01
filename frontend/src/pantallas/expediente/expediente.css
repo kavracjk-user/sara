@@ -22,9 +22,15 @@
 
 /* El sello grande de la cabecera: el único sello de la pantalla. */
 .expediente__sello { flex: 0 0 auto; text-align: center; padding: 8px 12px 0; display: flex; flex-direction: column; gap: 18px; align-items: center; max-width: 100%; }
-.expediente__sello .sello { font-size: 40px; padding: 8px 26px; line-height: 1.05; }
-.expediente__sello .sello--alta { border-width: 4px; outline-width: 2px; outline-offset: 3px; transform: rotate(-5deg); }
-.expediente__sello .sello--insuficiente { font-size: 22px; max-width: 300px; }
+/* En pantalla, prioridad grande como punto y texto; el sello, solo en papel. */
+.expediente__sello .sello { font-size: 22px; font-weight: 600; }
+.expediente__sello .sello::before { width: 12px; height: 12px; }
+.expediente__sello .sello--insuficiente { font-size: 17px; max-width: 260px; }
+@media print {
+  .expediente__sello .sello { font-size: 40px; padding: 8px 26px; line-height: 1.05; }
+  .expediente__sello .sello--alta { border-width: 4px; outline-width: 2px; outline-offset: 3px; transform: rotate(-5deg); }
+  .expediente__sello .sello--insuficiente { font-size: 22px; max-width: 300px; }
+}
 
 .expediente__secciones { display: flex; flex-direction: column; gap: 36px; margin-top: 32px; }
 
@@ -145,7 +151,7 @@
 .relacionadas li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--linea-fina); }
 .relacionadas__texto { display: block; font-size: 12px; overflow-wrap: anywhere; }
 
-@media screen and (max-width: 720px) {
+@media screen and (max-width: 767px) {
   .expediente__hoja { padding: 20px 14px 28px; }
   .expediente__titulo h1 { font-size: 26px; }
   .expediente__titulo { flex-basis: 100%; }
@@ -203,6 +209,15 @@
 .expediente__barra .expediente__volver { margin-right: auto; }
 .expediente__barra .boton { margin-bottom: 4px; padding: 0 12px; font-size: 12px; }
 /* El nombre del campo de origen no se parte a mitad de palabra. */
-@media print, screen and (min-width: 721px) {
+@media print, screen and (min-width: 768px) {
   .evidencias td[data-etiqueta="Origen"] { overflow-wrap: normal; word-break: normal; }
 }
+
+.cronologia { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 1px solid var(--linea-gruesa); font-size: 14px; }
+.cronologia li { position: relative; display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 5px 0; }
+.cronologia li::before { content: ""; position: absolute; left: -18px; top: 12px; width: 7px; height: 7px; border-radius: 50%; background: var(--secundario); }
+.cronologia li span:first-child { color: var(--secundario); min-width: 200px; font-size: 13px; }
+.cronologia__pendiente::before { background: var(--fondo); border: 1px solid var(--secundario); }
+.indicadores { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.indicadores li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--linea-fina); }
+@media screen and (max-width: 767px) { .indicadores li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
