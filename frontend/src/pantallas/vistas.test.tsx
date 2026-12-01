@@ -8,6 +8,7 @@ import { EVALUACION_EJEMPLO } from "../demo/evaluacionEjemplo";
 import { clienteSimulado, entrar, leerJson } from "../test/apiSimulada";
 import { duracion, porEquipo, porHora, sinCatalogar, tiempoMedioADecision } from "./casos/metricas";
 import { leerEvaluacion, resultados, type Par } from "./evaluacion/calculo";
+import { marcas } from "./evaluacion/Grafico";
 import { dentroDeCaja, dentroDeCirculo, distribuir, puntoBezier } from "./mapa/distribucion";
 import { deHoy } from "./mapa/PanelEnVivo";
 import { equiposDe, esExterna, externasDe } from "./mapa/modeloMapa";
@@ -246,6 +247,14 @@ test("Cómo funciona: diligencias, papeles, arquitectura, límites y 4 prioridad
 });
 
 // ---------- Evaluación ----------
+test("eje del gráfico: pasos redondos hasta cubrir el mayor tiempo", () => {
+  expect(marcas(41)).toEqual([0, 10, 20, 30, 40, 50]);
+  expect(marcas(38)).toEqual([0, 10, 20, 30, 40]);
+  expect(marcas(7)).toEqual([0, 2, 4, 6, 8]);
+  expect(marcas(130).at(-1)).toBeGreaterThanOrEqual(130);
+  expect(marcas(130).length).toBeLessThanOrEqual(8);
+});
+
 const pares = (cambio: (p: Par, i: number) => unknown = (p) => p) =>
   JSON.stringify({ pares: EVALUACION_EJEMPLO.map(cambio) });
 const archivo = (texto: string) => new File([texto], "eval.json", { type: "application/json" });
@@ -280,15 +289,27 @@ test("Evaluación sin archivo (modo real): selector y nota, ninguna cifra", asyn
   const principal = screen.getByRole("main");
   expect(principal).toHaveTextContent("Sin archivo cargado no se muestra ninguna cifra.");
   expect(principal.querySelector("dl, table, svg, figure")).toBeNull();
+  const panel = screen.getByRole("complementary", { name: "Resultados y método" });
+  expect(panel).toHaveTextContent("[PENDIENTE autor]");
+  expect(within(panel).queryByRole("region", { name: /Resultados/ })).toBeNull();
+  expect(panel).not.toHaveTextContent(/\d+ min|%/);
+  expect(screen.getByText("Ningún archivo cargado")).toBeInTheDocument();
+  // El selector es propio y en español; el control nativo queda oculto.
+  const selector = screen.getByLabelText("Cargar archivo JSON de la evaluación");
+  expect(selector).toHaveClass("visualmente-oculto");
+  expect(selector.closest("label")).toHaveClass("boton");
+  expect(screen.getByRole("button", { name: "Exportar CSV" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Exportar JSON" })).toBeInTheDocument();
   expect(principal).not.toHaveTextContent(/Media manual|Reducción|Valores de ejemplo/);
 
-  await u.upload(screen.getByLabelText("Archivo JSON de la evaluación"), archivo("{mal"));
+  await u.upload(screen.getByLabelText("Cargar archivo JSON de la evaluación"), archivo("{mal"));
   expect(await screen.findByRole("alert")).toHaveTextContent("No se cargó el archivo");
   expect(principal.querySelector("dl, table, figure")).toBeNull();
 
-  await u.upload(screen.getByLabelText("Archivo JSON de la evaluación"), archivo(pares()));
+  await u.upload(screen.getByLabelText("Cargar archivo JSON de la evaluación"), archivo(pares()));
   expect(await screen.findByText("Coincidencias de prioridad")).toBeInTheDocument();
   const r = resultados(EVALUACION_EJEMPLO);
+  expect(screen.getByText("eval.json")).toBeInTheDocument();
   expect(screen.getByText("Coincidencias de prioridad").parentElement)
     .toHaveTextContent(`${r.coincidencias} de 12`);
   expect(document.querySelectorAll("[data-par]")).toHaveLength(12);
