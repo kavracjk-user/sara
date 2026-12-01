@@ -11,6 +11,7 @@ import { useSesionActiva } from "../sesion/sesion";
 import { ETIQUETA_DECISION, ETIQUETA_TIPO, fechaUtc, motivoInsuficiencia } from "./formato";
 import { estadoDe, PASO_CATALOGO, textoValor } from "./expediente/modelo";
 import { BarraEnVivo } from "./envivo/BarraEnVivo";
+import { PanelActividad } from "./envivo/PanelActividad";
 import { useListaEnVivo } from "./envivo/useListaEnVivo";
 import { InvestigarAlerta } from "./InvestigarAlerta";
 import { contar, ordenar, ORDENES, type Orden } from "./orden";
@@ -224,6 +225,7 @@ export function ListaCasos() {
         )}
       </div>
 
+      {carga.estado === "listo" && <PanelActividad casos={carga.lista.casos} />}
     </main>
   );
 }
