@@ -133,7 +133,8 @@ actualizar el backend hay que usar `--build`:
   exportación no cambiaron. **[PENDIENTE — autor y tutor]:** `docs/api.md` y el esquema
   describen `t0` como «alerta disponible para el analista»; conviene fijar qué es.
 - **409 de decisión repetida:** llega como estado 409 con `error.codigo = "conflicto"`. El
-  aviso va junto al botón, se desplaza a la vista y no borra lo escrito.
+  aviso va junto al botón, se desplaza a la vista y no borra lo escrito (aspecto: ver
+  «Usabilidad de la decisión y papel»).
 - **Demo:** mismas claves que el contrato actual y horas de SARA con el formato de la API.
   La exportación JSON ya no lleva la clave extra `aviso`; el rótulo ficticio sigue en la
   columna `procedimiento`, en el nombre del archivo y en el banner.
@@ -143,4 +144,18 @@ actualizar el backend hay que usar `--build`:
   **[PENDIENTE — autor]:** capturar y probar respuestas reales de la API reconstruida.
 - Con el aviso de contrato visible (solo con una API desactualizada), a 1280×800 el botón
   «Revisar y registrar» queda 20 px por debajo del borde.
+
+## Usabilidad de la decisión y papel (2026-11-30)
+Pedido por el autor.
+
+- **Segundo color, solo para un aviso:** «decisión repetida» usa fondo `#FBEFD0` y borde
+  izquierdo `#C58A1B` (tokens `--aviso-fondo` y `--aviso-borde`), texto en tinta e icono
+  «!» en círculo. El rojo sigue reservado al sello Alta. Los demás errores van en tinta.
+  Se quita solo al modificar la decisión, la prioridad o la justificación (o al volver a
+  enviar).
+- **Justificación:** de 6 a 12 líneas según el texto, luego scroll interno; redimensionable
+  en vertical (si se redimensiona a mano, deja de crecer sola hasta vaciar el campo).
+- **Campos faltantes:** contorno y un texto corto debajo.
+- **Papel:** la tabla de criterios ya no está obligada a ir entera en una página (solo no
+  se parten sus filas) y en papel el sello va al lado del título.
 

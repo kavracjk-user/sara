@@ -180,7 +180,7 @@ describe("409 al registrar una decisión idéntica a la última", () => {
 
     const boton = await screen.findByRole("button", { name: "Revisar y registrar" });
     const aviso = await screen.findByRole("alert");
-    expect(aviso).toHaveTextContent("Esta decisión es idéntica a la última registrada");
+    expect(aviso).toHaveTextContent("Ya registraste esta misma decisión");
     expect(aviso.nextElementSibling).toBe(boton); // pegado al botón, antes de él
     expect(justificacion).toHaveValue(ultima.justificacion);
     expect(screen.getByRole("radio", { name: "Escalar" })).toBeChecked();

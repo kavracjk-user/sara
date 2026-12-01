@@ -26,10 +26,24 @@
   .expediente__matriz-caja { overflow: visible; }
 
   h1, h2, h3 { break-after: avoid; }
+  /* Solo bloques pequeños: la sección y la tabla de criterios pueden fluir entre páginas. */
   .ficha, .evidencias tr, .historial li, .relacionadas li, .expediente__falta,
-  .expediente__matriz, .expediente__encabezado, .expediente__campos > div, .expediente__motivos li {
+  .expediente__matriz tr, .expediente__encabezado, .expediente__campos > div, .expediente__motivos li {
     break-inside: avoid;
   }
+
+  /* Encabezado compacto: el sello va al lado del título y no gasta una línea propia. */
+  .expediente__encabezado { flex-wrap: nowrap; gap: 16px; padding-bottom: 10px; }
+  .expediente__titulo { flex: 1 1 0; }
+  .expediente__titulo h1 { font-size: 20pt; margin: 4px 0 8px; }
+  .expediente__sello { max-width: 190px; padding-top: 0; gap: 12px; }
+  .expediente__sello .sello { font-size: 24px; padding: 6px 14px; }
+  .expediente__sello .sello--insuficiente { font-size: 15px; }
+  .expediente__secciones { margin-top: 0; }
+  .expediente__motivos { margin-bottom: 8px; line-height: 1.45; }
+  .expediente__motivos li { margin-bottom: 2px; }
+  .expediente__matriz th { padding: 4px; }
+  .expediente__matriz td { padding: 5px 4px; }
   .evidencias thead { display: table-header-group; }
   .historial { margin-bottom: 0; }
 

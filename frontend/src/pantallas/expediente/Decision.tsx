@@ -2,7 +2,7 @@
  * Registro de la decisión (RF-11). La decisión es del analista (RNF-06): nada viene
  * preseleccionado, tampoco la prioridad sugerida por SARA.
  */
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { esErrorApi } from "../../api/errores";
 import {
   DECISIONES, PRIORIDADES, type Decision, type DecisionSalida, type ExpedienteSalida,
@@ -10,9 +10,13 @@ import {
 } from "../../api/tipos";
 import { useSesionActiva } from "../../sesion/sesion";
 import { ETIQUETA_DECISION, fechaUtcSegundos } from "../formato";
+import { altoJustificacion } from "./justificacion";
 
 export const MIN_JUSTIFICACION = 20;
 export const MAX_JUSTIFICACION = 2000;
+export const AVISO_REPETIDA =
+  "Ya registraste esta misma decisión. Cambia la decisión, la prioridad o la justificación " +
+  "para registrar otra.";
 
 interface Errores {
   decision?: string;
@@ -32,9 +36,12 @@ export function PanelDecision({ caso, alActualizar }: {
   const [confirmando, setConfirmando] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [fallo, setFallo] = useState<string | null>(null);
+  const [repetida, setRepetida] = useState(false); // 409: se quita al cambiar un campo
   const [registrado, setRegistrado] = useState(false);
   const tituloConfirmacion = useRef<HTMLHeadingElement>(null);
-  const avisoFallo = useRef<HTMLParagraphElement>(null);
+  const avisoFallo = useRef<HTMLDivElement>(null);
+  const campoTexto = useRef<HTMLTextAreaElement>(null);
+  const altoPuesto = useRef("");
 
   useEffect(() => {
     if (confirmando) tituloConfirmacion.current?.focus();
@@ -42,8 +49,26 @@ export function PanelDecision({ caso, alActualizar }: {
 
   // El panel fijo tiene su propio desplazamiento: el aviso se trae a la vista.
   useEffect(() => {
-    if (fallo && !confirmando) avisoFallo.current?.scrollIntoView?.({ block: "nearest" });
-  }, [fallo, confirmando]);
+    if ((fallo || repetida) && !confirmando) {
+      avisoFallo.current?.scrollIntoView?.({ block: "nearest" });
+    }
+  }, [fallo, repetida, confirmando]);
+
+  // El campo crece con el texto. Si el analista lo redimensionó a mano, se respeta.
+  useLayoutEffect(() => {
+    const campo = campoTexto.current;
+    if (!campo) return;
+    if (!justificacion) {
+      campo.style.height = altoPuesto.current = "";
+      return;
+    }
+    if (campo.style.height !== altoPuesto.current) return;
+    const panel = campo.closest(".expediente__panel");
+    const desplazado = panel?.scrollTop ?? 0;
+    campo.style.height = "auto";
+    campo.style.height = altoPuesto.current = `${altoJustificacion(campo.scrollHeight)}px`;
+    if (panel) panel.scrollTop = desplazado;
+  }, [justificacion]);
 
   const texto = justificacion.trim();
 
@@ -51,17 +76,17 @@ export function PanelDecision({ caso, alActualizar }: {
     accion();
     setConfirmando(false);
     setFallo(null);
+    setRepetida(false);
     setRegistrado(false);
   }
 
   function revisar(e: FormEvent) {
     e.preventDefault();
     const nuevos: Errores = {};
-    if (!decision) nuevos.decision = "Elige qué se decide.";
-    if (!prioridad) nuevos.prioridad = "Elige la prioridad que consideraste.";
-    if (!texto) nuevos.justificacion = "La justificación es obligatoria.";
-    else if (texto.length < MIN_JUSTIFICACION) {
-      nuevos.justificacion = `La justificación debe tener al menos ${MIN_JUSTIFICACION} caracteres.`;
+    if (!decision) nuevos.decision = "Elige una decisión";
+    if (!prioridad) nuevos.prioridad = "Elige una prioridad";
+    if (texto.length < MIN_JUSTIFICACION) {
+      nuevos.justificacion = `La justificación debe tener al menos ${MIN_JUSTIFICACION} caracteres`;
     }
     setErrores(nuevos);
     setFallo(null);
@@ -73,6 +98,7 @@ export function PanelDecision({ caso, alActualizar }: {
     if (!decision || !prioridad) return;
     setEnviando(true);
     setFallo(null);
+    setRepetida(false);
     try {
       const actualizado = await cliente.decidir(caso.id, {
         decision, justificacion: texto, prioridad_considerada: prioridad, analista,
@@ -83,10 +109,12 @@ export function PanelDecision({ caso, alActualizar }: {
       setJustificacion("");
       setRegistrado(true);
     } catch (err) {
-      setFallo(mensaje(err));
       if (esErrorApi(err) && err.tipo === "decision_repetida") {
+        setRepetida(true);
         // El historial en pantalla puede estar atrasado: se vuelve a leer.
         await cliente.obtenerCaso(caso.id).then(alActualizar).catch(() => undefined);
+      } else {
+        setFallo(mensaje(err));
       }
     } finally {
       setEnviando(false);
@@ -102,7 +130,8 @@ export function PanelDecision({ caso, alActualizar }: {
           SARA sugiere; el analista decide. SARA no bloquea ni aísla equipos.
         </p>
         <form onSubmit={revisar} noValidate>
-          <fieldset disabled={enviando} aria-describedby={errores.decision ? "e-decision" : undefined}>
+          <fieldset disabled={enviando} aria-describedby={errores.decision ? "e-decision" : undefined}
+                    className={errores.decision ? "decision__grupo--falta" : undefined}>
             <legend className="etiqueta">Decisión</legend>
             {DECISIONES.map((d) => (
               <label key={d} className="decision__opcion">
@@ -128,7 +157,8 @@ export function PanelDecision({ caso, alActualizar }: {
 
           <div className="campo">
             <label htmlFor="d-just" className="etiqueta">Justificación (obligatoria)</label>
-            <textarea id="d-just" rows={3} maxLength={MAX_JUSTIFICACION} value={justificacion}
+            <textarea id="d-just" ref={campoTexto} rows={6} maxLength={MAX_JUSTIFICACION}
+                      value={justificacion}
                       disabled={enviando} aria-invalid={Boolean(errores.justificacion)}
                       aria-describedby={errores.justificacion ? "a-just e-just" : "a-just"}
                       onChange={(e) => cambiar(() => setJustificacion(e.target.value))} />
@@ -143,7 +173,13 @@ export function PanelDecision({ caso, alActualizar }: {
           </p>
 
           {/* Junto al botón; lo escrito en el formulario no se borra. */}
-          {fallo && <p ref={avisoFallo} role="alert" className="decision__fallo">{fallo}</p>}
+          {(repetida || fallo) && (
+            <div ref={avisoFallo} role="alert"
+                 className={repetida ? "decision__repetida" : "decision__fallo"}>
+              {repetida && <span className="decision__icono" aria-hidden="true">!</span>}
+              <span>{repetida ? AVISO_REPETIDA : fallo}</span>
+            </div>
+          )}
 
           {!confirmando && (
             <button className="boton decision__boton" type="submit" disabled={enviando}>
@@ -220,8 +256,6 @@ function Historial({ decisiones }: { decisiones: DecisionSalida[] }) {
 function mensaje(err: unknown): string {
   if (!esErrorApi(err)) return "No se pudo registrar la decisión.";
   switch (err.tipo) {
-    case "decision_repetida":
-      return "Esta decisión es idéntica a la última registrada: no se guardó otra vez. Lo que escribiste sigue aquí; cambia la decisión, la prioridad o la justificación para registrar otra.";
     case "no_autorizado":
       return "Tu clave dejó de ser válida. Sal y vuelve a entrar.";
     case "red":

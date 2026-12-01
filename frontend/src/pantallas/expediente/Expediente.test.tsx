@@ -176,9 +176,9 @@ test("validaciones: decisión, prioridad y justificación mínima; no se envía 
   const { demo, envios } = espiar();
   const u = await abrir("C-0001", demo);
   await llenar(u, {});
-  expect(screen.getByText("Elige qué se decide.")).toBeInTheDocument();
-  expect(screen.getByText("Elige la prioridad que consideraste.")).toBeInTheDocument();
-  expect(screen.getByText("La justificación es obligatoria.")).toBeInTheDocument();
+  expect(screen.getByText("Elige una decisión")).toBeInTheDocument();
+  expect(screen.getByText("Elige una prioridad")).toBeInTheDocument();
+  expect(screen.getByText("La justificación debe tener al menos 20 caracteres")).toBeInTheDocument();
   await llenar(u, { decision: "Escalar", prioridad: "Alta", texto: "   corta   " });
   expect(screen.getByText(/al menos 20 caracteres/)).toBeInTheDocument();
   expect(screen.queryByText("¿Registrar esta decisión?")).not.toBeInTheDocument();
@@ -222,7 +222,7 @@ test("historial cronológico y 409 por decisión idéntica a la última", async 
   expect(filas[1]).toHaveTextContent("Descartar");
 
   await registrar("Descartar", "Baja");                          // idéntica a la última
-  expect(await screen.findByText(/idéntica a la última registrada/)).toBeInTheDocument();
+  expect(await screen.findByText(/Ya registraste esta misma decisión/)).toBeInTheDocument();
   expect(within(seccion(/Historial/)).getAllByRole("listitem")).toHaveLength(2);
   expect(screen.queryByText("Registrado")).not.toBeInTheDocument();
 });

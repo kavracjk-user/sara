@@ -13,6 +13,10 @@
      hay sello Alta). Nunca como decoración. */
   --sello: #b3261e;
 
+  /* Aviso ámbar: solo para «decisión repetida». */
+  --aviso-fondo: #fbefd0;
+  --aviso-borde: #c58a1b;
+
   --fuente-titulo: "Fraunces", Georgia, serif;
   --fuente-texto: "IBM Plex Sans", system-ui, sans-serif;
   --fuente-dato: "IBM Plex Mono", ui-monospace, monospace;

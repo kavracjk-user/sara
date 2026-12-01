@@ -63,7 +63,6 @@
   .expediente__panel .decision fieldset { flex-direction: row; flex-wrap: wrap; column-gap: 24px; row-gap: 0; }
   .expediente__panel .decision legend { margin-bottom: 0; width: 100%; }
   .expediente__panel .decision .campo { gap: 3px; }
-  .expediente__panel .decision textarea { height: 54px; line-height: 22px; }
   .expediente__panel .decision__analista { order: 2; }
   .expediente__panel .decision form > button { order: 1; }
   .expediente__hoja { padding: 28px 28px 36px; }
@@ -160,13 +159,27 @@
 .decision legend { padding: 0; margin-bottom: 6px; }
 .decision__opcion { display: flex; align-items: center; gap: 12px; min-height: var(--control-min); cursor: pointer; }
 .decision__opcion input { width: 20px; height: 20px; accent-color: var(--tinta); flex: 0 0 auto; }
+/* Justificación: de 6 a 12 líneas (justificacion.ts) y redimensionable en vertical. */
 .decision textarea {
-  width: 100%; padding: 6px 8px; line-height: 28px; font-size: 15px; resize: vertical;
+  display: block; box-sizing: border-box; width: 100%; padding: 6px 8px; line-height: 21px;
+  min-height: 141px; font-size: 15px; resize: vertical; overflow-y: auto;
   background: var(--formulario); border: 1px solid var(--secundario); border-bottom: 2px solid var(--tinta);
+}
+.decision__grupo--falta { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.decision select[aria-invalid="true"], .decision textarea[aria-invalid="true"] { border: 2px solid var(--tinta); }
+/* Decisión repetida (409): aviso en ámbar. El rojo queda para el sello. */
+.decision__repetida {
+  display: flex; align-items: flex-start; gap: 10px; margin: 0 0 8px; padding: 10px 12px;
+  background: var(--aviso-fondo); border-left: 6px solid var(--aviso-borde); color: var(--tinta);
+  font-size: 14px; font-weight: 600; line-height: 1.35;
+}
+.decision__icono {
+  flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--tinta);
+  background: var(--aviso-borde); display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--fuente-dato); font-weight: 700; font-size: 13px; line-height: 1;
 }
 .decision__ayuda { margin: 0; font-size: 13px; color: var(--secundario); }
 .decision__error { margin: 0; font-size: 13px; font-weight: 600; }
-.decision__error::before { content: "Falta: "; text-transform: uppercase; font-family: var(--fuente-dato); font-size: 11px; }
 .decision__boton { width: 100%; }
 .decision__confirmar { margin-top: 14px; border-top: 2px solid var(--tinta); padding-top: 14px; font-size: 14px; }
 .decision__confirmar dt { font-size: 11px; color: var(--secundario); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 8px; }
