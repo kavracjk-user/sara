@@ -45,7 +45,8 @@ def correr(tmp_path, script, *args, estado=None, subred="10.10.0.0/24", ips=None
     return r.returncode, salida, registro.read_text(encoding="utf-8").splitlines()
 
 
-ESCENARIOS = ["escenario-ssh.ps1", "escenario-archivos.ps1", "escenario-web.ps1"]
+ESCENARIOS = ["escenario-ssh.ps1", "escenario-archivos.ps1", "escenario-web.ps1",
+              "escenario-variado.ps1"]
 
 
 @pytest.mark.parametrize("script", ESCENARIOS)
@@ -73,6 +74,8 @@ def rechazado(codigo, salida, llamadas):
     ("escenario-web.ps1", ["-Segundos", "31"]),
     ("escenario-web.ps1", ["-Segundos", "3600"]),
     ("escenario-web.ps1", ["--forzar"]),
+    ("escenario-variado.ps1", ["-Objetivo", "google.com"]),
+    ("escenario-variado.ps1", ["otro-host"]),
 ])
 def test_objetivos_y_limites_no_permitidos(tmp_path, script, args):
     rechazado(*correr(tmp_path, script, *args))
@@ -135,4 +138,20 @@ def test_ningun_script_de_la_demo_lee_env():
         assert not any(p in texto for p in ("Get-Content .env", "ReadAllText('.env",
                                             "Get-Content $env", "POSTGRES_PASSWORD",
                                             "API_KEY_SARA=")), script.name
+
+
+def test_el_variado_usa_un_activo_y_un_origen_distinto_por_alerta(tmp_path):
+    codigo, salida, llamadas = correr(tmp_path, "escenario-variado.ps1", "-DryRun")
+    assert codigo == 0, salida
+    for parte in ("pc-lab-01 (10.10.0.14), origen 192.0.2.101", "pc-analista (10.10.0.13)",
+                  "pc-nuevo (10.10.0.99), origen 192.0.2.103", "touch /etc/nginx/nginx.conf",
+                  "de pc-analista (10.10.0.13) a http://10.10.0.11/"):
+        assert parte in salida, parte
+    assert all(c.startswith(("inspect", "network inspect")) for c in llamadas)
+
+
+def test_el_variado_sin_web_no_toca_srv_web(tmp_path):
+    codigo, salida, llamadas = correr(tmp_path, "escenario-variado.ps1", "-SinWeb", "-DryRun")
+    assert codigo == 0 and "100101" not in salida
+    assert not any("srv-web" in c for c in llamadas)
 

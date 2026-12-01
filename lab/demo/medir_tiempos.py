@@ -31,6 +31,8 @@ ESCENARIOS = {
     "ssh": ("escenario-ssh.ps1", {"5760", "5763", "40112"}, "002"),
     "archivos": ("escenario-archivos.ps1", {"554", "550", "553"}, "002"),
     "web": ("escenario-web.ps1", {"100101"}, "001"),
+    "variado": ("escenario-variado.ps1", {"5760", "550", "86601", "100101"},
+                {"5760": "004", "550": "003", "86601": "099", "100101": "001"}),
 }
 CONTENEDOR_PG = "sara-postgres-1"
 
@@ -60,6 +62,27 @@ def casos_en_sara(ids: list[str]) -> dict[str, tuple[str, str]]:
     return {f[0]: (f"C-{int(f[1]):04d}", f[2]) for f in filas}
 
 
+def motivos_en_sara(ids: list[str]) -> list[tuple[str, str]]:
+    """Por qué sugirió SARA cada prioridad: activo, total de relacionadas y motivos."""
+    ids = [i for i in ids if re.fullmatch(r"[A-Za-z0-9_-]{1,64}", i)]
+    if not ids:
+        return []
+    lista = ",".join(f"'{i}'" for i in ids)
+    sql = ("SELECT c.numero_caso, c.regla_id || ' nivel ' || c.regla_nivel || ', ' || "
+           "coalesce(c.agente_nombre, '?') || ' (' || coalesce(p.importancia, '?') || "
+           "'), relacionadas ' || coalesce(c.total_relacionadas, 0) || ' -> ' || p.nivel || "
+           "' | ' || array_to_string(p.motivos, ' / ') FROM caso c "
+           f"JOIN prioridad_sugerida p USING (id_caso) WHERE c.id_alerta IN ({lista}) "
+           "ORDER BY c.numero_caso")
+    r = subprocess.run(
+        ["docker", "exec", "-i", CONTENEDOR_PG, "sh", "-c",
+         'PGOPTIONS="-c default_transaction_read_only=on" psql -At -F"|" '
+         '-U "$POSTGRES_USER" -d sara_demo'],
+        input=sql.encode(), capture_output=True, check=True)
+    filas = [l.split("|", 1) for l in r.stdout.decode("utf-8").splitlines() if l]
+    return [(f"C-{int(n):04d}", t) for n, t in filas]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("escenario", choices=ESCENARIOS)
@@ -85,7 +108,8 @@ def main() -> int:
         for a in ix.alertas_despues_de(marca, 500):
             if a.id not in todas and a.regla_id in esperadas:
                 detalle = ix.alerta_por_id(a.id)
-                if detalle is None or detalle.get("agent", {}).get("id") != agente:
+                esperado = agente.get(a.regla_id) if isinstance(agente, dict) else agente
+                if detalle is None or detalle.get("agent", {}).get("id") != esperado:
                     continue
                 todas[a.id] = {"regla": a.regla_id, "alerta": a.marca_tiempo,
                                "visto": ahora().isoformat()}
@@ -122,6 +146,8 @@ def main() -> int:
                   f"{desde(c['visto_caso'])}       | "
                   f"{desde(c['visto_caso'], fecha(c['alerta']))}               | "
                   f"{desde(c['visto_caso'], fecha(c['visto_indice']))}")
+        for numero, texto in motivos_en_sara(list(casos)):
+            print(f"  {numero}: {texto}")
         if set(todas) - set(casos):
             print(f"SIN CASO tras {args.espera} s: {len(set(todas) - set(casos))} alertas")
     salida = RAIZ / "lab" / "corridas" / f"{inicio:%Y%m%dT%H%M%S}-demo-{args.escenario}.json"
