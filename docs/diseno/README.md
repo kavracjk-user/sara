@@ -102,3 +102,45 @@ Mismo estilo y mismos tokens. Todo lo nuevo va en tinta.
   movimiento».
 - **Papel:** una columna, fondo blanco, sin controles; los estados conservan su forma.
 
+## Respuestas de la API real (2026-11-30)
+**Causa del primer fallo con la API real:** la API en marcha usaba una imagen `sara-api`
+del 25-nov a las 13:01, anterior a la fase 4b (commits de las 13:46 a las 13:56). Los tipos
+del frontend ya coincidían con `docs/api/openapi.json`. Se reconstruyó solo ese contenedor
+y se comprobó que sus rutas y esquemas publicados son iguales a los del repositorio. Al
+actualizar el backend hay que usar `--build`:
+`docker compose --profile api up -d --build api`.
+
+| Campo | API anterior (ejemplos reales) | Contrato actual | Antes en pantalla | Ahora |
+|---|---|---|---|---|
+| `numero_caso` (lista, expediente, exportación) | no viene | `C-0007` o `null` | el id del índice como número | «Sin número»; el id, rotulado como id de la alerta |
+| `evidencia[].obtenida_en` | no viene | texto o `null` | «Dato no disponible» | «La API no envió este campo» |
+| `alertas_relacionadas[]` | lista de ids | objetos con id, regla, descripción, nivel, hora y agente | «Regla — · nivel —» | los ids, avisando que llegó solo el id |
+| `total_relacionadas` | no viene | número | diligencia sin cifra | se cuenta lo recibido |
+
+- **Tres casos distintos:** *dato ausente* (el campo viene con `null`, vacío o «dato no
+  disponible») → «Dato no disponible»; *campo no enviado* (la clave no viene) → en fechas y
+  valores, «La API no envió este campo»; en cualquier caso, un aviso arriba lista las claves
+  que faltan; *valor que la interfaz no sabe interpretar* → se muestra tal cual llegó.
+  Límite: algunos textos cortos (regla y nivel en la lista, criticidad) usan «—» o «No
+  disponible» también si falta la clave; ahí el aviso es lo que lo distingue.
+- **Casos creados con la API anterior:** no guardaban el detalle de las relacionadas, así
+  que la API actual entrega la lista vacía y total 0. Como la diligencia dice «con
+  resultado», la interfaz avisa que **sí** hubo relacionadas y que falta el detalle. No se
+  re-investiga la misma alerta (la API responde 409). **[PENDIENTE — backend]:** en esos
+  casos la API informa total 0, y el motivo de prioridad sigue citando la cifra real.
+- **Dos horas en el expediente:** «Alerta generada» (`alerta.marca_tiempo`) e «Investigada
+  por SARA» (`t0`). Solo cambió la etiqueta; la definición de `t0` y las columnas de la
+  exportación no cambiaron. **[PENDIENTE — autor y tutor]:** `docs/api.md` y el esquema
+  describen `t0` como «alerta disponible para el analista»; conviene fijar qué es.
+- **409 de decisión repetida:** llega como estado 409 con `error.codigo = "conflicto"`. El
+  aviso va junto al botón, se desplaza a la vista y no borra lo escrito.
+- **Demo:** mismas claves que el contrato actual y horas de SARA con el formato de la API.
+  La exportación JSON ya no lleva la clave extra `aviso`; el rótulo ficticio sigue en la
+  columna `procedimiento`, en el nombre del archivo y en el banner.
+- **Alcance de las pruebas:** los ejemplos reales son de la API anterior. El contrato actual
+  se prueba con respuestas generadas por el código del backend con repositorio en memoria
+  (`frontend/herramientas/generar_contrato.py`), no capturadas de la API en marcha.
+  **[PENDIENTE — autor]:** capturar y probar respuestas reales de la API reconstruida.
+- Con el aviso de contrato visible (solo con una API desactualizada), a 1280×800 el botón
+  «Revisar y registrar» queda 20 px por debajo del borde.
+

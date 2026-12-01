@@ -183,7 +183,7 @@ $env:VITE_MODO_DEMO="true"; npm --prefix frontend run build; Remove-Item Env:VIT
 
 ## Qué está probado y qué no
 
-- **Probado (Vitest, 90 pruebas, sin backend):** entrada; cliente de la API; lista
+- **Probado (Vitest, 106 pruebas, sin backend; las de contrato, en `src/test/fixtures/README.md`):** entrada; cliente de la API; lista
   (filtros, contadores, orden); expediente (estados de paso, motivos, información
   insuficiente, ruta del caso, panel, reglas en palabras simples); decisión;
   «Investigar» (simulación paso a paso, y modo real sin avance falso, 409 y 504);
