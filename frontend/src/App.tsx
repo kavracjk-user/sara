@@ -7,6 +7,7 @@ import { ClienteDemo } from "./demo/clienteDemo";
 import { HerramientasDemo } from "./demo/HerramientasDemo";
 import { Entrada } from "./pantallas/Entrada";
 import { Exportacion } from "./pantallas/exportacion/Exportacion";
+import { ProveedorEnVivo } from "./pantallas/envivo/estado";
 import { ListaCasos } from "./pantallas/ListaCasos";
 import { NoEncontrada } from "./pantallas/NoEncontrada";
 import { RutaExpediente } from "./pantallas/expediente/Expediente";
@@ -47,13 +48,16 @@ function Contenido({ modoDemo }: { modoDemo: boolean }) {
           {modoDemo && (
             <HerramientasDemo cliente={sesion.cliente} alRestablecer={() => setVersion((v) => v + 1)} />
           )}
-          <Routes key={version}>
-            <Route path="/" element={<Navigate to="/casos" replace />} />
-            <Route path="/casos" element={<ListaCasos />} />
-            <Route path="/casos/:id" element={<RutaExpediente />} />
-            <Route path="/exportacion" element={<Exportacion />} />
-            <Route path="*" element={<NoEncontrada />} />
-          </Routes>
+          {/* Por encima de las pantallas: abrir un expediente no olvida el modo en vivo. */}
+          <ProveedorEnVivo key={version}>
+            <Routes>
+              <Route path="/" element={<Navigate to="/casos" replace />} />
+              <Route path="/casos" element={<ListaCasos />} />
+              <Route path="/casos/:id" element={<RutaExpediente />} />
+              <Route path="/exportacion" element={<Exportacion />} />
+              <Route path="*" element={<NoEncontrada />} />
+            </Routes>
+          </ProveedorEnVivo>
         </>
       )}
     </>

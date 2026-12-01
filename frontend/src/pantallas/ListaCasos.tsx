@@ -10,6 +10,8 @@ import { SelloPrioridad } from "../componentes/SelloPrioridad";
 import { useSesionActiva } from "../sesion/sesion";
 import { ETIQUETA_DECISION, ETIQUETA_TIPO, fechaUtc, motivoInsuficiencia } from "./formato";
 import { estadoDe, PASO_CATALOGO, textoValor } from "./expediente/modelo";
+import { BarraEnVivo } from "./envivo/BarraEnVivo";
+import { useListaEnVivo } from "./envivo/useListaEnVivo";
 import { InvestigarAlerta } from "./InvestigarAlerta";
 import { contar, ordenar, ORDENES, type Orden } from "./orden";
 import "./lista.css";
@@ -51,21 +53,45 @@ export function ListaCasos() {
       : { estado: "error", mensaje: respuesta.error }), [respuesta, consulta]);
   const pedidos = useRef(new Set<string>());
 
+  // La misma consulta de siempre; la usan la carga normal y el modo «En vivo».
+  const pedir = useCallback(() => cliente.listarCasos({
+    pagina, tamano: TAMANO,
+    ...(prioridad ? { prioridad } : {}),
+    ...(estado === "todos" ? {} : { con_decision: estado !== "pendiente" }),
+  }), [cliente, pagina, prioridad, estado]);
+
   useEffect(() => {
     let vigente = true;
     const actual = JSON.stringify({ pagina, prioridad, estado, intento });
-    cliente
-      .listarCasos({
-        pagina, tamano: TAMANO,
-        ...(prioridad ? { prioridad } : {}),
-        ...(estado === "todos" ? {} : { con_decision: estado !== "pendiente" }),
-      })
+    pedir()
       .then((lista) => vigente && setRespuesta({ consulta: actual, lista }))
       .catch((err: unknown) => vigente && setRespuesta({ consulta: actual, error: mensajeError(err) }));
     return () => {
       vigente = false;
     };
-  }, [cliente, pagina, prioridad, estado, intento]);
+  }, [pedir, pagina, prioridad, estado, intento]);
+
+  // Una respuesta del sondeo pedida con otros filtros no debe pisar los actuales.
+  const consultaActual = useRef(consulta);
+  useEffect(() => {
+    consultaActual.current = consulta;
+  }, [consulta]);
+  const vivo = useListaEnVivo({
+    listaVisible: carga.estado === "listo" ? carga.lista : null,
+    listo: respuesta?.consulta === consulta,
+    pedir: async () => {
+      // En la demo ficticia no hay ingesta: las llegadas se simulan en memoria.
+      if (modoDemo) (cliente as { simularLlegada?: () => void }).simularLlegada?.();
+      return pedir();
+    },
+    aplicar: useCallback((lista: Lista) => {
+      setRespuesta({ consulta: consultaActual.current, lista });
+    }, []),
+  });
+  const { descartarRetenida } = vivo;
+  useEffect(() => {
+    descartarRetenida();
+  }, [consulta, descartarRetenida]);
 
   // El listado no trae los motivos: para «Información insuficiente» se piden al expediente.
   useEffect(() => {
@@ -110,6 +136,8 @@ export function ListaCasos() {
       {carga.estado === "listo" && <AvisoContrato faltan={revisarLista(carga.lista)} />}
 
       <ComoFunciona abiertaAlInicio={modoDemo} />
+
+      <BarraEnVivo vivo={vivo} modoDemo={modoDemo} />
 
       {carga.estado === "listo" && (
         <Contadores lista={carga.lista} filtrado={hayFiltros} />
@@ -157,7 +185,9 @@ export function ListaCasos() {
             </button>
           ))}
         </div>
-        <section className="lista__hoja" aria-label="Registro de casos" aria-busy={carga.estado === "cargando"}>
+        <section className="lista__hoja" aria-label="Registro de casos" aria-busy={carga.estado === "cargando"}
+                 onPointerMove={vivo.tocar} onPointerDown={vivo.tocar} onPointerLeave={vivo.soltar}
+                 onKeyDown={vivo.tocar} onFocus={vivo.tocar} onWheel={vivo.tocar}>
           {carga.estado === "cargando" && (
             <div className="aviso lista__aviso" role="status">
               Abriendo el archivo de casos…
@@ -186,13 +216,14 @@ export function ListaCasos() {
             </div>
           )}
           {carga.estado === "listo" && visibles.length > 0 && (
-            <Tabla casos={visibles} motivos={motivos} />
+            <Tabla casos={visibles} motivos={motivos} esNuevo={vivo.esNuevo} />
           )}
         </section>
         {carga.estado === "listo" && carga.lista.total > TAMANO && (
           <Paginacion pagina={pagina} total={carga.lista.total} cambiar={setPagina} />
         )}
       </div>
+
     </main>
   );
 }
@@ -226,7 +257,11 @@ function Contadores({ lista, filtrado }: { lista: Lista; filtrado: boolean }) {
   );
 }
 
-function Tabla({ casos, motivos }: { casos: ResumenCaso[]; motivos: Record<string, string> }) {
+function Tabla({ casos, motivos, esNuevo }: {
+  casos: ResumenCaso[];
+  motivos: Record<string, string>;
+  esNuevo: (id: string) => boolean;
+}) {
   return (
     <table className="lista__tabla apilable">
       <thead>
@@ -241,11 +276,13 @@ function Tabla({ casos, motivos }: { casos: ResumenCaso[]; motivos: Record<strin
       </thead>
       <tbody>
         {casos.map((c) => (
-          <tr key={c.id} data-prioridad={c.prioridad_sugerida ?? ""}>
+          <tr key={c.id} data-prioridad={c.prioridad_sugerida ?? ""}
+              className={esNuevo(c.id) ? "lista__fila--nueva" : undefined}>
             <td data-etiqueta="Caso">
               <Link className="mono lista__numero" to={"/casos/" + encodeURIComponent(c.id)}>
                 {numeroDeCaso(c) ?? "Sin número"}
               </Link>
+              {esNuevo(c.id) && <span className="marca-nuevo">NUEVO</span>}
               {!numeroDeCaso(c) && (
                 <span className="mono secundario lista__menor lista__id">alerta {c.id}</span>
               )}
