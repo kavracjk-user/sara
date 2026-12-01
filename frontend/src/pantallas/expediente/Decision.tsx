@@ -34,10 +34,16 @@ export function PanelDecision({ caso, alActualizar }: {
   const [fallo, setFallo] = useState<string | null>(null);
   const [registrado, setRegistrado] = useState(false);
   const tituloConfirmacion = useRef<HTMLHeadingElement>(null);
+  const avisoFallo = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     if (confirmando) tituloConfirmacion.current?.focus();
   }, [confirmando]);
+
+  // El panel fijo tiene su propio desplazamiento: el aviso se trae a la vista.
+  useEffect(() => {
+    if (fallo && !confirmando) avisoFallo.current?.scrollIntoView?.({ block: "nearest" });
+  }, [fallo, confirmando]);
 
   const texto = justificacion.trim();
 
@@ -136,6 +142,9 @@ export function PanelDecision({ caso, alActualizar }: {
             Se registrará como analista: <strong className="mono">{analista}</strong>
           </p>
 
+          {/* Junto al botón; lo escrito en el formulario no se borra. */}
+          {fallo && <p ref={avisoFallo} role="alert" className="decision__fallo">{fallo}</p>}
+
           {!confirmando && (
             <button className="boton decision__boton" type="submit" disabled={enviando}>
               Revisar y registrar
@@ -167,7 +176,6 @@ export function PanelDecision({ caso, alActualizar }: {
           </div>
         )}
 
-        {fallo && <p role="alert" className="decision__fallo">{fallo}</p>}
         {registrado && (
           <div className="decision__registrado" role="status">
             <div className="decision__sello">Registrado</div>
@@ -213,7 +221,7 @@ function mensaje(err: unknown): string {
   if (!esErrorApi(err)) return "No se pudo registrar la decisión.";
   switch (err.tipo) {
     case "decision_repetida":
-      return "Esa decisión es idéntica a la última registrada en este caso; no se duplicó. Cambia la decisión, la prioridad o la justificación si quieres registrar otra.";
+      return "Esta decisión es idéntica a la última registrada: no se guardó otra vez. Lo que escribiste sigue aquí; cambia la decisión, la prioridad o la justificación para registrar otra.";
     case "no_autorizado":
       return "Tu clave dejó de ser válida. Sal y vuelve a entrar.";
     case "red":

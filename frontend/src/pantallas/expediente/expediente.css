@@ -173,7 +173,7 @@
 .decision__confirmar dd { margin: 0; font-weight: 500; }
 .decision__cita { white-space: pre-wrap; overflow-wrap: anywhere; }
 .decision__acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-.decision__fallo { border: 2px solid var(--tinta); padding: 10px 12px; font-weight: 600; font-size: 14px; }
+.decision__fallo { border: 2px solid var(--tinta); padding: 8px 10px; margin: 0 0 8px; font-weight: 600; font-size: 14px; line-height: 1.4; }
 .decision__registrado { margin-top: 18px; text-align: center; }
 .decision__sello {
   display: inline-block; transform: rotate(3deg); border: 3px solid var(--tinta); padding: 6px 16px;

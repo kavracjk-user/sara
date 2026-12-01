@@ -155,6 +155,42 @@ describe("respuestas reales de la API anterior a la fase 4b", () => {
   });
 });
 
+describe("409 al registrar una decisión idéntica a la última", () => {
+  // Estado y cuerpo tal como los devuelve el backend (fixtures/contrato-actual).
+  test("aviso visible junto al botón, sin borrar lo escrito", async () => {
+    const conflicto = leerJson<{ estado: number; cuerpo: unknown }>(
+      "contrato-actual/decision-409.json");
+    expect(conflicto.estado).toBe(409);
+    const caso = leerJson<ExpedienteSalida>("contrato-actual/expediente-decidido.json");
+    const { cliente, pedidas } = clienteSimulado({
+      "GET /casos": { cuerpo: listaActual() },
+      [`GET /casos/${caso.id}`]: { cuerpo: caso },
+      [`POST /casos/${caso.id}/decision`]: conflicto,
+    });
+    const u = await entrar(cliente);
+    await u.click(await screen.findByRole("link", { name: caso.numero_caso! }));
+    const ultima = caso.decisiones[caso.decisiones.length - 1]!;
+    const justificacion = await screen.findByLabelText("Justificación (obligatoria)");
+    await u.click(screen.getByRole("radio", { name: "Escalar" }));
+    await u.selectOptions(screen.getByLabelText("Prioridad considerada por ti"),
+      ultima.prioridad_considerada);
+    await u.type(justificacion, ultima.justificacion);
+    await u.click(screen.getByRole("button", { name: "Revisar y registrar" }));
+    await u.click(screen.getByRole("button", { name: "Confirmar y registrar" }));
+
+    const boton = await screen.findByRole("button", { name: "Revisar y registrar" });
+    const aviso = await screen.findByRole("alert");
+    expect(aviso).toHaveTextContent("Esta decisión es idéntica a la última registrada");
+    expect(aviso.nextElementSibling).toBe(boton); // pegado al botón, antes de él
+    expect(justificacion).toHaveValue(ultima.justificacion);
+    expect(screen.getByRole("radio", { name: "Escalar" })).toBeChecked();
+    expect(screen.getByLabelText("Prioridad considerada por ti"))
+      .toHaveValue(ultima.prioridad_considerada);
+    expect(screen.queryByText("Registrado")).not.toBeInTheDocument();
+    expect(pedidas.filter((p) => p.startsWith("POST"))).toHaveLength(1);
+  });
+});
+
 describe("dato ausente, campo no enviado y valor no reconocido", () => {
   const conHora = (obtenida_en: string | null | undefined) => {
     const caso = actual();
