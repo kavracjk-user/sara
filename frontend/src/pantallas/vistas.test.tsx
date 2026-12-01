@@ -1,0 +1,254 @@
+/** Las vistas con datos de demo y con respuestas simuladas de la API; y la Evaluación. */
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { App } from "../App";
+import type { ExpedienteSalida, ListaCasos } from "../api/tipos";
+import { ClienteDemo } from "../demo/clienteDemo";
+import { EVALUACION_EJEMPLO } from "../demo/evaluacionEjemplo";
+import { clienteSimulado, entrar, leerJson } from "../test/apiSimulada";
+import { duracion, porEquipo, porHora, sinCatalogar, tiempoMedioADecision } from "./casos/metricas";
+import { leerEvaluacion, resultados, type Par } from "./evaluacion/calculo";
+import { equiposDe, esExterna } from "./mapa/modeloMapa";
+
+const sinEspera = () => Promise.resolve();
+
+async function demo(ruta: string, modoDemo = true) {
+  window.history.pushState({}, "", ruta);
+  const cliente = new ClienteDemo(sinEspera);
+  render(<App modoDemo={modoDemo} crearCliente={() => cliente} />);
+  const u = userEvent.setup();
+  await u.type(screen.getByLabelText("Seudónimo de analista"), "analista-01");
+  if (!modoDemo) await u.type(screen.getByLabelText("Clave de API"), "x");
+  await u.click(screen.getByRole("button", { name: "Entrar" }));
+  return { u, cliente };
+}
+
+const kpi = (nombre: string) => within(screen.getByRole("region", { name: "Contadores de casos" }))
+  .getByText(nombre, { selector: "dt" }).parentElement!.textContent;
+
+// ---------- Casos ----------
+test("Casos (demo): cinco KPIs, gráficos, resumen e IP desde los expedientes", async () => {
+  await demo("/casos");
+  await screen.findByRole("table");
+  await waitFor(() => expect(kpi("Sin catalogar")).toContain("activo fuera del catálogo"));
+  expect(kpi("Pendientes de decisión")).toContain("5");
+  expect(kpi("Alta pendientes")).toContain("1");
+  expect(kpi("Con decisión")).toContain("3");
+  expect(kpi("Tiempo a decisión")).toContain("10 min");
+  expect(kpi("Sin catalogar")).toContain("1");
+  expect(screen.getByRole("img", { name: /casos, .* en Alta/ })).toBeInTheDocument();
+  expect(screen.getByText("Casos por equipo")).toBeInTheDocument();
+  const fila = screen.getByRole("link", { name: "C-0001" }).closest("tr")!;
+  expect(fila).toHaveTextContent("brute force");
+  expect(fila).toHaveTextContent("203.0.113.10");
+});
+
+test("Casos: filtros por equipo y periodo; el panel muestra y decide el caso elegido", async () => {
+  const { u } = await demo("/casos");
+  await screen.findByRole("table");
+  await u.selectOptions(screen.getByLabelText("Equipo"), "srv-bd");
+  const filas = () => within(screen.getByRole("table")).getAllByRole("row").slice(1);
+  expect(filas().every((f) => f.textContent!.includes("srv-bd"))).toBe(true);
+  await u.selectOptions(screen.getByLabelText("Periodo"), "1h");
+  expect(screen.getByText("Ningún caso coincide con los filtros.")).toBeInTheDocument();
+  await u.selectOptions(screen.getByLabelText("Periodo"), "todo");
+  await u.selectOptions(screen.getByLabelText("Equipo"), "");
+  await u.click(screen.getByRole("button", { name: "Ver en el panel el caso C-0001" }));
+  const panel = screen.getByRole("complementary", { name: "Caso seleccionado" });
+  await within(panel).findByLabelText("Justificación (obligatoria)");
+  expect(panel).toHaveTextContent("Motivos de la sugerencia");
+  for (const r of within(panel).getAllByRole("radio")) expect(r).not.toBeChecked();
+  await u.click(within(panel).getByRole("radio", { name: "Escalar" }));
+  await u.selectOptions(within(panel).getByLabelText("Prioridad considerada por ti"), "Alta");
+  await u.type(within(panel).getByLabelText("Justificación (obligatoria)"),
+    "Intentos repetidos desde una IP externa.");
+  await u.click(within(panel).getByRole("button", { name: "Revisar y registrar" }));
+  await u.click(within(panel).getByRole("button", { name: "Confirmar y registrar" }));
+  await waitFor(() => expect(screen.getByRole("link", { name: "C-0001" }).closest("tr"))
+    .toHaveTextContent("Decidido: Escalar"));
+});
+
+test("Casos (API simulada): sin IP de origen se muestra «—» y no se inventa", async () => {
+  const caso = leerJson<ExpedienteSalida>("contrato-actual/expediente.json");
+  const lista = leerJson<ListaCasos>("contrato-actual/lista.json");
+  const sinIp = { ...caso, alerta: { ...caso.alerta, ip_origen: null } };
+  const rutas = Object.fromEntries(lista.casos.map((c) =>
+    [`GET /casos/${c.id}`, { cuerpo: { ...sinIp, id: c.id } }]));
+  const { cliente } = clienteSimulado({ "GET /casos": { cuerpo: lista }, ...rutas });
+  await entrar(cliente);
+  const fila = (await screen.findByRole("link", { name: "C-0001" })).closest("tr")!;
+  await waitFor(() => expect(fila).toHaveTextContent(caso.alerta.regla_descripcion!));
+  expect(fila.querySelector('[data-etiqueta="IP origen"]')).toHaveTextContent("—");
+});
+
+test("cifras de Casos: solo con lo cargado", () => {
+  const c = (id: string, t0: string, t1: string | null, extra = {}) =>
+    ({ id, t0, t1, prioridad_sugerida: "Alta", agente_nombre: "a", ...extra }) as never;
+  const lista = [c("1", "2026-12-01T10:00:00Z", "2026-12-01T10:04:00Z"),
+    c("2", "2026-12-01T10:30:00Z", "2026-12-01T10:38:00Z", { prioridad_sugerida: "Baja" }),
+    c("3", "2026-12-01T11:00:00Z", null, { agente_nombre: "b" })];
+  expect(tiempoMedioADecision(lista)).toEqual({ minutos: 6, casos: 2 });
+  expect(tiempoMedioADecision([lista[2]!])).toBeNull();
+  expect([duracion(0.4), duracion(6), duracion(90), duracion(5000)])
+    .toEqual(["< 1 min", "6 min", "1.5 h", "3.5 d"]);
+  expect(porHora(lista)).toEqual([{ clave: "2026-12-01T10", total: 2, alta: 1 },
+    { clave: "2026-12-01T11", total: 1, alta: 1 }]);
+  expect(porEquipo(lista)).toEqual([{ equipo: "a", total: 2 }, { equipo: "b", total: 1 }]);
+  expect(sinCatalogar(lista, new Map())).toEqual({ total: 0, pendientes: 3 });
+});
+
+// ---------- Detalle ----------
+test("Detalle: línea de tiempo, indicadores y exportar el caso como JSON", async () => {
+  const guardado: { blob?: Blob; nombre?: string } = {};
+  URL.createObjectURL = vi.fn((b: Blob) => {
+    guardado.blob = b;
+    return "blob:x";
+  }) as never;
+  URL.revokeObjectURL = vi.fn();
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+    guardado.nombre = this.download;
+  });
+  const { u, cliente } = await demo("/casos");
+  await u.click(await screen.findByRole("link", { name: "C-0002" }));
+  const linea = (await screen.findByRole("heading", { name: "Línea de tiempo" })).closest("section")!;
+  expect(linea).toHaveTextContent("SARA investiga (t0)");
+  expect(linea).toHaveTextContent("Decisión: Escalar (t1)");
+  expect(screen.getByRole("heading", { name: "Indicadores" }).closest("section"))
+    .toHaveTextContent("198.51.100.21");
+  expect(document.querySelector(".expediente__celda--caso")).toBeInTheDocument();
+  await u.click(screen.getByRole("button", { name: "Exportar JSON" }));
+  expect(guardado.nombre).toBe("sara_DEMO-FICTICIO_caso_C-0002.json");
+  expect(JSON.parse(await guardado.blob!.text())).toEqual(await cliente.obtenerCaso("demo-0002"));
+  vi.restoreAllMocks();
+});
+
+// ---------- En vivo ----------
+test("En vivo (demo): un círculo por equipo, arcos solo de IP externas y últimos casos", async () => {
+  await demo("/en-vivo");
+  const mapa = await screen.findByRole("img", { name: /Mapa de equipos\. .*srv-bd/ });
+  await waitFor(() => expect(document.querySelectorAll(".mapa__arco").length).toBeGreaterThan(0));
+  const equipos = [...mapa.querySelectorAll("[data-equipo]")];
+  expect(equipos.map((g) => g.getAttribute("data-equipo")))
+    .toEqual(["pc-analista", "pc-lab-01", "pc-nuevo", "srv-bd", "srv-web"]);
+  expect(mapa.querySelector('[data-equipo="srv-web"]')).toHaveAttribute("data-prioridad", "Alta");
+  const ips = [...mapa.querySelectorAll(".mapa__ip")].map((t) => t.textContent);
+  expect(ips).toEqual(["198.51.100.21", "203.0.113.10"]); // las 10.10.0.x no son externas
+  expect(screen.getByRole("list", { name: "De la alerta a la decisión" }))
+    .toHaveTextContent("Alertas investigadas8SARA sugiere prioridad8El analista decide3");
+  expect(within(screen.getByRole("region", { name: "Últimos casos" }))
+    .getAllByRole("link")).toHaveLength(5);
+});
+
+test("En vivo (API simulada): sin IP de origen no hay arcos ni error", async () => {
+  const lista = leerJson<ListaCasos>("contrato-actual/lista.json");
+  const caso = leerJson<ExpedienteSalida>("contrato-actual/expediente.json");
+  const rutas = Object.fromEntries(lista.casos.map((c) => [`GET /casos/${c.id}`,
+    { cuerpo: { ...caso, id: c.id, alerta: { ...caso.alerta, ip_origen: null } } }]));
+  const { cliente, pedidas } = clienteSimulado({ "GET /casos": { cuerpo: lista }, ...rutas });
+  await entrar(cliente, "/en-vivo");
+  await screen.findByRole("img", { name: /Mapa de equipos/ });
+  await waitFor(() => expect(pedidas.filter((p) => p.startsWith("GET /casos/")).length).toBe(2));
+  expect(document.querySelectorAll(".mapa__arco")).toHaveLength(0);
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  expect(screen.queryByText(/No se pudo/)).not.toBeInTheDocument();
+});
+
+test("En vivo: vuelve a consultar cada 3 s mientras está abierta", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    const lista = leerJson<ListaCasos>("contrato-actual/lista.json");
+    const { cliente, pedidas } = clienteSimulado({ "GET /casos": { cuerpo: lista } });
+    await entrar(cliente, "/en-vivo");
+    await screen.findByRole("img", { name: /Mapa de equipos/ });
+    const cuenta = () => pedidas.filter((p) => p === "GET /casos").length;
+    const antes = cuenta();
+    await vi.advanceTimersByTimeAsync(9_500);
+    expect(cuenta()).toBeGreaterThanOrEqual(antes + 3);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("mapa: IP externas y prioridad máxima", () => {
+  expect(["203.0.113.10", "8.8.8.8", "172.32.0.1"].every(esExterna)).toBe(true);
+  expect(["10.10.0.14", "192.168.1.4", "172.16.0.1", "127.0.0.1", "no-es-ip"].some(esExterna)).toBe(false);
+  const c = (p: string | null) => ({ agente_nombre: "x", agente_id: "1", prioridad_sugerida: p }) as never;
+  expect(equiposDe([c("Baja"), c(null), c("Media")])[0]).toMatchObject({ casos: 3, maxima: "Media" });
+  expect(equiposDe([c("Información insuficiente")])[0]!.maxima).toBe("Información insuficiente");
+});
+
+// ---------- Cómo funciona ----------
+test("Cómo funciona: diligencias, papeles, arquitectura, límites y 4 prioridades", async () => {
+  await demo("/como-funciona", false);
+  await screen.findByRole("heading", { level: 1, name: "Cómo funciona" });
+  for (const titulo of ["Las 5 diligencias, todas de solo lectura", "Reparto de papeles",
+    "Arquitectura", "Lo que SARA no hace", "Las 4 prioridades sugeridas"]) {
+    expect(screen.getByRole("heading", { level: 2, name: titulo })).toBeInTheDocument();
+  }
+  expect(document.querySelectorAll(".como-vista__diligencias li")).toHaveLength(5);
+  expect(document.querySelectorAll(".como-vista__prioridades > div")).toHaveLength(4);
+  expect(screen.getByText(/No bloquea, no aísla/)).toBeInTheDocument();
+});
+
+// ---------- Evaluación ----------
+const pares = (cambio: (p: Par, i: number) => unknown = (p) => p) =>
+  JSON.stringify({ pares: EVALUACION_EJEMPLO.map(cambio) });
+const archivo = (texto: string) => new File([texto], "eval.json", { type: "application/json" });
+
+test.each([
+  ["no es JSON", "{", /no es un JSON válido/],
+  ["sin lista", '{"otra": 1}', /Se esperaba una lista/],
+  ["11 pares", JSON.stringify(EVALUACION_EJEMPLO.slice(1)), /Debe haber 12 pares y hay 11/],
+  ["tiempo negativo", pares((p, i) => (i ? p : { ...p, tiempo_sara_min: -1 })), /tiempo_sara_min/],
+  ["tiempo como texto", pares((p, i) => (i ? p : { ...p, tiempo_manual_min: "5" })), /tiempo_manual_min/],
+  ["prioridad inventada", pares((p, i) => (i ? p : { ...p, prioridad_experto: "Urgente" })), /prioridad_experto/],
+  ["caso repetido", pares((p) => ({ ...p, caso: "X" })), /repetido/],
+  ["falta el caso", pares((p, i) => (i ? p : { ...p, caso: " " })), /falta «caso»/],
+])("Evaluación rechaza: %s", (_n, texto, motivo) => {
+  const r = leerEvaluacion(texto);
+  expect("errores" in r && r.errores.join(" ")).toMatch(motivo);
+});
+
+test("Evaluación calcula medias, reducción y coincidencias", () => {
+  const base = (m: number, s: number, igual: boolean, i: number): Par => ({
+    caso: `c${i}`, tiempo_manual_min: m, tiempo_sara_min: s,
+    prioridad_sara: "Alta", prioridad_experto: igual ? "Alta" : "Media" });
+  const lista = Array.from({ length: 12 }, (_, i) => base(i < 6 ? 10 : 20, i < 6 ? 6 : 12, i < 9, i));
+  expect(resultados(lista)).toEqual({ mediaManual: 15, mediaSara: 9, reduccion: 40, coincidencias: 9, total: 12 });
+  expect(resultados([base(5, 10, true, 0)]).reduccion).toBe(-100);
+  expect("pares" in leerEvaluacion(String.fromCharCode(0xfeff) + JSON.stringify(lista))).toBe(true);
+});
+
+test("Evaluación sin archivo (modo real): selector y nota, ninguna cifra", async () => {
+  const { u } = await demo("/evaluacion", false);
+  await screen.findByRole("heading", { level: 1, name: "Evaluación" });
+  const principal = screen.getByRole("main");
+  expect(principal).toHaveTextContent("Sin archivo cargado no se muestra ninguna cifra.");
+  expect(principal.querySelector("dl, table, svg, figure")).toBeNull();
+  expect(principal).not.toHaveTextContent(/Media manual|Reducción|Valores de ejemplo/);
+
+  await u.upload(screen.getByLabelText("Archivo JSON de la evaluación"), archivo("{mal"));
+  expect(await screen.findByRole("alert")).toHaveTextContent("No se cargó el archivo");
+  expect(principal.querySelector("dl, table, figure")).toBeNull();
+
+  await u.upload(screen.getByLabelText("Archivo JSON de la evaluación"), archivo(pares()));
+  expect(await screen.findByText("Coincidencias de prioridad")).toBeInTheDocument();
+  const r = resultados(EVALUACION_EJEMPLO);
+  expect(screen.getByText("Coincidencias de prioridad").parentElement)
+    .toHaveTextContent(`${r.coincidencias} de 12`);
+  expect(document.querySelectorAll("[data-par]")).toHaveLength(12);
+  // Sigue en memoria al cambiar de vista.
+  await u.click(screen.getByRole("link", { name: "Cómo funciona" }));
+  await u.click(screen.getByRole("link", { name: "Evaluación" }));
+  expect(screen.getByText("eval.json")).toBeInTheDocument();
+  expect(Object.keys(window.localStorage).join()).not.toMatch(/eval/i);
+  await u.click(screen.getByRole("button", { name: "Quitar el archivo" }));
+  expect(screen.getByRole("main").querySelector("table")).toBeNull();
+});
+
+test("Evaluación en demo: valores de ejemplo avisados de forma visible", async () => {
+  await demo("/evaluacion");
+  expect((await screen.findAllByText(/Valores de ejemplo/i)).length).toBeGreaterThan(0);
+  expect(screen.getByRole("region", { name: "Resultados con valores de ejemplo" })).toBeInTheDocument();
+  expect(screen.getByText(/VALORES DE EJEMPLO/)).toBeInTheDocument(); // también en el gráfico
+});
