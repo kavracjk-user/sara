@@ -9,6 +9,7 @@
  * Compila la demostración, la sirve en local y guarda en docs/diseno/capturas/ (fuera de
  * Git). Sale con código 1 si alguna vista desborda a lo ancho o da errores de consola.
  */
+/* global process, console, window, document, PopStateEvent */
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

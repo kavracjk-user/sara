@@ -116,7 +116,7 @@ function colocarMarcadores(externas: readonly Externa[], nodos: readonly NodoEqu
     }
     let siguiente = maximo + paso;
     for (let i = fila.length - 1; i >= 0; i--) {
-      const f = fila[i]!;
+      const f = fila[i] as (typeof fila)[number];
       f.y = Math.max(minimo, Math.min(f.y, siguiente - paso));
       siguiente = f.y;
     }
