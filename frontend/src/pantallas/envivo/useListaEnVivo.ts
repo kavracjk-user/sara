@@ -37,7 +37,6 @@ export function useListaEnVivo({ listaVisible, listo, pedir, aplicar }: {
     visible.current = listaVisible;
     if (listaVisible) {
       mostrar(listaVisible.casos);
-      setAhora(Date.now());
     }
   }, [listaVisible, mostrar]);
 
