@@ -120,6 +120,15 @@ abierto, ciérralo antes.)
   historial; pie con número de caso y fecha. En demo, el papel lleva el rótulo de datos
   ficticios (arriba y en el pie).
 
+## Modo «En vivo»
+
+Interruptor en la lista de casos (detalle en `docs/diseno/README.md`). Código en
+`src/pantallas/envivo/`: `sondeo.ts` (cadena de consultas, pausa y espera creciente),
+`estado.tsx` (memoria de la sesión), `useListaEnVivo.ts` (no mover la lista en uso),
+`BarraEnVivo.tsx` y `PanelActividad.tsx`. En demo, `ClienteDemo.simularLlegada()`.
+
+Para la API de demostración solo cambia `VITE_API_URL` (`docs/demo.md`).
+
 ## Expediente y decisión
 
 - Pasos como fichas con los cuatro estados distinguidos por forma, marca y texto.
@@ -183,7 +192,7 @@ $env:VITE_MODO_DEMO="true"; npm --prefix frontend run build; Remove-Item Env:VIT
 
 ## Qué está probado y qué no
 
-- **Probado (Vitest, 116 pruebas, sin backend; las de contrato, en `src/test/fixtures/README.md`):** entrada; cliente de la API; lista
+- **Probado (Vitest, 133 pruebas, sin backend; las de contrato, en `src/test/fixtures/README.md`):** entrada; cliente de la API; lista
   (filtros, contadores, orden); expediente (estados de paso, motivos, información
   insuficiente, ruta del caso, panel, reglas en palabras simples); decisión;
   «Investigar» (simulación paso a paso, y modo real sin avance falso, 409 y 504);
@@ -198,7 +207,14 @@ $env:VITE_MODO_DEMO="true"; npm --prefix frontend run build; Remove-Item Env:VIT
   Edge sin ventana, a partir del HTML generado en pruebas y el CSS compilado: sin hoja
   en blanco y sin fichas cortadas. **No** se probó con el botón en un navegador abierto
   ni con una impresora, ni en otros navegadores.
-- **No probado contra la API real:** nada de lo anterior.
+- **Modo «En vivo» (2026-12-01):** probado con temporizadores simulados (consultas,
+  pausa por expediente y pestaña oculta, sin solapes, resaltado, retención, errores,
+  401, movimiento reducido sobre la hoja de estilos, demo). En el navegador, contra el
+  laboratorio con una instancia temporal de la API de demo: los cuatro casos del
+  escenario variado aparecieron sin tocar la página, y con un expediente abierto no
+  hubo consultas. En demo ficticia, a 390 y 1280 px sin desplazamiento horizontal.
+  No probado: ocultar la pestaña en un navegador real, sesiones largas ni lectores de
+  pantalla.
 - **No probado:** lectores de pantalla, auditoría automática de accesibilidad,
   teléfonos físicos, ni un ensayo cronometrado de la defensa.
 - **Sin capturas:** Playwright no está instalado en este equipo y no se instaló.

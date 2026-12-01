@@ -159,3 +159,29 @@ Pedido por el autor.
 - **Papel:** la tabla de criterios ya no está obligada a ir entera en una página (solo no
   se parten sus filas) y en papel el sello va al lado del título.
 
+## Modo «En vivo» (2026-12-01)
+Pedido por el autor. Usa `GET /casos` como siempre: no hay rutas ni campos nuevos.
+
+- **Interruptor** apagado por defecto, con intervalo de 2, 3, 5 o 10 s (3 por defecto;
+  mínimo 2). Consulta en cadena: la siguiente se programa al terminar la anterior, así que
+  la cadencia real es el intervalo más lo que tarde la respuesta.
+- **Solo con la lista abierta y la pestaña visible.** Se pausa en el expediente (y se
+  reanuda al volver), al ocultar la pestaña y al salir. Al volver a la pestaña no hace
+  ráfagas: respeta el intervalo.
+- **Errores:** aviso discreto bajo el interruptor, sin borrar la lista; la espera se
+  duplica hasta 60 s. Con 401 se apaga.
+- **Casos nuevos:** los que no estaban y son posteriores a la primera carga (cambiar de
+  filtro no marca antiguos). Fila en manila, marca «NUEVO» en tinta durante 8 s, contador
+  «N casos nuevos desde que abriste» y «actualizado hace X s». El sello se estampa y la
+  fila aparece **solo sin «reducir movimiento»**; la marca se ve siempre. Todo en tinta:
+  el rojo sigue siendo del sello Alta.
+- **No mover la lista en uso:** con actividad del puntero o del teclado sobre la lista en
+  los últimos 4 s, los cambios esperan y aparece «Mostrar N casos nuevos». «En uso» se
+  mide por actividad reciente: un puntero quieto encima no congela la lista.
+- **Límites:** el contador y las marcas cuentan lo que llega con los filtros puestos (una
+  consulta, no dos). Si la API no cambia nada, la lista no se vuelve a pintar.
+- **Actividad:** panel plegado por defecto con las 5 llegadas más recientes **entre los
+  casos cargados** (hora en que SARA investigó, regla, activo, prioridad).
+- **Demo ficticia:** simula hasta cinco llegadas con prioridades distintas, con
+  «(llegada simulada, ficticia)» en la descripción y una nota junto al interruptor.
+- `actividad_web` (demostración) se muestra como «Actividad web».

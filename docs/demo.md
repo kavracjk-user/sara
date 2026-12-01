@@ -90,7 +90,7 @@ saldrán más altas.
 | 0 | **Al menos 1 h antes, deja de ensayar.** Luego `ejecutar-demo.ps1`, `reiniciar-demo.ps1`, interfaz abierta y sesión iniciada. En otra terminal: `docker compose --profile demo logs -f ingesta-demo` | La ingesta está lista unos 16 s después de arrancar |
 | 1 | Muestra la lista vacía | Todo es sintético y ocurre dentro del laboratorio |
 | 2 | `pwsh lab/demo/escenario-variado.ps1` (≈ 25 s) | Cuatro alertas en cuatro activos |
-| 3 | Ordena por «Pendientes y prioridad» | Alta/Media, Baja e Información insuficiente a la vez |
+| 3 | Con «En vivo» activado desde antes del paso 2, deja que lleguen. Ordena por «Pendientes y prioridad» | Alta/Media, Baja e Información insuficiente a la vez |
 | 4 | Abre el de «Información insuficiente» (`pc-nuevo`) | Falta de datos no es riesgo bajo |
 | 5 | Abre el caso web y registra una decisión con justificación | Motivos, evidencia con procedencia; decide el analista |
 | 6 | Si hay tiempo: `escenario-ssh.ps1` (2 casos) o `escenario-archivos.ps1` (3 casos) | SSH son líneas de registro sintéticas, no conexiones |
@@ -120,6 +120,22 @@ saldrán más altas.
 - **Si repites antes de una hora, subirán:** cada activo tendrá ya la alerta anterior
   (una Baja pasaría a Media y una Media a Alta). «Información insuficiente» no cambia.
 
+### Variado repetido y en pantalla (extremo a extremo, 04:18 UTC)
+
+Segunda corrida, 8 minutos después, con la ingesta en bucle, una instancia temporal de la
+API de demo (misma imagen y base, clave de prueba) y la interfaz en un navegador con «En
+vivo» cada 3 s. **Los cuatro casos aparecieron sin tocar la página.** Segundos desde que
+se lanzó el escenario:
+
+| Alerta | Prioridad (repetido) | Relacionadas | Caso en la base | Pintado en pantalla |
+|---|---|---|---|---|
+| a) 5760 | **Media** (antes Baja) | 1 | 9,1 | 11,3 |
+| b) 550 | **Alta** (antes Media) | 1 | 9,9 | 11,3 |
+| c) 86601 | **Información insuficiente** | 1 | 15,2 | 18,9 |
+| d) 100101 (origen `pc-analista`) | **Alta** | 8 (actividad previa de `srv-web`) | 30,2 | 34,4 |
+
+Es lo previsto al repetir antes de una hora. Es **una sola medición**.
+
 ### Los demás escenarios
 
 | Escenario | Casos | Observado |
@@ -145,9 +161,13 @@ genera 11 alertas (11 casos sin la omisión) y el cambio de archivos, 3. Omitir 
 un recurso de la demostración, no una solución. **Trabajo futuro, no implementado:**
 agrupar en un caso las alertas relacionadas de una misma actividad.
 
-**Cómo refrescar la lista:** la interfaz **no se actualiza sola**. Pulsa una pestaña de
-prioridad (p. ej. «Alta») y vuelve a «Todas». **No recargues la página:** la clave vive
-solo en memoria y tendrías que volver a entrar.
+**Modo «En vivo»:** antes de lanzar el escenario, en la lista activa **«En vivo»** (cada
+3 s por defecto). Los casos aparecen solos, con la marca «NUEVO» unos 8 s y un contador.
+Se pausa al abrir un expediente o al ocultar la pestaña y sigue al volver. Si estás
+moviendo el puntero o el teclado sobre la lista, no la mueve: ofrece «Mostrar N casos
+nuevos» y los aplica tras 4 s sin tocarla. **No recargues la página:** la clave vive solo
+en memoria. Para ensayar sin Docker, la demo ficticia (`VITE_MODO_DEMO=true`) simula
+llegadas rotuladas como ficticias (la primera, a unos 9 s de activar «En vivo»).
 
 **Qué esperar en pantalla:**
 
@@ -156,8 +176,8 @@ solo en memoria y tendrías que volver a entrar.
   una hora.
 - Con muchas relacionadas, el motivo dice como mucho 50 (la lista guardada se corta en
   50) aunque el total sea mayor.
-- El tipo del caso web se ve como `actividad_web`: la interfaz no tiene un nombre
-  legible para él (no se modificó el frontend en esta fase) ni «En palabras simples».
+- El caso web se ve como «Actividad web»; no tiene «En palabras simples» (su regla no
+  está entre las ocho catalogadas).
 
 ### Reiniciar, detener
 
@@ -228,9 +248,11 @@ sus dos casos a los 11,1 s (una medición).
 
 ## No probado
 
-- La interfaz contra la API de demo en un navegador, con una clave real. Se comprobó la
-  API de demo con una instancia de un solo uso y una clave temporal (401 sin la clave
-  correcta, salud, lista y expediente). No se midió hasta «pintado en pantalla».
+- La interfaz contra la API de demo del puerto 8001 con tu clave. Lo medido «en
+  pantalla» usó una instancia temporal de esa API en el 8002 con una clave de prueba.
+- El variado nuevo (inundación desde `pc-analista`) con el laboratorio tranquilo: falta
+  ver en vivo que d) salga Media.
+- Ocultar de verdad la pestaña en un navegador (la pausa está probada en Vitest).
 - Ctrl+C en una consola interactiva. Probado: `docker compose stop` (SIGTERM; termina el
   ciclo y sale con código 0) y, en pruebas unitarias, el manejo de las señales.
 - La demostración tras apagar y encender el equipo, y desde cero en otro equipo (aquí la
