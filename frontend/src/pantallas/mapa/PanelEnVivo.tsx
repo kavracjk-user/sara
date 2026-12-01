@@ -10,10 +10,22 @@ import { CLASE_PRIORIDAD } from "./modeloMapa";
 
 export const ULTIMOS_VISIBLES = 6;
 
-/** Casos cargados cuya investigación (t0) cae en el día de hoy, en UTC. */
+/** «AAAA-M-D» del día de una hora, en la zona horaria del navegador. */
+function diaLocal(instante: number): string {
+  const d = new Date(instante);
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+}
+
+/**
+ * Casos cargados cuya investigación (t0) cae en el día de hoy, **en hora local del
+ * navegador** (la API da t0 en UTC; aquí se pasa al día local). Un t0 ilegible no cuenta.
+ */
 export function deHoy(casos: readonly ResumenCaso[], ahora: number): number {
-  const hoy = new Date(ahora).toISOString().slice(0, 10);
-  return casos.filter((c) => c.t0.slice(0, 10) === hoy).length;
+  const hoy = diaLocal(ahora);
+  return casos.filter((c) => {
+    const t = Date.parse(c.t0);
+    return !Number.isNaN(t) && diaLocal(t) === hoy;
+  }).length;
 }
 
 export function PanelEnVivo({ lista, detalles, ahora, esNuevo }: {
@@ -35,7 +47,7 @@ export function PanelEnVivo({ lista, detalles, ahora, esNuevo }: {
         <div className="vivo-panel__alta">
           <dt>Alta</dt><dd>{cifra(casos.filter((c) => c.prioridad_sugerida === "Alta").length)}</dd>
         </div>
-        <div><dt title="Casos investigados hoy, en hora UTC">Hoy (UTC)</dt><dd>{cifra(deHoy(casos, ahora))}</dd></div>
+        <div><dt title="Casos investigados hoy, en la hora local del navegador">Hoy</dt><dd>{cifra(deHoy(casos, ahora))}</dd></div>
       </dl>
       <section aria-labelledby="s-ultimos">
         <h3 id="s-ultimos" className="vivo-panel__subtitulo">Últimos casos</h3>

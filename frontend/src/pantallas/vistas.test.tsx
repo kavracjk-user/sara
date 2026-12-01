@@ -1,6 +1,8 @@
 /** Las vistas con datos de demo y con respuestas simuladas de la API; y la Evaluación. */
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { App } from "../App";
 import type { ExpedienteSalida, ListaCasos } from "../api/tipos";
 import { ClienteDemo } from "../demo/clienteDemo";
@@ -223,11 +225,41 @@ test("mapa: como mucho 4 orígenes, el resto se cuenta, y ningún arco pisa nada
   for (const n of movil.nodos) expect(n.x - n.r).toBeGreaterThanOrEqual(0);
 });
 
-test("mapa: sin IP no hay orígenes; «Hoy» cuenta en UTC", () => {
+test("mapa: sin IP no hay orígenes", () => {
   const c = { id: "1", agente_nombre: "a", prioridad_sugerida: "Alta", t0: "2026-12-01T00:10:00Z" } as never;
   expect(externasDe([c], new Map())).toEqual([]);
-  expect(deHoy([c], Date.parse("2026-12-01T23:00:00Z"))).toBe(1);
-  expect(deHoy([c], Date.parse("2026-12-02T00:00:01Z"))).toBe(0);
+});
+
+// «Hoy» cuenta en hora LOCAL del navegador. Las horas se arman con componentes locales para
+// que la prueba dé lo mismo en cualquier zona horaria del equipo que la ejecuta.
+const local = (a: number, m: number, d: number, h: number, min = 0, s = 0) =>
+  new Date(a, m - 1, d, h, min, s);
+const caso = (t0: string) => ({ id: t0, t0 }) as never;
+
+test("«Hoy» cuenta los casos del día local, no del día UTC", () => {
+  const ahora = local(2026, 12, 1, 23, 0).getTime();
+  const casos = [
+    caso(local(2026, 12, 1, 0, 10).toISOString()),   // hoy, justo después de medianoche local
+    caso(local(2026, 12, 1, 23, 59, 59).toISOString()), // hoy, al final del día local
+    caso(local(2026, 11, 30, 23, 59, 59).toISOString()), // ayer, un segundo antes
+    caso(local(2026, 12, 2, 0, 0, 0).toISOString()),     // mañana, a medianoche local
+  ];
+  expect(deHoy(casos, ahora)).toBe(2);
+  expect(deHoy(casos, local(2026, 12, 2, 0, 0, 1).getTime())).toBe(1);
+  expect(deHoy(casos, local(2026, 12, 3, 12).getTime())).toBe(0);
+});
+
+test("«Hoy» ignora un t0 ilegible y cuenta por separado cada mes y año", () => {
+  const ahora = local(2026, 12, 1, 12).getTime();
+  expect(deHoy([caso("no es una hora"), caso("")], ahora)).toBe(0);
+  expect(deHoy([caso(local(2025, 12, 1, 12).toISOString()),
+    caso(local(2026, 1, 1, 12).toISOString())], ahora)).toBe(0);
+});
+
+test("el panel de En vivo rotula la cifra «Hoy», sin «(UTC)»", () => {
+  const fuente = readFileSync(join(__dirname, "mapa", "PanelEnVivo.tsx"), "utf-8");
+  expect(fuente).toContain("<dt title=\"Casos investigados hoy, en la hora local del navegador\">Hoy</dt>");
+  expect(fuente).not.toContain("Hoy (UTC)");
 });
 
 // ---------- Cómo funciona ----------
